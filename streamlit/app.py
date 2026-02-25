@@ -153,9 +153,26 @@ if page == "📊 Make Prediction":
 
         if uploaded_file:
             try:
-                df = pd.read_csv(uploaded_file)
+                # Load only preview rows first
+                preview_df = pd.read_csv(uploaded_file, nrows=5000)
+
                 st.success("File uploaded successfully.")
-                st.dataframe(df.head(), use_container_width=True)
+
+                st.info(
+                    "Previewing first 5,000 rows. "
+                    "Full dataset will be used for prediction."
+                )
+
+                st.dataframe(
+                    preview_df,
+                    use_container_width=True,
+                    height=400
+                )
+
+                # Now load full dataset AFTER preview rendering
+                uploaded_file.seek(0)
+                df = pd.read_csv(uploaded_file)
+
             except Exception:
                 st.error("Invalid CSV format. Please check the file.")
 
@@ -214,7 +231,29 @@ if page == "📊 Make Prediction":
                     col4.metric("Avg Probability", round(avg_probability, 3))
 
                     st.markdown("### 📈 Results")
-                    st.dataframe(predictions_df, use_container_width=True)
+                    MAX_DISPLAY_ROWS = 5000
+
+                    if len(predictions_df) > MAX_DISPLAY_ROWS:
+                        st.info(
+                            f"Displaying first {MAX_DISPLAY_ROWS:,} rows "
+                            f"out of {len(predictions_df):,} total records."
+                        )
+                        display_df = predictions_df.head(MAX_DISPLAY_ROWS)
+                    else:
+                        display_df = predictions_df
+
+                    st.dataframe(
+                        display_df,
+                        use_container_width=True,
+                        height=500
+                    )
+
+                    st.download_button(
+                        label="⬇ Download Full Results CSV",
+                        data=predictions_df.to_csv(index=False),
+                        file_name="predictions.csv",
+                        mime="text/csv"
+                    )
                     
                     # ===============================
                     # DISTRIBUTION CHARTS
