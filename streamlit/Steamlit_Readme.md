@@ -14,6 +14,25 @@ All communication goes through the FastAPI model service.
 
 ---
 
+# 🏗 Current Setup
+
+There is a folder called `heart-disease`. It contains a `train` and `test` csv file. 
+
+While we haven't concluded on our dataset, I have included it to enable visual test for now.
+
+You will also notice some blocks of code that have been wrapped with comments
+```bash
+# ==============To be removed =================
+code block
+# ==============To be removed =================
+```
+These will all be removed once the project is completed. It has been added to simulate the visual expectation of what one can expect when the database and API has been setup
+
+# TO NOTE
+The webpage is still undergoing changes for now, and everything will be added to this documentation as it is done
+
+---
+
 # 🏗 Architecture Role
 
 This service:
@@ -29,7 +48,6 @@ It does NOT:
 - Connect directly to PostgreSQL
 
 This ensures proper separation of concerns.
-
 
 ---
 
@@ -59,3 +77,4 @@ When this is done, open http://localhost:8501 on your browser
 pip install watchdog
 ```
 Streamlit recommends installing watchdog for better performance and faster hot reload.
+
