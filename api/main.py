@@ -1,6 +1,9 @@
+import sqlalchemy
 from fastapi import FastAPI
  
 app = FastAPI()
+
+sqlalchemy.__version__
  
  
 @app.get("/")
