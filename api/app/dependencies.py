@@ -6,9 +6,7 @@ from fastapi import Depends, HTTPException
 
 
 
-DATABASE_URL = os.getenv("DB_HOST")
-engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(autocommit = False, autoFlush = False, bind=engine)
+
 
 
 def get_db() -> Session:
