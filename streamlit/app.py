@@ -211,6 +211,22 @@ if page == "📊 Make Prediction":
                     st.success("Prediction successful!")
                     predictions_df = pd.DataFrame(result["predictions"])
                     
+                    # RISK SEGMENTATION
+                    def categorize_risk(prob):
+                        if prob < 0.3:
+                            return "🟢 Low Risk"
+                        elif prob < 0.5:
+                            return "🟡 Moderate Risk"
+                        elif prob < 0.7:
+                            return "🟠 High Risk"
+                        else:
+                            return "🔴 Critical Risk"
+
+                    predictions_df["risk_segment"] = (
+                        predictions_df["probability"]
+                        .apply(categorize_risk)
+                    )
+                    
                     # MINI ANALYTICS SUMMARY
                     st.markdown("## 📊 Prediction Summary")
 
@@ -260,7 +276,7 @@ if page == "📊 Make Prediction":
                     # ===============================
 
                     st.markdown("## 📊 Distribution Analysis")
-
+                    
                     colA, colB = st.columns(2)
 
                     # 1. Risk Class Distribution
@@ -273,29 +289,56 @@ if page == "📊 Make Prediction":
 
                     # 2. Probability Distribution
                     with colB:
-                        st.markdown("### Probability Distribution")
+                        st.markdown("### Risk Segmentation")
 
-                        prob_bins = pd.cut(
-                            predictions_df["probability"],
-                            bins=[0, 0.3, 0.5, 0.7, 1.0]
+                        segment_counts = (
+                            predictions_df["risk_segment"]
+                            .value_counts()
+                            .reindex([
+                                "🟢 Low Risk",
+                                "🟡 Moderate Risk",
+                                "🟠 High Risk",
+                                "🔴 Critical Risk"
+                            ])
                         )
 
-                        prob_distribution = (
-                            prob_bins.value_counts()
-                            .sort_index()
-                            .reset_index()
-                        )
+                        st.bar_chart(segment_counts)
+                        
+                    st.markdown("""
+                    ### What This Means
 
-                        prob_distribution.columns = ["Probability Range", "Count"]
+                    - 🟢 **Low Risk**: Very low probability of condition  
+                    - 🟡 **Moderate Risk**: Some indicators present  
+                    - 🟠 **High Risk**: Strong indicators detected  
+                    - 🔴 **Critical Risk**: Immediate attention recommended  
 
-                        # Convert interval to string so Streamlit can render it
-                        prob_distribution["Probability Range"] = (
-                            prob_distribution["Probability Range"].astype(str)
-                        )
+                    This segmentation helps non-technical users quickly understand 
+                    model outcomes without interpreting raw probabilities.
+                    """)
+                    # with colB:
+                    #     st.markdown("### Probability Distribution")
 
-                        st.bar_chart(
-                            prob_distribution.set_index("Probability Range")
-                        )
+                    #     prob_bins = pd.cut(
+                    #         predictions_df["probability"],
+                    #         bins=[0, 0.3, 0.5, 0.7, 1.0]
+                    #     )
+
+                    #     prob_distribution = (
+                    #         prob_bins.value_counts()
+                    #         .sort_index()
+                    #         .reset_index()
+                    #     )
+
+                    #     prob_distribution.columns = ["Probability Range", "Count"]
+
+                    #     # Convert interval to string so Streamlit can render it
+                    #     prob_distribution["Probability Range"] = (
+                    #         prob_distribution["Probability Range"].astype(str)
+                    #     )
+
+                    #     st.bar_chart(
+                    #         prob_distribution.set_index("Probability Range")
+                    #     )
 
 
 # Page 2 — Past Predictions
