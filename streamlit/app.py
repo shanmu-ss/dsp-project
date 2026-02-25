@@ -192,10 +192,71 @@ if page == "📊 Make Prediction":
 
                 if result:
                     st.success("Prediction successful!")
-
                     predictions_df = pd.DataFrame(result["predictions"])
+                    
+                    # MINI ANALYTICS SUMMARY
+                    st.markdown("## 📊 Prediction Summary")
+
+                    total_records = len(predictions_df)
+                    avg_probability = predictions_df["probability"].mean()
+
+                    high_risk = (predictions_df["prediction"] == 1).sum()
+                    low_risk = (predictions_df["prediction"] == 0).sum()
+
+                    high_risk_pct = round((high_risk / total_records) * 100, 1)
+                    low_risk_pct = round((low_risk / total_records) * 100, 1)
+
+                    col1, col2, col3, col4 = st.columns(4)
+
+                    col1.metric("Total Records", total_records)
+                    col2.metric("High Risk (%)", f"{high_risk_pct}%")
+                    col3.metric("Low Risk (%)", f"{low_risk_pct}%")
+                    col4.metric("Avg Probability", round(avg_probability, 3))
+
                     st.markdown("### 📈 Results")
                     st.dataframe(predictions_df, use_container_width=True)
+                    
+                    # ===============================
+                    # DISTRIBUTION CHARTS
+                    # ===============================
+
+                    st.markdown("## 📊 Distribution Analysis")
+
+                    colA, colB = st.columns(2)
+
+                    # 1. Risk Class Distribution
+                    with colA:
+                        st.markdown("### Risk Class Distribution")
+                        
+                        class_counts = predictions_df["prediction"].value_counts().sort_index()
+                        
+                        st.bar_chart(class_counts)
+
+                    # 2. Probability Distribution
+                    with colB:
+                        st.markdown("### Probability Distribution")
+
+                        prob_bins = pd.cut(
+                            predictions_df["probability"],
+                            bins=[0, 0.3, 0.5, 0.7, 1.0]
+                        )
+
+                        prob_distribution = (
+                            prob_bins.value_counts()
+                            .sort_index()
+                            .reset_index()
+                        )
+
+                        prob_distribution.columns = ["Probability Range", "Count"]
+
+                        # Convert interval to string so Streamlit can render it
+                        prob_distribution["Probability Range"] = (
+                            prob_distribution["Probability Range"].astype(str)
+                        )
+
+                        st.bar_chart(
+                            prob_distribution.set_index("Probability Range")
+                        )
 
 
 # Page 2 — Past Predictions
