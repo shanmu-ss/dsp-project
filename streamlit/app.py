@@ -1,199 +1,206 @@
-import streamlit as st
+import os
 import requests
 import pandas as pd
-import io
-import json
+import streamlit as st
 from datetime import datetime
+from typing import Optional
 
-# API endpoint configuration
-API_URL = "http://api:8000"
+# Configuration
+API_URL = os.getenv("API_URL", "http://localhost:8501")
 
-st.set_page_config(page_title="Prediction App", page_icon="🔮", layout="wide")
+st.set_page_config(
+    page_title="Smart Prediction Platform",
+    page_icon="🔮",
+    layout="wide"
+)
 
-st.title("🔮 Prediction Application")
+st.markdown("""
+<style>
+.block-container {
+    padding-top: 2rem;
+}
+.stButton>button {
+    border-radius: 8px;
+    height: 3em;
+}
+</style>
+""", unsafe_allow_html=True)
 
-# Create tabs for different functionalities
-tab1, tab2 = st.tabs(["📊 Make Prediction", "📜 View History"])
 
-with tab1:
-    st.header("Upload Data for Prediction")
-    
-    # Option to select data source
-    data_source = st.radio(
-        "Select data source:",
-        ["Upload CSV File", "Enter URL", "Manual Input"]
+# Utility Functions
+def check_api_health() -> bool:
+    try:
+        response = requests.get(f"{API_URL}/health", timeout=3)
+        return response.status_code == 200
+    except requests.RequestException:
+        return False
+
+
+def call_prediction_api(features: list) -> Optional[dict]:
+    try:
+        response = requests.post(
+            f"{API_URL}/predict",
+            json={"features": features},
+            timeout=10
+        )
+        if response.status_code == 200:
+            return response.json()
+        else:
+            st.error("Prediction failed. Please try again.")
+            return None
+    except requests.RequestException:
+        st.error("Unable to connect to prediction service.")
+        return None
+
+
+def fetch_past_predictions(source: str):
+    try:
+        response = requests.get(
+            f"{API_URL}/past-predictions",
+            params={"source": source},
+            timeout=5
+        )
+        if response.status_code == 200:
+            return response.json()
+        else:
+            st.error("Could not retrieve predictions.")
+            return []
+    except requests.RequestException:
+        st.error("API connection error.")
+        return []
+
+
+# Sidebar
+with st.sidebar:
+    st.markdown("## 🧭 Navigation")
+    page = st.radio("Go to", ["📊 Make Prediction", "📜 Past Predictions"])
+
+    st.markdown("---")
+    st.markdown("## 🔍 System Status")
+
+    if check_api_health():
+        st.success("API is healthy")
+    else:
+        st.error("API not reachable")
+
+    st.markdown("---")
+    st.caption("Built with FastAPI • Streamlit • PostgreSQL")
+
+
+# Make New Predictions
+if page == "📊 Make Prediction":
+
+    st.markdown("## 📊 Make a Prediction")
+    st.markdown(
+        "Use the form below for single predictions or upload a CSV file "
+        "for batch predictions."
     )
-    
+
+    method = st.radio(
+        "Choose input method:",
+        ["📁 Batch Prediction (CSV Upload)", "📝 Single Prediction (Form)"],
+        horizontal=True
+    )
+
     df = None
     
-    if data_source == "Upload CSV File":
-        uploaded_file = st.file_uploader("Choose a CSV file", type=['csv'])
-        
-        if uploaded_file is not None:
+    # Batch Prediction Upload
+    if method == "📁 Batch Prediction (CSV Upload)":
+
+        uploaded_file = st.file_uploader(
+            "Upload a CSV file containing inference data (no labels).",
+            type=["csv"]
+        )
+
+        if uploaded_file:
             try:
                 df = pd.read_csv(uploaded_file)
-                st.success("File uploaded successfully!")
-                st.write("Preview of uploaded data:")
-                st.dataframe(df.head())
-            except Exception as e:
-                st.error(f"Error reading file: {str(e)}")
-    
-    elif data_source == "Enter URL":
-        url = st.text_input("Enter CSV file URL:")
-        
-        if url:
-            try:
-                df = pd.read_csv(url)
-                st.success("Data loaded from URL successfully!")
-                st.write("Preview of loaded data:")
-                st.dataframe(df.head())
-            except Exception as e:
-                st.error(f"Error loading data from URL: {str(e)}")
-    
-    elif data_source == "Manual Input":
-        st.write("Enter data manually (JSON format):")
-        manual_data = st.text_area(
-            "Data (JSON)",
-            value='{"feature1": 10, "feature2": 20, "feature3": 30}',
-            height=150
-        )
-        
-        if manual_data:
-            try:
-                data_dict = json.loads(manual_data)
-                df = pd.DataFrame([data_dict])
-                st.success("Manual data parsed successfully!")
-                st.write("Preview of data:")
-                st.dataframe(df)
-            except Exception as e:
-                st.error(f"Error parsing JSON: {str(e)}")
-    
-    # Model name input
-    model_name = st.text_input("Model Name (optional)", value="default_model")
-    
-    # Predict button
-    if st.button("🎯 Predict!", type="primary", disabled=(df is None)):
-        if df is not None:
-            with st.spinner("Making prediction..."):
-                try:
-                    # Convert dataframe to dict (first row if multiple rows)
-                    data_dict = df.iloc[0].to_dict()
-                    
-                    # Call API
-                    response = requests.post(
-                        f"{API_URL}/predict",
-                        json={
-                            "data": data_dict,
-                            "model_name": model_name
-                        }
-                    )
-                    
-                    if response.status_code == 200:
-                        result = response.json()
-                        st.success("✅ Prediction successful!")
-                        
-                        # Display results
-                        col1, col2, col3 = st.columns(3)
-                        with col1:
-                            st.metric("Prediction ID", result['id'])
-                        with col2:
-                            st.metric("Prediction Value", f"{result['prediction']:.4f}")
-                        with col3:
-                            st.metric("Model", result['model_name'])
-                        
-                        st.write("Input Data:")
-                        st.json(result['data'])
-                        
-                        st.write(f"Created at: {result['created_at']}")
-                    else:
-                        st.error(f"Prediction failed: {response.text}")
-                        
-                except Exception as e:
-                    st.error(f"Error making prediction: {str(e)}")
+                st.success("File uploaded successfully.")
+                st.dataframe(df.head(), use_container_width=True)
+            except Exception:
+                st.error("Invalid CSV format. Please check the file.")
 
-with tab2:
-    st.header("View Old Predictions")
-    
-    # Refresh button
-    col1, col2 = st.columns([1, 4])
+    # Single Prediction Form
+    elif method == "📝 Single Prediction (Form)":
+
+        with st.form("single_prediction_form"):
+            col1, col2, col3 = st.columns(3)
+
+            with col1:
+                feature1 = st.number_input("Feature 1", value=10.0)
+            with col2:
+                feature2 = st.number_input("Feature 2", value=20.0)
+            with col3:
+                feature3 = st.number_input("Feature 3", value=30.0)
+
+            submitted = st.form_submit_button("🎯 Generate Prediction")
+
+        if submitted:
+            df = pd.DataFrame([{
+                "feature1": feature1,
+                "feature2": feature2,
+                "feature3": feature3
+            }])
+
+    # Execute Prediction
+    if df is not None:
+
+        if st.button("🚀 Run Prediction", type="primary"):
+            with st.spinner("Generating predictions..."):
+
+                features = df.to_dict(orient="records")
+                result = call_prediction_api(features)
+
+                if result:
+                    st.success("Prediction successful!")
+
+                    predictions_df = pd.DataFrame(result["predictions"])
+                    st.markdown("### 📈 Results")
+                    st.dataframe(predictions_df, use_container_width=True)
+
+
+# Page 2 — Past Predictions
+elif page == "📜 Past Predictions":
+
+    st.markdown("## 📜 Past Predictions")
+
+    col1, col2 = st.columns(2)
+
     with col1:
-        refresh = st.button("🔄 Refresh")
-    with col2:
-        limit = st.number_input("Number of records to display", min_value=1, max_value=1000, value=100)
-    
-    # Fetch and display old predictions
-    if st.button("📊 Load Predictions") or refresh:
-        with st.spinner("Loading predictions..."):
-            try:
-                response = requests.get(f"{API_URL}/list_old?limit={limit}")
-                
-                if response.status_code == 200:
-                    predictions = response.json()
-                    
-                    if predictions:
-                        st.success(f"✅ Loaded {len(predictions)} predictions")
-                        
-                        # Convert to dataframe for display
-                        display_data = []
-                        for pred in predictions:
-                            display_data.append({
-                                "ID": pred['id'],
-                                "Prediction": pred['prediction'],
-                                "Model": pred['model_name'],
-                                "Created At": pred['created_at'],
-                                "Data": str(pred['data'])
-                            })
-                        
-                        df_predictions = pd.DataFrame(display_data)
-                        st.dataframe(df_predictions, use_container_width=True)
-                        
-                        # Show detailed view for selected prediction
-                        st.subheader("Detailed View")
-                        selected_id = st.selectbox(
-                            "Select a prediction to view details:",
-                            options=[p['id'] for p in predictions]
-                        )
-                        
-                        selected_pred = next((p for p in predictions if p['id'] == selected_id), None)
-                        if selected_pred:
-                            col1, col2 = st.columns(2)
-                            with col1:
-                                st.write("**Prediction Details:**")
-                                st.write(f"ID: {selected_pred['id']}")
-                                st.write(f"Prediction: {selected_pred['prediction']:.4f}")
-                                st.write(f"Model: {selected_pred['model_name']}")
-                                st.write(f"Created: {selected_pred['created_at']}")
-                            with col2:
-                                st.write("**Input Data:**")
-                                st.json(selected_pred['data'])
-                    else:
-                        st.info("No predictions found in the database.")
-                else:
-                    st.error(f"Failed to load predictions: {response.text}")
-                    
-            except Exception as e:
-                st.error(f"Error loading predictions: {str(e)}")
+        source = st.selectbox(
+            "Prediction Source",
+            ["all", "webapp", "scheduled"]
+        )
 
-# Sidebar with API health check
-with st.sidebar:
-    st.header("System Status")
-    
-    if st.button("Check API Health"):
-        try:
-            response = requests.get(f"{API_URL}/health")
-            if response.status_code == 200:
-                health = response.json()
-                if health['status'] == 'healthy':
-                    st.success("✅ API is healthy")
-                    st.write(f"Database: {health.get('database', 'unknown')}")
-                else:
-                    st.warning("⚠️ API is unhealthy")
+    with col2:
+        limit = st.number_input(
+            "Number of records",
+            min_value=1,
+            max_value=500,
+            value=100
+        )
+
+    if st.button("📊 Load Predictions"):
+
+        with st.spinner("Fetching data..."):
+            data = fetch_past_predictions(source)
+
+            if data:
+                df_history = pd.DataFrame(data)
+                df_history = df_history.head(limit)
+
+                st.dataframe(df_history, use_container_width=True)
+
+                st.markdown("### 🔎 View Details")
+                selected_id = st.selectbox(
+                    "Select prediction ID",
+                    df_history["id"]
+                )
+
+                selected_row = df_history[df_history["id"] == selected_id]
+
+                if not selected_row.empty:
+                    st.json(selected_row.to_dict(orient="records")[0])
+
             else:
-                st.error("❌ API is not responding")
-        except Exception as e:
-            st.error(f"❌ Cannot reach API: {str(e)}")
-    
-    st.markdown("---")
-    st.write("**About:**")
-    st.write("This application allows you to upload data and get predictions using a machine learning model.")
-    st.write("All predictions are stored in a PostgreSQL database.")
+                st.info("No predictions found.")
