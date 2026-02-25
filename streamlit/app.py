@@ -4,9 +4,15 @@ import pandas as pd
 import streamlit as st
 from datetime import datetime
 from typing import Optional
+# ==============To be removed =================
+import numpy as np
+# ==============To be removed =================
 
 # Configuration
-API_URL = os.getenv("API_URL", "http://localhost:8501")
+API_URL = os.getenv("API_URL", "http://localhost:8000")
+# ==============To be removed =================
+USE_MOCK = True
+# ==============To be removed =================
 
 st.set_page_config(
     page_title="Smart Prediction Platform",
@@ -26,6 +32,29 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# ==============To be removed =================
+def mock_predict(features: list) -> dict:
+    df = pd.DataFrame(features)
+
+    probabilities = np.random.uniform(0.2, 0.9, size=len(df))
+    predictions = (probabilities > 0.5).astype(int)
+
+    response = {
+        "model_version": "mock-1.0",
+        "predictions": []
+    }
+
+    for i in range(len(df)):
+        response["predictions"].append({
+            "prediction_id": i + 1,
+            "prediction": int(predictions[i]),
+            "probability": round(float(probabilities[i]), 3),
+            "source": "webapp",
+            "created_at": datetime.now().isoformat()
+        })
+
+    return response
+# ==============To be removed =================
 
 # Utility Functions
 def check_api_health() -> bool:
@@ -37,6 +66,11 @@ def check_api_health() -> bool:
 
 
 def call_prediction_api(features: list) -> Optional[dict]:
+    # ==============To be removed =================
+    if USE_MOCK:
+        return mock_predict(features)
+    # ==============To be removed =================
+    
     try:
         response = requests.post(
             f"{API_URL}/predict",
@@ -54,6 +88,11 @@ def call_prediction_api(features: list) -> Optional[dict]:
 
 
 def fetch_past_predictions(source: str):
+    # ==============To be removed =================
+    if USE_MOCK:
+        return mock_predict([{"dummy": 1} for _ in range(150)])["predictions"]
+    # ==============To be removed =================
+
     try:
         response = requests.get(
             f"{API_URL}/past-predictions",
