@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, HTTPException, Depends
 from app.schemas import PredictionResponse, PredictionInput
-from app.model_loader import model_manager
+from app.model_loader import ModelManager
 from app.dependencies import get_model, get_db
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,7 @@ router = APIRouter()
         503: {"description": "Model not available"},
     }
 )
-def predict(input_data: PredictionInput, model: model_manager = Depends(get_model), db: Session = Depends(get_db),):
+def predict(input_data: PredictionInput, model: ModelManager = Depends(get_model), db: Session = Depends(get_db),):
     try:
         if len(input_data.features) == 0:
             raise HTTPException(
