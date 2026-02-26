@@ -2,7 +2,7 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from app.model_loader import model_manager
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, status
 
 
 
