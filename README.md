@@ -1,169 +1,102 @@
-# DSP Practice - Multi-Container Prediction Application
-
-A complete web application for data predictions using Streamlit, FastAPI, and PostgreSQL, all orchestrated with Docker Compose.
-
-## 🏗️ Architecture
-
-This application consists of three Docker containers:
-
-1. **Streamlit Web App** (Container 1) - Port 8501
-   - Upload CSV files or fetch from URL
-   - Make predictions via API
-   - View historical prediction data
-
-2. **FastAPI Backend** (Container 2) - Port 8000
-   - `/predict` - Predict new data and store results
-   - `/list_old` - Retrieve historical predictions
-   - `/health` - API health check
-
-3. **PostgreSQL Database** (Container 3) - Port 5432
-   - Stores prediction data
-   - Persistent data storage via Docker volumes
-
-## 🚀 Quick Start
+# dsp-project
 
 ### Prerequisites
+
+- Git
+- python libraries
 - Docker
 - Docker Compose
 
-### Running the Application
+## Project Structure
 
-1. Clone the repository:
-```bash
-git clone https://github.com/Shan3600/dsp_practice.git
-cd dsp_practice
 ```
-
-2. Start all services:
-```bash
-docker-compose up --build
-```
-
-3. Access the applications:
-   - **Streamlit UI**: http://localhost:8501
-   - **FastAPI Docs**: http://localhost:8000/docs
-   - **PostgreSQL**: localhost:5432
-
-### Stopping the Application
-
-```bash
-docker-compose down
-```
-
-To remove volumes (delete all data):
-```bash
-docker-compose down -v
-```
-
-## 📊 Features
-
-### Streamlit Web App
-- **Multiple Data Input Methods**:
-  - Upload CSV files
-  - Fetch data from URLs
-  - Manual JSON input
-- **Prediction Interface**: Click "Predict!" button to get predictions
-- **History Viewer**: Browse all previous predictions
-- **System Health**: Check API and database status
-
-### FastAPI Backend
-- RESTful API endpoints
-- Automatic data validation with Pydantic
-- CORS enabled for cross-origin requests
-- Health check endpoint
-- Interactive API documentation (Swagger UI)
-
-### PostgreSQL Database
-- Persistent data storage
-- Automatic schema initialization
-- Indexed for fast queries
-
-## 🛠️ Development
-
-### Project Structure
-```
-dsp_practice/
-├── streamlit/
-│   ├── app.py              # Streamlit application
-│   ├── Dockerfile
-│   └── requirements.txt
+dsp-project/
 ├── api/
-│   ├── main.py             # FastAPI application
 │   ├── Dockerfile
+│   ├── main.py
 │   └── requirements.txt
-├── database/
-│   └── init.sql            # Database schema
-├── docker-compose.yml      # Docker orchestration
+├── streamlit/
+│   ├── Dockerfile
+│   ├── app.py
+│   └── requirements.txt
+├── docker-compose-dev.yml
+├── .env.dev
+├── sample_data.csv
 └── README.md
 ```
 
-### Customizing the Prediction Logic
+### Environment
 
-The prediction logic is in `api/main.py` in the `make_prediction()` function. Replace this with your actual ML model:
+- Need to create a .env.dev file in the root directory
+- The .env.dev file should contain the following variables:
 
-```python
-def make_prediction(data: dict) -> float:
-    # Replace with your ML model
-    # Example: return model.predict(data)
-    pass
+```Text
+# Database Configuration
+DB_HOST
+DB_NAME
+DB_USER
+DB_PASSWORDs
+DB_PORT
+
+# API Configuration
+API_PORT
+
+# Streamlit Configuration
+STREAMLIT_PORT
 ```
 
-## 📝 API Documentation
-
-Once the application is running, visit:
-- Interactive API docs: http://localhost:8000/docs
-- Alternative docs: http://localhost:8000/redoc
-
-### Example API Usage
-
-**Make a prediction:**
 ```bash
-curl -X POST "http://localhost:8000/predict" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "data": {"feature1": 10, "feature2": 20},
-    "model_name": "my_model"
-  }'
+.env.dev
 ```
 
-**List predictions:**
+> Secret will be shared over email/teams
+
+### To run the project locally
+
 ```bash
-curl "http://localhost:8000/list_old?limit=10"
+docker compose -f docker-compose-dev.yml --env-file .env.dev up --build
 ```
 
-## 🔧 Configuration
+### To stop the project
 
-Environment variables can be configured in `docker-compose.yml`:
-
-- `DB_HOST`: Database hostname (default: database)
-- `DB_NAME`: Database name (default: predictions_db)
-- `DB_USER`: Database user (default: postgres)
-- `DB_PASSWORD`: Database password (default: postgres)
-- `DB_PORT`: Database port (default: 5432)
-
-## 🐛 Troubleshooting
-
-**Database connection issues:**
 ```bash
-docker-compose logs database
-```
+docker-compose -f docker-compose-dev.yml down
+``` 
 
-**API not responding:**
+### To view the logs
+
 ```bash
-docker-compose logs api
+docker-compose -f docker-compose-dev.yml logs
 ```
 
-**Streamlit not loading:**
+### git cheetsheet
+
 ```bash
-docker-compose logs streamlit
+
+# To add the changes to the staging area
+git add .
+
+# To check the status of the changes
+git status
+
+# To check the diff of the changes
+git diff
+
+# To check the logs of the last commit
+git log
+
+# To create a new branch
+git checkout -b <branch-name>
+
+# To switch to an existing branch
+git checkout <branch-name>
+
+# To pull the latest changes from remote
+git pull origin <branch-name>
+
+# To commit the changes
+git commit -m "<commit-message>"
+
+# To push a new branch to remote
+git push --set-upstream origin <branch-name>
 ```
-
-**Reset everything:**
-```bash
-docker-compose down -v
-docker-compose up --build
-```
-
-## 📄 License
-
-This project is open source and available under the MIT License.
