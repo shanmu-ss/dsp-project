@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from app.model_loader import model_manager
 
-router = APIRouter
+router = APIRouter()
 
 @router.get("/health")
 def health():
