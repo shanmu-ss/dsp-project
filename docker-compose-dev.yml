@@ -1,25 +1,24 @@
 services:
-  # database:
-  #   image: postgres:15-alpine
-  #   container_name: predictions_db
-  #   env_file:
-  #     - .env.dev
-  #   environment:
-  #     POSTGRES_DB: ${DB_NAME}
-  #     POSTGRES_USER: ${DB_USER}
-  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
-  #   volumes:
-  #     - postgres_data:/var/lib/postgresql/data
-  #     - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
-  #   ports:
-  #     - "${DB_PORT}:5432"
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U postgres"]
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #   networks:
-  #     - app_network
+  database:
+    image: postgres:15-alpine
+    container_name: predictions_db
+    env_file:
+      - .env.dev
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app_network
 
   api:
     build:
@@ -30,9 +29,16 @@ services:
       - .env.dev
     ports:
       - "${API_PORT}:8000"
-    # depends_on:
-    #   database:
-    #     condition: service_healthy
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      # hostname must match the service name "database", not "db"
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+    volumes:
+      # api/data and api/app/ml — paths relative to docker-compose file location
+      - ./api/data:/app/data
+      - ./api/app/ml:/app/app/ml
     networks:
       - app_network
     restart: unless-stopped
@@ -52,8 +58,9 @@ services:
       - app_network
     restart: unless-stopped
 
-# volumes:
-#   postgres_data:
+# uncomment the volumes block — postgres_data was declared but not defined
+volumes:
+  postgres_data:
 
 networks:
   app_network:

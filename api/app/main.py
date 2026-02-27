@@ -1,11 +1,65 @@
-import sqlalchemy
+"""
+main.py  –  Goal Scorer Prediction Service
+==========================================
+Startup sequence:
+  1. Create all DB tables (if not exist)
+  2. Load ML model + encoders + lookup tables
+  3. Mount routers
+
+Run locally:
+    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+"""
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from app.routes import predict, health
- 
-app = FastAPI(title="ML Model Service",)
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.database.session import engine
+from app.database.models  import Base
+from app.model_loader     import model_manager
+from app.routes           import predict, health
 
 
- 
- 
+# ── Startup / Shutdown ────────────────────────────────────────
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # ── On startup ─────────────────────────────────
+    print("[Startup] Creating database tables ...")
+    Base.metadata.create_all(bind=engine)
+
+    # Run split + train pipeline if CSV present and model missing
+    from app.data_split import bootstrap_if_needed
+    bootstrap_if_needed()
+
+    print("[Startup] Loading ML model ...")
+    model_manager.load_from_file()
+
+    print("[Startup] Service ready.")
+    yield
+    # ── On shutdown ────────────────────────────────
+    print("[Shutdown] Goodbye.")
+
+
+# ── App ───────────────────────────────────────────────────────
+
+app = FastAPI(
+    title       = "⚽ Goal Scorer Prediction API",
+    description = (
+        "Predicts the **goal-minute bucket** (Early / Mid / Late / Extra Time) "
+        "for a given international football player using historical data "
+        "from goalscorers.csv (1916–2017). "
+        "Built with FastAPI · SQLAlchemy · PostgreSQL · scikit-learn."
+    ),
+    version  = "1.0.0",
+    lifespan = lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins  = ["*"],
+    allow_methods  = ["*"],
+    allow_headers  = ["*"],
+)
+
 app.include_router(predict.router, tags=["Predictions"])
-app.include_router(health.router, tags=["Health"])
+app.include_router(health.router,  tags=["Health"])
