@@ -26,7 +26,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-# ── Utility Functions ──────────────────────────────────────────────────────────
 
 def check_api_health() -> bool:
     try:
@@ -57,8 +56,8 @@ def fetch_players(search: str = "", limit: int = 50) -> list:
 def call_prediction_api(features: list) -> Optional[dict]:
     """
     Calls POST /predict once per record and collects all results.
-    The endpoint accepts a single prediction object, so for batch we
-    iterate and aggregate.
+    The endpoint accepts a single prediction object, so for batch
+    predictions we iterate and aggregate.
     """
     results = []
 
@@ -78,7 +77,8 @@ def call_prediction_api(features: list) -> Optional[dict]:
                 except Exception:
                     message = response.text
                 st.error(
-                    f"Prediction failed for scorer '{feature.get('scorer', '?')}' "
+                    f"Prediction failed for scorer "
+                    f"'{feature.get('scorer', '?')}' "
                     f"({response.status_code}): {message}"
                 )
                 return None
@@ -89,7 +89,8 @@ def call_prediction_api(features: list) -> Optional[dict]:
             return None
         except requests.Timeout:
             st.error(
-                "Request timed out. The prediction service took too long to respond."
+                "Request timed out. The prediction service took too long "
+                "to respond."
             )
             return None
         except requests.RequestException as e:
@@ -99,9 +100,19 @@ def call_prediction_api(features: list) -> Optional[dict]:
     return {"predictions": results} if results else None
 
 
-def fetch_past_predictions(scorer: Optional[str], limit: int) -> list:
+def fetch_past_predictions(
+    start_date: Optional[str],
+    end_date: Optional[str],
+    source: str,
+    limit: int,
+    scorer: Optional[str]
+) -> list:
     try:
-        params = {"limit": limit}
+        params = {"limit": limit, "source": source}
+        if start_date:
+            params["start_date"] = start_date
+        if end_date:
+            params["end_date"] = end_date
         if scorer:
             params["scorer"] = scorer
 
@@ -130,7 +141,8 @@ def fetch_past_predictions(scorer: Optional[str], limit: int) -> list:
         return []
     except requests.Timeout:
         st.error(
-            "Request timed out. The prediction service took too long to respond."
+            "Request timed out. The prediction service took too long "
+            "to respond."
         )
         return []
     except requests.RequestException as e:
@@ -205,7 +217,10 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         label_chart_data = (
             predictions_df["predicted_label"]
             .value_counts()
-            .reindex(["Early (0-30)", "Mid (31-60)", "Late (61-90)", "Extra Time (90+)"])
+            .reindex([
+                "Early (0-30)", "Mid (31-60)",
+                "Late (61-90)", "Extra Time (90+)"
+            ])
             .dropna()
         )
         st.bar_chart(label_chart_data, use_container_width=True)
@@ -215,10 +230,9 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         st.bar_chart(predictions_df["confidence"], use_container_width=True)
 
 
-# ── Sidebar ────────────────────────────────────────────────────────────────────
 
 with st.sidebar:
-    st.markdown("## 🧭 Navigation")
+    st.markdown("## Goal Scorer Prediction")
     page = st.radio("Go to", ["📊 Make Prediction", "📜 Past Predictions"])
 
     st.markdown("---")
@@ -233,11 +247,10 @@ with st.sidebar:
     st.caption("Built with FastAPI • Streamlit • PostgreSQL")
 
 
-# ── Page 1: Make Prediction ────────────────────────────────────────────────────
 
 if page == "📊 Make Prediction":
 
-    st.markdown("## 📊 Make a Prediction")
+    st.markdown("## Make a Prediction")
     st.markdown(
         "Predict which time window a player is most likely to score in: "
         "Early (0–30), Mid (31–60), Late (61–90), or Extra Time (90+)."
@@ -245,12 +258,11 @@ if page == "📊 Make Prediction":
 
     method = st.radio(
         "Choose input method:",
-        ["📝 Single Prediction (Form)", "📁 Batch Prediction (CSV Upload)"],
+        ["📝 Single Prediction", "📁 Batch Prediction (CSV Upload)"],
         horizontal=True
     )
 
-    # ── Single Prediction Form ─────────────────────────────────────────────
-    if method == "📝 Single Prediction (Form)":
+    if method == "📝 Single Prediction":
 
         with st.form("single_prediction_form"):
             col1, col2, col3 = st.columns(3)
@@ -292,7 +304,6 @@ if page == "📊 Make Prediction":
                 if result:
                     display_prediction_results(result, input_df)
 
-    # ── Batch Prediction Upload ────────────────────────────────────────────
     elif method == "📁 Batch Prediction (CSV Upload)":
 
         st.info(
@@ -309,7 +320,7 @@ if page == "📊 Make Prediction":
                 required_cols = {"scorer", "team", "opponent"}
                 if not required_cols.issubset(preview_df.columns):
                     st.error(
-                        f"CSV must contain the following columns: "
+                        "CSV must contain the following columns: "
                         f"{', '.join(f'`{c}`' for c in required_cols)}."
                     )
                 else:
@@ -339,52 +350,77 @@ if page == "📊 Make Prediction":
                 st.error("Invalid CSV format. Please check the file.")
 
 
-# ── Page 2: Past Predictions ───────────────────────────────────────────────────
 
 elif page == "📜 Past Predictions":
 
-    st.markdown("## 📜 Past Predictions")
+    st.markdown("## Past Predictions")
+    st.markdown(
+        "Filter past predictions by date range, source, and player name."
+    )
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3, col4 = st.columns([2, 2, 2, 1])
 
     with col1:
-        st.markdown("#### 🔍 Search Player")
-        player_search = st.text_input(
-            "Search by player name",
-            placeholder="e.g. Ronaldo",
-            label_visibility="collapsed"
-        )
-
-        # Fetch matching players from /players as the user types
-        selected_scorer = None
-        if player_search:
-            players = fetch_players(search=player_search, limit=50)
-
-            if players:
-                players_df = pd.DataFrame(players)
-
-                st.dataframe(players_df, use_container_width=True, height=220)
-
-                scorer_options = ["— Show all —"] + players_df["scorer"].tolist()
-                chosen = st.selectbox("Filter history by player", scorer_options)
-                selected_scorer = None if chosen == "— Show all —" else chosen
-            else:
-                st.info("No players found matching your search.")
+        start_date = st.date_input("Start Date", value=None)
 
     with col2:
-        st.markdown("#### 📋 Options")
-        limit = st.number_input(
-            "Max records to return",
-            min_value=1,
-            max_value=100,
-            value=20
+        end_date = st.date_input("End Date", value=None)
+
+    with col3:
+        source = st.selectbox(
+            "Prediction Source",
+            ["all", "webapp", "scheduled"]
         )
 
-    if st.button("📊 Load Predictions"):
+    with col4:
+        limit = st.number_input(
+            "Limit",
+            min_value=1,
+            max_value=1000,
+            value=100,
+            help="Max records to return (default 100, max 1000)"
+        )
+
+    # Validate date range if both are provided
+    date_error = False
+    if start_date and end_date and start_date > end_date:
+        st.error("Start date must be before or equal to end date.")
+        date_error = True
+
+    st.markdown("---")
+    st.markdown("#### 🔍 Filter by Player (optional)")
+
+    player_search = st.text_input(
+        "Search player name",
+        placeholder="e.g. Ronaldo — type to find matching players",
+        label_visibility="collapsed"
+    )
+
+    selected_scorer = None
+
+    if player_search:
+        players = fetch_players(search=player_search, limit=50)
+
+        if players:
+            players_df = pd.DataFrame(players)
+            st.dataframe(players_df, use_container_width=True, height=200)
+
+            scorer_options = ["— Show all —"] + players_df["scorer"].tolist()
+            chosen = st.selectbox("Select a player to filter by", scorer_options)
+            selected_scorer = None if chosen == "— Show all —" else chosen
+        else:
+            st.info("No players found matching your search.")
+
+    st.markdown("---")
+
+    if st.button("📊 Load Predictions", type="primary", disabled=date_error):
         with st.spinner("Fetching data..."):
             data = fetch_past_predictions(
-                scorer=selected_scorer,
-                limit=limit
+                start_date=start_date.isoformat() if start_date else None,
+                end_date=end_date.isoformat() if end_date else None,
+                source=source,
+                limit=limit,
+                scorer=selected_scorer
             )
 
             if data:
@@ -394,7 +430,10 @@ elif page == "📜 Past Predictions":
                 if "probabilities" in df_history.columns:
                     prob_expanded = df_history["probabilities"].apply(pd.Series)
                     df_history = pd.concat(
-                        [df_history.drop(columns=["probabilities"]), prob_expanded],
+                        [
+                            df_history.drop(columns=["probabilities"]),
+                            prob_expanded
+                        ],
                         axis=1
                     )
 
