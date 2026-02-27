@@ -36,6 +36,7 @@ class Prediction(Base):
     probabilities    = Column(JSON, nullable=False)          # {label: prob, ...}
     model_version    = Column(String(50), nullable=True)
     # Metadata
+    source           = Column(String(20), nullable=False, default="webapp")
     created_at       = Column(DateTime, default=datetime.utcnow, nullable=False)
     status           = Column(String(20), default="success", nullable=False)
     error_detail     = Column(Text, nullable=True)
