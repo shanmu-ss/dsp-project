@@ -1,20 +1,22 @@
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
+from datetime import datetime
 
 #Request Body
 # Validate input automatically - wrong types or missing fields give an error (422)
 class PredictionInput(BaseModel):
-    features: List[float] = Field(..., description="Feature vector for prediction"), 
-    model_config = ConfigDict(
-        json_schema_extra={"examples": [{"features": [5.1, 3.5, 1.4, 0.2]}]}
-    )
+    home_team: str = Field(..., description="Home team name", examples=["Barcelona"])
+    away_team: str = Field(..., description="Away team name", examples=["Real Madrid"])
 
-    
-#Response Model
+
 class PredictionResponse(BaseModel):
-    prediction: float
-    modelVersion: Optional[str] = None
-    status: str = "success" 
+    home_team: str
+    away_team: str
+    home_win: float
+    draw: float
+    away_win: float
+    model_version: Optional[str] = None
+    created_at: datetime
 
 
 class ErrorResponse(BaseModel):
@@ -25,3 +27,5 @@ class ModelInfoResponse(BaseModel):
     model_name: str
     model_version: Optional[str]
     status: str
+
+model_config = ConfigDict(from_attributes=True)
