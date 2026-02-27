@@ -55,13 +55,15 @@ STREAMLIT_PORT
 
 ```bash
 docker compose -f docker-compose-dev.yml --env-file .env.dev up --build
+new ==
+docker compose -f docker-compose-dev.yml --env-file .env up --build
 ```
 
 ### To stop the project
 
 ```bash
 docker-compose -f docker-compose-dev.yml down
-``` 
+```
 
 ### To view the logs
 

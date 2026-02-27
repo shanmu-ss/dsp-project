@@ -1,80 +1,66 @@
 """
 SQLAlchemy ORM models.
-
-Tables:
-  - predictions        : Every prediction request & result stored here
-  - player_stats       : Aggregated player statistics derived from goalscorers.csv
-  - team_stats         : Aggregated team statistics derived from goalscorers.csv
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import (
-    Column, Integer, Float, String, Boolean,
-    DateTime, Text, ForeignKey, JSON
+    Column, Integer, Float, String,
+    DateTime, Text, JSON
 )
-from sqlalchemy.orm import relationship
-from app.database.session import Base
+from sqlalchemy.orm import declarative_base
+
+Base = declarative_base()
 
 
 class Prediction(Base):
-    """Stores every /predict call with its input features and output."""
+    """Stores every /predict call — football match outcome predictions."""
     __tablename__ = "predictions"
 
-    id               = Column(Integer, primary_key=True, index=True)
-    # Input fields
-    scorer_name      = Column(String(200), nullable=False, index=True)
-    team_name        = Column(String(200), nullable=False, index=True)
-    opponent_team    = Column(String(200), nullable=True)
-    is_penalty       = Column(Boolean, default=False)
-    # Engineered features sent to model
-    features_json    = Column(JSON, nullable=False)  # full feature vector stored as JSON
-    # Prediction outputs
-    predicted_label  = Column(String(50), nullable=False)   # e.g. "Late (61-90 min)"
-    predicted_class  = Column(Integer, nullable=False)       # 0-3
-    confidence       = Column(Float, nullable=False)         # max probability
-    probabilities    = Column(JSON, nullable=False)          # {label: prob, ...}
-    model_version    = Column(String(50), nullable=True)
-    # Metadata
-    created_at       = Column(DateTime, default=datetime.utcnow, nullable=False)
-    status           = Column(String(20), default="success", nullable=False)
-    error_detail     = Column(Text, nullable=True)
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    home_team = Column(String, nullable=False)
+    away_team = Column(String, nullable=False)
+    home_win = Column(Float, nullable=False)
+    draw = Column(Float, nullable=False)
+    away_win = Column(Float, nullable=False)
+    model_version = Column(String, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 class PlayerStat(Base):
     """Pre-computed player statistics loaded from goalscorers.csv."""
     __tablename__ = "player_stats"
 
-    id              = Column(Integer, primary_key=True, index=True)
-    scorer          = Column(String(200), unique=True, nullable=False, index=True)
-    total_goals     = Column(Integer, default=0)
-    penalty_goals   = Column(Integer, default=0)
-    own_goals       = Column(Integer, default=0)
-    avg_minute      = Column(Float, nullable=True)
-    penalty_rate    = Column(Float, default=0.0)
-    last_updated    = Column(DateTime, default=datetime.utcnow)
+    id = Column(Integer, primary_key=True, index=True)
+    scorer = Column(String(200), unique=True, nullable=False, index=True)
+    total_goals = Column(Integer, default=0)
+    penalty_goals = Column(Integer, default=0)
+    own_goals = Column(Integer, default=0)
+    avg_minute = Column(Float, nullable=True)
+    penalty_rate = Column(Float, default=0.0)
+    last_updated = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 class TeamStat(Base):
     """Pre-computed team statistics loaded from goalscorers.csv."""
     __tablename__ = "team_stats"
 
-    id               = Column(Integer, primary_key=True, index=True)
-    team             = Column(String(200), unique=True, nullable=False, index=True)
+    id = Column(Integer, primary_key=True, index=True)
+    team = Column(String(200), unique=True, nullable=False, index=True)
     team_total_goals = Column(Integer, default=0)
-    last_updated     = Column(DateTime, default=datetime.utcnow)
+    last_updated = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 class DataSplit(Base):
-    """Records data split metadata (train/val/test) for reproducibility."""
+    """Records data split metadata for reproducibility."""
     __tablename__ = "data_splits"
 
-    id              = Column(Integer, primary_key=True, index=True)
-    split_date      = Column(DateTime, default=datetime.utcnow)
-    total_records   = Column(Integer)
-    train_records   = Column(Integer)
-    val_records     = Column(Integer)
-    test_records    = Column(Integer)
-    train_ratio     = Column(Float)
-    val_ratio       = Column(Float)
-    test_ratio      = Column(Float)
-    random_state    = Column(Integer)
-    notes           = Column(Text, nullable=True)
+    id = Column(Integer, primary_key=True, index=True)
+    split_date = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    total_records = Column(Integer)
+    train_records = Column(Integer)
+    val_records = Column(Integer)
+    test_records = Column(Integer)
+    train_ratio = Column(Float)
+    val_ratio = Column(Float)
+    test_ratio = Column(Float)
+    random_state = Column(Integer)
+    notes = Column(Text, nullable=True)
