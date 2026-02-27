@@ -11,14 +11,16 @@ from sqlalchemy import (
     Column, Integer, Float, String, Boolean,
     DateTime, Text, ForeignKey, JSON
 )
-from sqlalchemy.orm import relationship
-from app.database.session import Base
+from sqlalchemy.orm import relationship, declarative_base
 
+
+
+Base = declarative_base()
 
 class Prediction(Base):
     """Stores every /predict call with its input features and output."""
     __tablename__ = "predictions"
-
+    
     id               = Column(Integer, primary_key=True, index=True)
     # Input fields
     scorer_name      = Column(String(200), nullable=False, index=True)
@@ -78,3 +80,5 @@ class DataSplit(Base):
     test_ratio      = Column(Float)
     random_state    = Column(Integer)
     notes           = Column(Text, nullable=True)
+
+
