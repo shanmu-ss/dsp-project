@@ -9,6 +9,7 @@ class GoalScorerPredictionInput(BaseModel):
     scorer:   str           = Field(..., description="Player name", examples=["Cristiano Ronaldo"])
     team:     str           = Field(..., description="Team name",   examples=["Portugal"])
     opponent: Optional[str] = Field(None, description="Opponent team (context only)")
+    source:   str           = Field("webapp", description="Prediction source: webapp or scheduled")
 
     model_config = ConfigDict(
         json_schema_extra={"examples": [{"scorer": "Cristiano Ronaldo", "team": "Portugal", "opponent": "Spain"}]}
@@ -28,6 +29,7 @@ class PredictionResponse(BaseModel):
     predicted_label: str
     predicted_class: int
     confidence:      float
+    source:          str = "webapp"
     probabilities:   Dict[str, float]
     model_version:   Optional[str]
     status:          str = "success"

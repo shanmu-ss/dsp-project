@@ -83,6 +83,7 @@ def predict(
         confidence       = result["confidence"],
         probabilities    = result["probabilities"],
         model_version    = model.model_version,
+        source           = input_data.source,
         status           = "success",
         created_at       = datetime.utcnow(),
     )
@@ -110,16 +111,37 @@ def predict(
 @router.get(
     "/predict/history",
     response_model=List[PredictionResponse],
-    summary="Retrieve past predictions",
+    summary="Retrieve past predictions with date and source filters",
 )
 def get_history(
-    limit:  int            = Query(20, ge=1, le=100, description="Max records to return"),
-    scorer: Optional[str]  = Query(None, description="Filter by player name"),
-    db:     Session        = Depends(get_db),
+    start_date: Optional[datetime] = Query(None, description="Start date (inclusive)"),
+    end_date:   Optional[datetime] = Query(None, description="End date (inclusive)"),
+    source:     Optional[str]      = Query("all", description="Prediction source: webapp, scheduled, or all"),
+    limit:      int                = Query(100, ge=1, le=1000, description="Max records to return"),
+    scorer:     Optional[str]      = Query(None, description="Filter by player name"),
+    db:         Session            = Depends(get_db),
 ):
     query = db.query(Prediction).order_by(Prediction.created_at.desc())
+
+    # Date filters
+    if start_date:
+        query = query.filter(Prediction.created_at >= start_date)
+    if end_date:
+        query = query.filter(Prediction.created_at <= end_date)
+
+    # Source filter
+    if source and source != "all":
+        if source not in ("webapp", "scheduled"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="source must be 'webapp', 'scheduled', or 'all'"
+            )
+        query = query.filter(Prediction.source == source)
+
+    # Player filter
     if scorer:
         query = query.filter(Prediction.scorer_name.ilike(f"%{scorer}%"))
+
     records = query.limit(limit).all()
 
     return [
@@ -132,6 +154,7 @@ def get_history(
             confidence       = r.confidence,
             probabilities    = r.probabilities,
             model_version    = r.model_version,
+            source           = r.source,
             status           = r.status,
             created_at       = r.created_at,
         )
