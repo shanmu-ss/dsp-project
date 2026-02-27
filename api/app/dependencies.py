@@ -1,15 +1,15 @@
-import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session
-from app.model_loader import model_manager
+
 from fastapi import Depends, HTTPException, status
+from sqlalchemy.orm import Session
+from app.database.session import SessionLocal
+from app.model_loader import model_manager, ModelManager
 
 
 
 
 
 
-def get_db() -> Session:
+def get_db():
     db = SessionLocal()
     try:
         yield db

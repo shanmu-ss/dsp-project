@@ -8,6 +8,7 @@ from app.model_loader import model_manager
 from app.routes import predict, health
 
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # simulating waiting for postgres to be ready
