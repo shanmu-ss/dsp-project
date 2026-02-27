@@ -275,46 +275,46 @@ if page == "📊 Make Prediction":
                     # DISTRIBUTION CHARTS
                     # ===============================
 
-                    # st.markdown("## 📊 Distribution Analysis")
+                    st.markdown("## 📊 Distribution Analysis")
                     
-                    # colA, colB = st.columns(2)
+                    colA, colB = st.columns(2)
 
-                    # # 1. Risk Class Distribution
-                    # with colA:
-                    #     st.markdown("### Risk Class Distribution")
+                    # 1. Risk Class Distribution
+                    with colA:
+                        st.markdown("### Risk Class Distribution")
                         
-                    #     class_counts = predictions_df["prediction"].value_counts().sort_index()
+                        class_counts = predictions_df["prediction"].value_counts().sort_index()
                         
-                    #     st.bar_chart(class_counts)
+                        st.bar_chart(class_counts)
 
                     # 2. Probability Distribution
-                    # with colB:
-                    #     st.markdown("### Risk Segmentation")
+                    with colB:
+                        st.markdown("### Risk Segmentation")
 
-                    #     segment_counts = (
-                    #         predictions_df["risk_segment"]
-                    #         .value_counts()
-                    #         .reindex([
-                    #             "🟢 Low Risk",
-                    #             "🟡 Moderate Risk",
-                    #             "🟠 High Risk",
-                    #             "🔴 Critical Risk"
-                    #         ])
-                    #     )
+                        segment_counts = (
+                            predictions_df["risk_segment"]
+                            .value_counts()
+                            .reindex([
+                                "🟢 Low Risk",
+                                "🟡 Moderate Risk",
+                                "🟠 High Risk",
+                                "🔴 Critical Risk"
+                            ])
+                        )
 
-                    #     st.bar_chart(segment_counts)
+                        st.bar_chart(segment_counts)
                         
-                    # st.markdown("""
-                    # ### What This Means
+                    st.markdown("""
+                    ### What This Means
 
-                    # - 🟢 **Low Risk**: Very low probability of condition  
-                    # - 🟡 **Moderate Risk**: Some indicators present  
-                    # - 🟠 **High Risk**: Strong indicators detected  
-                    # - 🔴 **Critical Risk**: Immediate attention recommended  
+                    - 🟢 **Low Risk**: Very low probability of condition  
+                    - 🟡 **Moderate Risk**: Some indicators present  
+                    - 🟠 **High Risk**: Strong indicators detected  
+                    - 🔴 **Critical Risk**: Immediate attention recommended  
 
-                    # This segmentation helps non-technical users quickly understand 
-                    # model outcomes without interpreting raw probabilities.
-                    # """)
+                    This segmentation helps non-technical users quickly understand 
+                    model outcomes without interpreting raw probabilities.
+                    """)
                     # with colB:
                     #     st.markdown("### Probability Distribution")
 
