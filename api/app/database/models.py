@@ -80,5 +80,3 @@ class DataSplit(Base):
     test_ratio      = Column(Float)
     random_state    = Column(Integer)
     notes           = Column(Text, nullable=True)
-
-
