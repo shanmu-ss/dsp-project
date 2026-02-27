@@ -13,10 +13,10 @@ services:
     ports:
       - "${DB_PORT}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
     networks:
       - app_network
 
@@ -32,6 +32,13 @@ services:
     depends_on:
       database:
         condition: service_healthy
+    environment:
+      # hostname must match the service name "database", not "db"
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+    volumes:
+      # api/data and api/app/ml — paths relative to docker-compose file location
+      - ./api/data:/app/data
+      - ./api/app/ml:/app/app/ml
     networks:
       - app_network
     restart: unless-stopped
