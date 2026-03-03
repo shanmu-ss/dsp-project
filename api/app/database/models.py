@@ -7,10 +7,7 @@ Tables:
   - team_stats         : Aggregated team statistics derived from goalscorers.csv
 """
 from datetime import datetime
-from sqlalchemy import (
-    Column, Integer, Float, String, Boolean,
-    DateTime, Text, ForeignKey, JSON
-)
+from sqlalchemy import ( Column, Integer, Float, String, Boolean, DateTime, Text, ForeignKey, JSON)
 from sqlalchemy.orm import relationship, declarative_base
 
 
