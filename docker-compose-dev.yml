@@ -54,6 +54,8 @@ services:
       - "${STREAMLIT_PORT}:8501"
     depends_on:
       - api
+    environment:
+      API_URL: http://api:8000
     networks:
       - app_network
     restart: unless-stopped
