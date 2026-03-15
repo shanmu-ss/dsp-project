@@ -61,8 +61,10 @@ docker compose -f docker-compose-dev.yml --env-file .env up --build
 
 ### To stop the project
 
+- -v removes the volume
+
 ```bash
-docker-compose -f docker-compose-dev.yml down
+docker-compose -f docker-compose-dev.yml down -v 
 ```
 
 ### To view the logs
