@@ -164,9 +164,10 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
             axis=1
         )
 
-    # Merge input features alongside predictions
+    # Merge input features alongside predictions (drop cols already in API response)
+    extra_cols = input_df.columns.difference(predictions_df.columns)
     predictions_df = pd.concat(
-        [input_df.reset_index(drop=True), predictions_df.reset_index(drop=True)],
+        [input_df[extra_cols].reset_index(drop=True), predictions_df.reset_index(drop=True)],
         axis=1
     )
 
