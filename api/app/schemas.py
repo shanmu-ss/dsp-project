@@ -36,6 +36,18 @@ class PredictionResponse(BaseModel):
     created_at:      datetime
 
 
+class RowError(BaseModel):
+    row: int
+    detail: str
+
+class BatchPredictionResponse(BaseModel):
+    total: int
+    successful: int
+    failed: int
+    predictions: list[PredictionResponse]
+    errors: list[RowError]
+
+
 class ErrorResponse(BaseModel):
     detail: str
 
