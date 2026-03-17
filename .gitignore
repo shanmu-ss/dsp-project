@@ -213,3 +213,11 @@ api/app/ml/*.pkl
 api/data/splits/*.csv
 api/app/ml/meta.json
 api/data/splits/pipeline_manifest.json
+
+
+# ML artifacts and data splits
+api/app/ml/*.pkl
+api/app/ml/meta.json
+api/app/ml/player_lookup.json
+api/app/ml/team_lookup.json
+api/data/splits/
