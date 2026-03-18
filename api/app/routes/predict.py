@@ -19,6 +19,7 @@ from app.schemas import (
     ModelInfoResponse,
     PlayerStatsResponse,
     TeamStatsResponse,
+    BatchPredictionResponse,
     ErrorResponse,
     RowError
 )
@@ -165,7 +166,7 @@ async def predict_batch(file:UploadFile = File(...), model: ModelManager = Depen
 
         if not scorer or not team:
             errors.append(RowError(
-                row=idx,
+                row=idsx,
                 detail="scorer and team must not be blank.",
             ))
             continue
@@ -173,7 +174,7 @@ async def predict_batch(file:UploadFile = File(...), model: ModelManager = Depen
             result = model.predict(scorer=scorer, team=team)
         except Exception as exc:
             errors.append(RowError(
-                row=idx,
+                row=idsx,
                 detail=f"Prediction failed: {str(exc)}",
             ))
             continue
@@ -210,13 +211,13 @@ async def predict_batch(file:UploadFile = File(...), model: ModelManager = Depen
             created_at       = db_record.created_at,
         ))
 
-        return BatchPredictionResponse(
-            total = len(rows),
-            successful=len(results),
-            failed=len(errors),
-            predictions=results,
-            errors=errors,
-        )
+    return BatchPredictionResponse(
+        total = len(rows),
+        successful=len(results),
+        failed=len(errors),
+        predictions=results,
+        errors=errors,
+    )
 
 
 # ─────────────────────────────────────────────────────────────
