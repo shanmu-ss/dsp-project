@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  # ── 1. Lint ───────────────────────────────────────────────────────────────
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install flake8
+        run: pip install flake8
+
+      - name: Lint api/
+        run: flake8 api/ --count --statistics
+
+      - name: Lint streamlit/
+        run: flake8 streamlit/ --count --statistics
+
+  # ── 2. Test – model_service (FastAPI) ─────────────────────────────────────
+  test-api:
+    runs-on: ubuntu-latest
+    needs: lint
+
+    services:
+      database:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ${{ secrets.DB_NAME }}
+          POSTGRES_USER: ${{ secrets.DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        ports:
+          - ${{ secrets.DB_PORT }}:5432
+        options: >-
+          --health-cmd "pg_isready -U ${{ secrets.DB_USER }} -d ${{ secrets.DB_NAME }}"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install API dependencies
+        run: pip install -r api/requirements.txt pytest httpx
+
+      - name: Run API unit tests
+        working-directory: api
+        env:
+          DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:${{ secrets.DB_PORT }}/${{ secrets.DB_NAME }}
+        run: pytest tests/ -v
+
+  # ── 3. Test – webapp (Streamlit) ──────────────────────────────────────────
+  test-streamlit:
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Streamlit dependencies
+        run: pip install -r streamlit/requirements.txt pytest
+
+      - name: Run Streamlit unit tests
+        working-directory: streamlit
+        run: pytest tests/ -v
+
+  # ── 4. Build & smoke-test Docker images ───────────────────────────────────
+  build-docker:
+    runs-on: ubuntu-latest
+    needs: [test-api, test-streamlit]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env for docker-compose
+        run: |
+          cat <<EOF > .env
+          DB_HOST=${{ secrets.DB_HOST }}
+          DB_NAME=${{ secrets.DB_NAME }}
+          DB_USER=${{ secrets.DB_USER }}
+          DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+          DB_PORT=${{ secrets.DB_PORT }}
+          API_PORT=${{ secrets.API_PORT }}
+          STREAMLIT_PORT=${{ secrets.STREAMLIT_PORT }}
+          EOF
+
+      - name: Build API Docker image
+        run: docker build -t dsp-api ./api
+
+      - name: Build Streamlit Docker image
+        run: docker build -t dsp-streamlit ./streamlit
+
+      - name: Run docker-compose smoke test
+        run: |
+          docker compose -f docker-compose-dev.yml up -d
+          sleep 20
+          curl --fail http://localhost:${{ secrets.API_PORT }}/health || exit 1
+          docker compose -f docker-compose-dev.yml down -v
