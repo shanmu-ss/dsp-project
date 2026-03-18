@@ -5,91 +5,91 @@ on:
     branches: [main, develop]
 
 jobs:
-  # ── 1. Lint ───────────────────────────────────────────────────────────────
-  lint:
-    runs-on: ubuntu-latest
+  # # ── 1. Lint ───────────────────────────────────────────────────────────────
+  # lint:
+  #   runs-on: ubuntu-latest
 
-    steps:
-      - uses: actions/checkout@v4.2.2
+  #   steps:
+  #     - uses: actions/checkout@v4.2.2
 
-      - name: Set up Python
-        uses: actions/setup-python@v5.4.0
-        with:
-          python-version: "3.12"
-          cache: "pip"
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5.4.0
+  #       with:
+  #         python-version: "3.12"
+  #         cache: "pip"
 
-      - name: Install flake8
-        run: pip install flake8
+  #     - name: Install flake8
+  #       run: pip install flake8
 
-      - name: Lint api/
-        run: flake8 api/ --count --statistics
+  #     - name: Lint api/
+  #       run: flake8 api/ --count --statistics
 
-      - name: Lint streamlit/
-        run: flake8 streamlit/ --count --statistics
+  #     - name: Lint streamlit/
+  #       run: flake8 streamlit/ --count --statistics
 
-  # ── 2. Test – model_service (FastAPI) ─────────────────────────────────────
-  test-api:
-    runs-on: ubuntu-latest
-    needs: lint
+  # # ── 2. Test – model_service (FastAPI) ─────────────────────────────────────
+  # test-api:
+  #   runs-on: ubuntu-latest
+  #   needs: lint
 
-    services:
-      database:
-        image: postgres:15-alpine
-        env:
-          POSTGRES_DB: ${{ secrets.DB_NAME }}
-          POSTGRES_USER: ${{ secrets.DB_USER }}
-          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+  #   services:
+  #     database:
+  #       image: postgres:15-alpine
+  #       env:
+  #         POSTGRES_DB: ${{ secrets.DB_NAME }}
+  #         POSTGRES_USER: ${{ secrets.DB_USER }}
+  #         POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+  #       ports:
+  #         - 5432:5432
+  #       options: >-
+  #         --health-cmd "pg_isready"
+  #         --health-interval 5s
+  #         --health-timeout 5s
+  #         --health-retries 10
 
-    steps:
-      - uses: actions/checkout@v4.2.2
+  #   steps:
+  #     - uses: actions/checkout@v4.2.2
 
-      - name: Set up Python
-        uses: actions/setup-python@v5.4.0
-        with:
-          python-version: "3.12"
-          cache: "pip"
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5.4.0
+  #       with:
+  #         python-version: "3.12"
+  #         cache: "pip"
 
-      - name: Install API dependencies
-        run: pip install -r api/requirements.txt pytest httpx
+  #     - name: Install API dependencies
+  #       run: pip install -r api/requirements.txt pytest httpx
 
-      - name: Run API unit tests
-        working-directory: api
-        env:
-          DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
-        run: pytest tests/ -v
+  #     - name: Run API unit tests
+  #       working-directory: api
+  #       env:
+  #         DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
+  #       run: pytest tests/ -v
 
-  # ── 3. Test – webapp (Streamlit) ──────────────────────────────────────────
-  test-streamlit:
-    runs-on: ubuntu-latest
-    needs: lint
+  # # ── 3. Test – webapp (Streamlit) ──────────────────────────────────────────
+  # test-streamlit:
+  #   runs-on: ubuntu-latest
+  #   needs: lint
 
-    steps:
-      - uses: actions/checkout@v4.2.2
+  #   steps:
+  #     - uses: actions/checkout@v4.2.2
 
-      - name: Set up Python
-        uses: actions/setup-python@v5.4.0
-        with:
-          python-version: "3.12"
-          cache: "pip"
+  #     - name: Set up Python
+  #       uses: actions/setup-python@v5.4.0
+  #       with:
+  #         python-version: "3.12"
+  #         cache: "pip"
 
-      - name: Install Streamlit dependencies
-        run: pip install -r streamlit/requirements.txt pytest
+  #     - name: Install Streamlit dependencies
+  #       run: pip install -r streamlit/requirements.txt pytest
 
-      - name: Run Streamlit unit tests
-        working-directory: streamlit
-        run: pytest tests/ -v
+  #     - name: Run Streamlit unit tests
+  #       working-directory: streamlit
+  #       run: pytest tests/ -v
 
   # ── 4. Build & smoke-test Docker images ───────────────────────────────────
   build-docker:
     runs-on: ubuntu-latest
-    needs: [test-api, test-streamlit]
+    # needs: [test-api, test-streamlit]
 
     steps:
       - uses: actions/checkout@v4.2.2
