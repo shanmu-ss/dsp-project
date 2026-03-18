@@ -40,6 +40,7 @@ class RowError(BaseModel):
     row: int
     detail: str
 
+
 class BatchPredictionResponse(BaseModel):
     total: int
     successful: int
