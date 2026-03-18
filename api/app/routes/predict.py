@@ -10,7 +10,7 @@ GET  /teams                – list known team names
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status, Query,UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from sqlalchemy.orm import Session
 
 from app.schemas import (
@@ -112,24 +112,29 @@ def predict(
 # ─────────────────────────────────────────────────────────────
 # batch predict endpoint
 # ────────────────────────────────────────────────────────────-
-@router.post("/batch_predict", 
-response_model=BatchPredictionResponse,
-status_code=status.HTTP_200_OK,
-responses={
-    400: {"model": ErrorResponse, "description": "Bad input / invalid CSV"},
-    503: {"model": ErrorResponse, "description": "Model unavailable"},
-},
-summary= "Batch predict goal minute buckets from a CSV upload",
-description=(
+@router.post(
+    "/batch_predict",
+    response_model=BatchPredictionResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        400: {"model": ErrorResponse, "description": "Bad input / invalid CSV"},
+        503: {"model": ErrorResponse, "description": "Model unavailable"},
+    },
+    summary="Batch predict goal minute buckets from a CSV upload",
+    description=(
         "Upload a CSV file with columns: scorer, team, opponent. "
         "Returns predictions for each row. Rows that fail are reported "
         "individually without aborting the whole batch."
     ),
 )
-async def predict_batch(file:UploadFile = File(...), model: ModelManager = Depends(get_model), db: Session = Depends(get_db)):
+async def predict_batch(
+    file: UploadFile = File(...),
+    model: ModelManager = Depends(get_model),
+    db: Session = Depends(get_db),
+):
     if not file.filename.endswith(".csv"):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail= "Only .csv files are accepted.")
-    
+
     try:
         contents = await file.read()
         decoded = contents.decode("utf-8")
@@ -148,7 +153,7 @@ async def predict_batch(file:UploadFile = File(...), model: ModelManager = Depen
             detail=f"CSV must contain columns: {', '.join(required_cols)}. "
                    f"Found: {reader.fieldnames}",
         )
-    
+
     rows = list(reader)
     if not rows:
         raise HTTPException(
