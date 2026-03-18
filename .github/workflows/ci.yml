@@ -40,9 +40,9 @@ jobs:
           POSTGRES_USER: ${{ secrets.DB_USER }}
           POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
         ports:
-          - ${{ secrets.DB_PORT }}:5432
+          - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U ${{ secrets.DB_USER }} -d ${{ secrets.DB_NAME }}"
+          --health-cmd "pg_isready"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -62,7 +62,7 @@ jobs:
       - name: Run API unit tests
         working-directory: api
         env:
-          DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:${{ secrets.DB_PORT }}/${{ secrets.DB_NAME }}
+          DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
         run: pytest tests/ -v
 
   # ── 3. Test – webapp (Streamlit) ──────────────────────────────────────────
