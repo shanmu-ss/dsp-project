@@ -1,4 +1,4 @@
-# dsp-project
+# dsp-project.
 
 ### Prerequisites
 
