@@ -37,6 +37,7 @@ services:
     volumes:
       - ./api/data:/app/data
       - ./api/app/ml:/app/app/ml
+      - ./airflow/data:/app/airflow_data
     networks:
       - app_network
     restart: unless-stopped
@@ -74,8 +75,11 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__SECRET_KEY: "dsp-project-secret-key"
+    volumes:
+      - ./airflow/init_db.py:/opt/airflow/init_db.py
     command: >
-      bash -c "airflow db migrate"
+      bash -c "airflow db migrate && python /opt/airflow/init_db.py"
     networks:
       - app_network
 
@@ -97,10 +101,11 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__SECRET_KEY: "dsp-project-secret-key"
       AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN: admin123
     volumes:
       - ./airflow/dags:/opt/airflow/dags
-      - ./api/data:/opt/airflow/data
+      - ./airflow/data:/opt/airflow/data
     command: airflow api-server
     networks:
       - app_network
@@ -123,9 +128,12 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__INTERNAL_API_URL: http://airflow-webserver:8080
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-webserver:8080/execution/
+      AIRFLOW__API__SECRET_KEY: "dsp-project-secret-key"
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
-      - ./api/data:/opt/airflow/data
+      - ./airflow/data:/opt/airflow/data
     command: airflow scheduler
     networks:
       - app_network
@@ -146,9 +154,10 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__SECRET_KEY: "dsp-project-secret-key"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
-      - ./api/data:/opt/airflow/data
+      - ./airflow/data:/opt/airflow/data
     command: airflow dag-processor
     networks:
       - app_network

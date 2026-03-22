@@ -23,6 +23,6 @@ def split_dataset(input_path, output_dir, n_files=20):
 if __name__ == "__main__":
     split_dataset(
         input_path="data/corrupted_goalscorers.csv",
-        output_dir="raw_data",
+        output_dir="airflow_data/raw_data",
         n_files=30
     )

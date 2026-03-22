@@ -76,5 +76,10 @@ def generate_errors(input_path, output_path):
 if __name__ == "__main__":
     input_file = "data/goalscorers.csv"
     output_file = "data/corrupted_goalscorers.csv"
+    raw_data_dir = "airflow_data/raw_data"
 
     generate_errors(input_file, output_file)
+
+    from split_data import split_dataset
+    split_dataset(input_path=output_file, output_dir=raw_data_dir, n_files=30)
+    print(f"Split files written to {raw_data_dir}")

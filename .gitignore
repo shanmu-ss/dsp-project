@@ -32,6 +32,9 @@ MANIFEST
 *.manifest
 *.spec
 
+# Claude
+.claude
+
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
@@ -213,6 +216,11 @@ api/app/ml/*.pkl
 api/data/splits/*.csv
 api/app/ml/meta.json
 api/data/splits/pipeline_manifest.json
+
+# Airflow runtime data - generated files should not be tracked
+airflow/data/raw_data/*.csv
+airflow/data/good_data/*.csv
+airflow/data/bad_data/*.csv
 
 
 # ML artifacts and data splits
