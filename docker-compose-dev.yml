@@ -66,6 +66,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
@@ -87,16 +89,18 @@ services:
         condition: service_completed_successfully
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
       AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN: admin123
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./api/data:/opt/airflow/data
     command: airflow api-server
     networks:
       - app_network
@@ -109,15 +113,19 @@ services:
     depends_on:
       airflow-init:
         condition: service_completed_successfully
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
+      AIRFLOW__CORE__INTERNAL_API_URL: http://airflow-webserver:8080
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-webserver:8080/execution/
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./api/data:/opt/airflow/data
     command: airflow scheduler
     networks:
       - app_network
@@ -130,15 +138,17 @@ services:
     depends_on:
       airflow-init:
         condition: service_completed_successfully
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./api/data:/opt/airflow/data
     command: airflow dag-processor
     networks:
       - app_network
