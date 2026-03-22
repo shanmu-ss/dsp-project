@@ -1,0 +1,875 @@
+date,home_team,away_team,team,scorer,own_goal,penalty
+2015-09-08,Cambodia,Syria,,Omar Khribin,False,
+1973-10-07,Argentina,,Paraguay,,False,False
+1957-03-07,,Uruguay,,Jorge Larraz,False,False
+,Brazil,,Brazil,,False,False
+1970-06-14,Russia,Uruguay,,Víctor Espárrago,False,False
+1949-04-13,Ecuador,Uruguay,Uruguay,Ramón Castro,,False
+,Bosnia and Herzegovina,Cyprus,Bosnia and Herzegovina,Vedad Ibišević,False,False
+1985-05-19,Greece,Poland,Poland,Dariusz Dziekanowski,,False
+2001-07-01,Sudan,Nigeria,Nigeria,,False,False
+2019-03-23,Georgia,Switzerland,,Steven Zuber,False,False
+,El Salvador,Costa Rica,El Salvador,Jaime Rodriguez,False,False
+2010-01-28,Ghana,Nigeria,Ghana,Asamoah Gyan,,False
+2019-06-07,North Macedonia,,Poland,Krzysztof Piątek,,False
+2008-06-15,Switzerland,Portugal,Switzerland,Hakan Yakin,,False
+2018-09-08,Switzerland,Iceland,,Admir Mehmedi,False,False
+2008-02-06,Turks and Caicos Islands,,Turks and Caicos Islands,Gavin Glinton,,False
+1977-07-17,Peru,Bolivia,Peru,José Velásquez,,
+,Belgium,Cyprus,Belgium,Gunther Schepens,False,False
+1975-08-13,Brazil,Venezuela,,Palhinha,False,False
+,Chile,Colombia,,Sergio Espinoza,False,False
+1996-12-05,Iran,,Iraq,Khalid Mohammed Sabbar,False,False
+,Venezuela,Bolivia,Venezuela,,False,False
+2006-07-05,Portugal,France,,Zinedine Zidane,False,True
+2019-09-10,Moldova,Turkey,,Cenk Tosun,False,False
+2023-11-21,Jordan,,Saudi Arabia,Saleh Al-Shehri,False,False
+2014-10-14,Poland,Scotland,,Krzysztof Mączyński,False,False
+2016-10-08,Burkina Faso,South Africa,,Banou Diawara,False,False
+2004-10-13,Syria,Bahrain,INVALID_TEAM,,False,False
+2021-03-31,Greece,Georgia,Greece,Otar Kakabadze,True,
+2005-07-10,Honduras,Colombia,,Wilmer Velásquez,False,False
+1986-11-12,England,Yugoslavia,England,,False,False
+2024-10-10,United Arab Emirates,North Korea,North Korea,Jong Il-gwan,,
+2023-10-14,Northern Ireland,San Marino,Northern Ireland,Josh Magennis,,False
+,,Tunisia,DR Congo,Paul-José M'Poku,False,False
+2010-09-03,France,,Belarus,Syarhey Kislyak,False,False
+2014-11-15,Montenegro,Sweden,Montenegro,Stevan Jovetić,False,
+2018-10-13,,Germany,Netherlands,,False,
+1938-06-05,Cuba,Romania,Romania,,False,False
+1978-11-29,Wales,Turkey,Wales,,False,False
+2020-11-14,,Andorra,Andorra,Marc Rebés,False,
+2015-06-13,Faroe Islands,Greece,Faroe Islands,Brandur Olsen,False,
+2021-06-14,Argentina,Chile,Argentina,Lionel Messi,False,
+,Germany,Greece,Germany,Miroslav Klose,False,False
+,Vanuatu,New Caledonia,New Caledonia,Bertrand Kaï,False,False
+,Ivory Coast,Seychelles,Ivory Coast,Hamed Traorè,False,False
+2005-10-08,,Wales,Northern Ireland,Steven Davis,False,False
+2008-09-06,Serbia,Faroe Islands,Serbia,,False,False
+1975-08-06,Brazil,Argentina,Argentina,Julio Asad,,False
+,German DR,Scotland,German DR,Joachim Streich,False,
+2002-10-12,,Turkey,Turkey,Okan Buruk,False,False
+1994-09-07,Luxembourg,Netherlands,Netherlands,Ronald de Boer,,False
+2021-11-16,,,Morocco,Ryan Mmaee,False,True
+1972-12-10,Mauritius,Kenya,Kenya,William Ouma,,False
+1985-06-05,,Russia,Russia,Sergey Gotsmanov,False,False
+,Mexico,Canada,Mexico,Roberto Alvarado,False,False
+,Honduras,Mexico,Mexico,Ramón Ramírez,False,False
+,Australia,Saudi Arabia,Saudi Arabia,Salem Al-Dawsari,False,False
+2025-11-16,Portugal,Armenia,Portugal,João Neves,False,
+2021-07-24,Mexico,Honduras,,Rogelio Funes Mori,False,False
+2011-07-03,Laos,,,Khampheng Sayavutthi,False,
+1960-08-28,,Nigeria,Ghana,Mohamadu Salisu,False,False
+2017-10-05,,Australia,Syria,Omar Al Somah,False,True
+2009-08-12,Mexico,,United States,Charlie Davies,False,False
+2006-10-11,Bosnia and Herzegovina,Greece,Greece,Georgios Samaras,,False
+1999-04-28,Austria,,INVALID_TEAM,Andi Herzog,False,True
+2019-10-10,Iran,Cambodia,Iran,,False,False
+1985-08-11,,Honduras,Costa Rica,Johnny Williams,,False
+,France,Azerbaijan,France,,False,False
+,Cyprus,Estonia,Estonia,Marko Kristal,False,
+1994-06-22,United States,Colombia,United States,Andrés Escobar,,False
+,Argentina,Paraguay,,Raúl Bernao,,False
+2025-03-23,France,Croatia,France,,False,
+2011-07-23,,Maldives,INVALID_TEAM,Karim Ansarifard,,False
+2004-06-16,Portugal,,Portugal,Rui Costa,False,False
+,Congo,Mali,Congo,François M'Pelé,False,False
+1917-10-07,Uruguay,,Uruguay,Carlos Scarone,False,False
+2006-06-14,Tunisia,Saudi Arabia,INVALID_TEAM,,False,False
+1977-03-01,Malaysia,,INVALID_TEAM,James Wong,False,False
+2009-10-14,Andorra,,Ukraine,Yevhen Seleznyov,False,False
+2025-09-09,,,Sierra Leone,,False,False
+1962-01-14,Ethiopia,Tunisia,Ethiopia,,False,False
+1995-09-06,North Macedonia,Armenia,North Macedonia,Sarkis Oganessian,,False
+2011-11-11,,Saint Lucia,Puerto Rico,Héctor Ramos,False,False
+1969-09-28,,Haiti,INVALID_TEAM,Jean-Claude Désir,False,False
+,Latvia,Georgia,Georgia,Valerian Gvilia,False,False
+,Ghana,Benin,Ghana,Ibrahim Sunday,False,False
+,New Zealand,Solomon Islands,New Zealand,Shane Smeltz,False,False
+2019-09-08,Armenia,Bosnia and Herzegovina,Bosnia and Herzegovina,Amer Gojak,False,
+,Ecuador,Bolivia,Bolivia,Joaquín Botero,False,False
+2019-10-10,,Guam,China PR,Yang Xu,False,False
+2023-06-26,Costa Rica,Panama,,Yoel Bárcenas,False,False
+2011-10-11,Albania,Romania,Romania,Srdjan Luchin,,False
+2006-09-06,Bulgaria,,Bulgaria,Martin Petrov,False,False
+2023-11-19,Belgium,Azerbaijan,,Romelu Lukaku,False,False
+1997-04-27,Cambodia,,Cambodia,Hok Sochetra,False,False
+,Jordan,Kuwait,INVALID_TEAM,Yousef Nasser,False,True
+,,Benin,Egypt,Mohamed Salah,False,False
+2018-11-17,Albania,Scotland,Scotland,Steven Fletcher,,True
+,Algeria,Uganda,Algeria,Hacène Lalmas,False,False
+1985-04-24,Costa Rica,Trinidad and Tobago,Costa Rica,Franklin Williams,False,
+1996-06-23,,Haiti,Cuba,Eduardo Sebrango,False,False
+1975-09-10,Poland,Netherlands,Poland,,False,False
+1959-09-23,Austria,,Austria,Karl Skerlan,False,
+2011-10-11,,Cyprus,INVALID_TEAM,Morten Gamst Pedersen,False,False
+2015-06-14,Cuba,,Curaçao,Papito Merencia,False,
+1968-05-11,Russia,Hungary,Russia,,False,False
+,Wales,England,England,Nat Lofthouse,False,False
+,Panama,El Salvador,Panama,Luis Tejada,False,False
+2004-06-19,Honduras,Curaçao,Honduras,,,False
+1977-03-13,,Venezuela,Bolivia,Carlos Aragonés,False,False
+2023-10-12,,Sri Lanka,Yemen,Abdulwasea Al-Matari,,False
+1996-10-13,Canada,Cuba,Canada,Paul Peschisolido,,False
+2023-09-12,Spain,Cyprus,Spain,Joselu,,False
+2007-06-26,Uruguay,,Peru,Paolo Guerrero,False,False
+2021-11-16,Nigeria,,Nigeria,Victor Osimhen,False,False
+2025-03-25,Comoros,Chad,,,False,False
+2009-09-05,Ukraine,Andorra,,Andriy Yarmolenko,False,False
+,Uzbekistan,Kyrgyzstan,Uzbekistan,Ulugbek Bakayev,False,
+1937-09-04,Latvia,Estonia,Estonia,Richard Kuremaa,,False
+1965-05-27,,Scotland,Scotland,John Greig,False,False
+2013-06-07,Republic of Ireland,Faroe Islands,INVALID_TEAM,,False,False
+1996-10-27,Tahiti,Australia,Australia,,,False
+2025-03-21,Uruguay,Argentina,,Thiago Almada,False,False
+1974-09-01,,Poland,Poland,Andrzej Szarmach,False,False
+1989-03-12,Australia,New Zealand,,Malcolm Dunford,False,False
+2001-05-15,Lebanon,Sri Lanka,Lebanon,Roda Antar,False,
+2001-04-15,Cambodia,Maldives,Cambodia,Chea Makara,,False
+2025-12-29,Morocco,,Morocco,Ayoub El Kaabi,False,False
+1979-10-31,Brazil,Paraguay,Paraguay,,False,False
+2011-07-23,China PR,Laos,China PR,,False,False
+,Bahrain,Thailand,Thailand,Datsakorn Thonglao,False,
+2023-09-07,,Northern Ireland,Slovenia,Benjamin Šeško,False,False
+1968-01-19,,DR Congo,DR Congo,Léon Mungamuni,False,False
+2022-06-02,Cyprus,Kosovo,Kosovo,Edon Zhegrova,False,
+1973-10-20,Italy,Switzerland,Italy,,False,False
+1997-05-25,Uzbekistan,,Uzbekistan,Jafar Irismetov,False,False
+1981-10-10,,Kuwait,Kuwait,Faisal Al-Dakhil,False,True
+1996-09-23,,Jamaica,Jamaica,Paul Young,False,False
+2013-10-15,San Marino,Ukraine,Ukraine,Marko Dević,,
+,Poland,,INVALID_TEAM,Arkadiusz Milik,False,False
+2000-10-07,Lithuania,Georgia,INVALID_TEAM,Georgi Kinkladze,False,
+2007-06-06,Norway,,Norway,John Carew,False,
+2010-09-07,Netherlands,Finland,,Klaas-Jan Huntelaar,False,True
+2012-09-11,Northern Ireland,Luxembourg,Northern Ireland,,False,False
+1991-06-28,,Honduras,Honduras,,False,False
+1986-06-02,,Hungary,Russia,Pavlo Yakovenko,,
+2015-03-29,Anguilla,Nicaragua,Nicaragua,,False,
+2006-02-04,Nigeria,,INVALID_TEAM,Karim Haggui,False,False
+,Bulgaria,Northern Ireland,Northern Ireland,Gerry Armstrong,False,False
+1984-06-13,,Yugoslavia,Belgium,Erwin Vandenbergh,False,False
+1988-10-19,Greece,Denmark,,Flemming Povlsen,False,False
+2010-01-10,Angola,Mali,,Seydou Keita,False,False
+2006-09-02,Malta,Bosnia and Herzegovina,Malta,,False,False
+,Sweden,Bulgaria,Sweden,Marcus Allbäck,False,
+2007-10-17,Fiji,,New Zealand,Shane Smeltz,,False
+1977-10-12,Guatemala,,Haiti,Pierre Bayonne,False,
+2021-06-23,Sweden,Poland,,Robert Lewandowski,False,False
+1994-09-07,Cyprus,Spain,,Andreas Sotiriou,False,False
+1980-09-30,,,INVALID_TEAM,Faisal Al-Dakhil,False,False
+1999-08-01,Brazil,Saudi Arabia,Brazil,João Carlos dos Santos,False,
+1981-10-28,Israel,Portugal,Israel,Benny Tabak,,False
+2023-06-19,England,North Macedonia,England,Marcus Rashford,False,
+2007-11-21,Ecuador,Peru,,Édison Méndez,False,
+2015-10-08,Northern Ireland,Greece,Greece,Christos Aravidis,,False
+1999-03-31,,Andorra,Russia,Viktor Onopko,False,False
+2000-05-19,Haiti,Trinidad and Tobago,Trinidad and Tobago,,,
+2022-09-22,France,Austria,France,Kylian Mbappé,,False
+,Netherlands,Italy,Italy,Roberto Boninsegna,False,False
+2008-10-15,Northern Ireland,San Marino,Northern Ireland,David Healy,False,
+2011-06-07,United States,Canada,United States,,False,False
+1970-02-09,DR Congo,Guinea,DR Congo,,False,False
+2022-06-07,,Australia,United Arab Emirates,Caio Canedo,False,False
+2011-07-02,,Bahamas,Bahamas,Jackner Louis,,False
+1973-06-13,,,Sweden,Roland Sandberg,False,False
+1992-05-06,Romania,Faroe Islands,Romania,,False,False
+1961-05-28,Morocco,,Morocco,Mohamed Khalfi,False,False
+,Yemen,India,India,I. M. Vijayan,False,False
+2024-01-29,Ivory Coast,Senegal,Senegal,,False,False
+2005-06-08,Czech Republic,North Macedonia,North Macedonia,,False,False
+2004-01-31,Nigeria,,,Jay-Jay Okocha,False,True
+1999-06-09,Estonia,,Lithuania,Darius Maciulevičius,False,False
+1993-07-15,,Costa Rica,Costa Rica,Juan Cayasso,False,False
+1962-06-13,Czechoslovakia,,Czechoslovakia,Adolf Scherer,False,True
+2004-03-31,Saint Kitts and Nevis,United States Virgin Islands,Saint Kitts and Nevis,Ian Lake,False,
+2025-09-07,,,Comoros,Youssouf M'Changama,False,False
+,,Scotland,,John Collins,False,
+,Finland,Albania,Albania,Edvin Murati,False,False
+2001-04-09,,Tonga,Australia,Con Boutsianis,False,False
+2011-07-23,China PR,Laos,China PR,Yang Xu,False,
+,England,,England,Bobby Charlton,False,False
+2012-02-29,Iraq,,Iraq,Mustafa Karim,False,False
+2001-10-06,Poland,Ukraine,Ukraine,,False,False
+,Sweden,Denmark,Denmark,Nicolai Jørgensen,,False
+,Northern Ireland,Turkey,Northern Ireland,Martin O'Neill,False,False
+1975-09-03,France,Iceland,France,Marc Berdoll,,
+2015-10-08,Chile,Brazil,Chile,,False,False
+2025-06-09,Kazakhstan,North Macedonia,North Macedonia,,False,False
+,Tanzania,Algeria,Tanzania,Mbwana Samatta,False,False
+2004-06-12,Cuba,,Costa Rica,Álvaro Saborío,False,False
+2022-06-12,Malta,San Marino,Malta,Zach Muscat,,False
+2004-02-18,Bahrain,Syria,,,False,False
+,Belgium,,,Amleto Frignani,False,False
+2007-10-28,Taiwan,,Uzbekistan,Ilhomjon Suyunov,False,False
+,Venezuela,Peru,Peru,André Carrillo,False,False
+2024-09-07,Greece,Finland,Greece,,False,False
+2025-03-23,Germany,Italy,Germany,,False,False
+1967-01-29,,Paraguay,Uruguay,Domingo Pérez,False,False
+1975-08-20,Peru,Chile,Peru,,,False
+2024-10-14,,,Sweden,Sebastian Nanasi,,False
+1930-07-26,Argentina,United States,Argentina,Guillermo Stábile,False,
+2007-09-08,San Marino,,Czech Republic,Marek Jankulovski,False,
+2024-09-08,,Poland,Croatia,Luka Modrić,False,False
+1981-06-28,Taiwan,Indonesia,Taiwan,,False,False
+1997-06-21,Tahiti,Solomon Islands,,Jean-Loup Rousseau,False,False
+1997-01-12,Zimbabwe,,Zimbabwe,Kennedy Chihuri,False,False
+,Chile,Bolivia,INVALID_TEAM,Guillermo Díaz,False,False
+2015-09-07,Poland,Gibraltar,Poland,,False,False
+2024-10-10,Saudi Arabia,,Japan,Kōki Ogawa,False,False
+1997-08-17,Egypt,Liberia,INVALID_TEAM,,False,False
+2005-09-03,Switzerland,Israel,Israel,Adoram Keisi,False,
+2000-04-07,Mauritania,Tunisia,,Radhi Jaïdi,False,False
+2025-09-09,Zimbabwe,Rwanda,,Gilbert Mugisha,False,
+2008-03-26,Grenada,United States Virgin Islands,Grenada,Jason Roberts,,False
+,Sweden,San Marino,Sweden,Mattias Jonson,False,False
+2021-10-12,San Marino,,Andorra,Marc Pujol,False,False
+,Brazil,Chile,Brazil,Zizinho,False,False
+2000-06-11,Turkey,Italy,,Antonio Conte,False,False
+2024-06-23,United States,Bolivia,United States,,False,
+1954-03-21,Brazil,Paraguay,Brazil,,False,False
+1985-05-25,North Korea,Singapore,,Yun Jong-su,False,
+,United States,Canada,Canada,Gogie Stewart,False,False
+1997-10-17,Iran,China PR,China PR,,False,False
+2014-09-08,San Marino,Lithuania,Lithuania,Arvydas Novikovas,False,
+,Romania,San Marino,San Marino,Nicolas Giacopetti,False,False
+1993-10-13,,,Wales,Dean Saunders,False,False
+2006-10-07,Croatia,,Croatia,Ivan Klasnić,False,False
+1992-10-18,Cameroon,Eswatini,Cameroon,,False,False
+2025-10-12,Chad,Central African Republic,,Vénuste Baboula,False,False
+2011-11-11,,Iran,Bahrain,Mahmood Al-Ajmi,False,False
+2011-07-23,Peru,Venezuela,,Paolo Guerrero,,False
+,Bosnia and Herzegovina,Finland,Bosnia and Herzegovina,Miralem Pjanić,False,True
+1986-10-29,German DR,,German DR,Andreas Thom,False,False
+2024-02-07,Ivory Coast,DR Congo,Ivory Coast,Sébastien Haller,,False
+2022-03-24,,Turkey,INVALID_TEAM,Otávio,,False
+1988-12-09,Qatar,South Korea,Qatar,Khalid Salman,False,
+1963-12-01,Ghana,,Ghana,Edward Aggrey-Fynn,False,True
+,Saint Vincent and the Grenadines,Suriname,,Curtis Joseph,False,False
+1957-10-20,Argentina,Chile,Argentina,Norberto Menéndez,,
+1994-11-12,Romania,Slovakia,Slovakia,Miroslav Chvíla,False,
+2007-06-02,Estonia,Croatia,INVALID_TEAM,Eduardo da Silva,,False
+,Andorra,Estonia,Estonia,,False,False
+1979-10-31,Brazil,Paraguay,INVALID_TEAM,,False,False
+1954-03-07,Japan,South Korea,,Chung Nam-sik,False,False
+,Australia,Tahiti,Australia,Ned Zelić,False,
+1985-03-27,Germany,Malta,Germany,Felix Magath,False,
+1962-12-16,Portugal,Bulgaria,Portugal,Mário Coluna,,False
+1979-04-01,Cyprus,Yugoslavia,Yugoslavia,Zlatko Vujović,False,
+2008-06-14,,South Korea,Turkmenistan,,False,True
+2006-10-11,Iceland,Sweden,Sweden,,False,
+,North Macedonia,Russia,Russia,Vladimir Bystrov,False,False
+,Honduras,Mexico,Mexico,Ramón Ramírez,False,False
+2008-06-21,Netherlands,Russia,Russia,Roman Pavlyuchenko,False,
+1967-11-22,,,INVALID_TEAM,Roger Claessen,False,False
+2013-10-11,,Hungary,Netherlands,Arjen Robben,,False
+2017-01-20,,Togo,,Youssef En-Nesyri,False,False
+2021-06-17,Brazil,Peru,,Éverton Ribeiro,False,False
+1989-05-13,United States,Trinidad and Tobago,,Steve Trittschuh,False,False
+1991-06-05,Norway,Italy,Norway,Tore André Dahlum,,
+1980-02-27,,New Zealand,Fiji,Dewan Chand,False,False
+1977-02-27,Guinea,Togo,,Tabania Ametepé,False,False
+1976-05-22,Germany,Spain,Germany,Klaus Toppmöller,,
+2002-06-02,Paraguay,,Paraguay,Francisco Arce,False,False
+2007-11-20,Venezuela,Bolivia,Venezuela,,,False
+1994-06-24,Sweden,,Russia,Oleg Salenko,False,
+2022-11-23,Germany,,Japan,Takuma Asano,False,False
+2025-06-05,Iraq,South Korea,,Kim Jin-gyu,False,False
+1997-06-08,Argentina,Peru,,Diego Simeone,False,False
+2000-10-26,China PR,Japan,,Fan Zhiyi,True,False
+2002-06-12,,Argentina,Argentina,Hernán Crespo,,
+,El Salvador,Saint Kitts and Nevis,El Salvador,Gerson Mayen,False,False
+2002-06-11,Saudi Arabia,Republic of Ireland,Republic of Ireland,Robbie Keane,,False
+,Uzbekistan,Thailand,Thailand,Supachok Sarachat,,False
+1937-09-05,,,Estonia,Heinrich Uukkivi,,False
+,France,Russia,Russia,,False,False
+,Malta,Netherlands,INVALID_TEAM,Dick Schoenaker,False,False
+2009-04-01,Greece,,Israel,Elyaniv Barda,,False
+2001-07-01,Ivory Coast,Madagascar,Ivory Coast,,False,False
+1980-11-19,Wales,Czechoslovakia,,David Giles,False,False
+1996-09-20,Qatar,,Qatar,Mahmoud Soufi,False,False
+,Austria,England,INVALID_TEAM,Karl Koller,False,False
+,Ivory Coast,Uganda,,Kobenan Kouman,False,False
+1977-11-13,Romania,Yugoslavia,,Safet Sušić,False,False
+,Bolivia,Uruguay,Bolivia,Marco Etcheverry,False,False
+,Nigeria,Ghana,,Mutiu Adepoju,False,False
+,France,Croatia,France,Lilian Thuram,False,
+,Cyprus,Slovenia,Slovenia,Ermin Šiljak,False,False
+1988-12-05,Qatar,United Arab Emirates,United Arab Emirates,Hassan Mohamed,,False
+,Austria,Spain,Spain,Luis Enrique,False,False
+1980-09-24,Iran,North Korea,,Hwang Sang-hoi,False,False
+2011-06-03,Croatia,Georgia,Croatia,,False,False
+2019-09-09,Estonia,,INVALID_TEAM,,False,False
+2014-09-09,,Cyprus,Cyprus,Demetris Christofi,False,False
+1936-12-30,Argentina,,Argentina,Francisco Varallo,False,False
+2005-06-18,Senegal,,Togo,Emmanuel Adebayor,False,False
+,Mali,Chad,,Leger Djime,False,False
+2005-09-03,Sweden,Bulgaria,Sweden,,False,False
+1998-09-28,,Cook Islands,Australia,Damian Mori,,False
+1996-11-09,Liechtenstein,North Macedonia,,Dejvi Glavevski,False,False
+2007-11-21,Serbia,Poland,Poland,,False,False
+,Germany,Wales,INVALID_TEAM,,False,False
+2024-06-22,Turkey,,INVALID_TEAM,Bruno Fernandes,False,False
+1993-05-09,Canada,,Mexico,,False,False
+2004-05-17,New Caledonia,,New Caledonia,Michel Hmaé,False,False
+,Norway,Turkey,Turkey,,False,False
+,Tunisia,Morocco,INVALID_TEAM,Youssef Mokhtari,False,False
+1937-01-21,,,Peru,Jorge Alcalde,False,
+2023-11-21,Peru,,INVALID_TEAM,Yoshimar Yotún,False,False
+2008-06-14,Grenada,,Costa Rica,Victor Núñez,False,False
+2003-11-29,Pakistan,Kyrgyzstan,,,False,False
+2020-09-03,Germany,,INVALID_TEAM,José Gayà,False,False
+,Gambia,Ivory Coast,,Abdoulaye Traoré,False,False
+1989-07-05,,Venezuela,Peru,Franco Navarro,False,False
+2007-10-21,China PR,Myanmar,China PR,Du Zhenyu,,False
+2024-09-07,Armenia,Latvia,Armenia,,False,False
+2021-09-03,Ghana,Ethiopia,Ghana,Mubarak Wakaso,False,
+1959-06-21,,Portugal,Portugal,Mário Coluna,False,False
+1977-02-27,Congo,,Congo,Pierre Lingongo,,False
+1989-10-08,,Tunisia,Cameroon,Louis-Paul M'Fédé,False,False
+1997-08-20,Turkey,Wales,Wales,,False,False
+,Uzbekistan,Iran,Uzbekistan,Igor Sergeev,False,False
+2010-09-07,Germany,Azerbaijan,Germany,,,False
+,Egypt,,Egypt,Tarek El-Said,False,False
+1985-02-24,Portugal,Germany,Germany,Pierre Littbarski,False,
+,,Canada,Canada,Alphonso Davies,False,
+2004-06-19,Cape Verde,Uganda,Cape Verde,Arlindo Gomes Semedo,,False
+2016-03-29,Japan,Syria,,Hamdi Al Masri,True,False
+1985-05-15,United States,Trinidad and Tobago,Trinidad and Tobago,Adrian Fonrose,,False
+1978-05-24,Denmark,,Republic of Ireland,Frank Stapleton,False,False
+,Israel,Malta,INVALID_TEAM,Jamie Pace,False,False
+1974-06-15,Uruguay,Netherlands,,Johnny Rep,False,False
+1997-08-17,Zimbabwe,Cameroon,Cameroon,Patrick M'Boma,False,
+1947-12-18,Argentina,Colombia,Argentina,Alfredo Di Stéfano,False,
+,Germany,Switzerland,INVALID_TEAM,André Abegglen,False,False
+2011-03-29,,Hungary,INVALID_TEAM,Ruud van Nistelrooy,False,
+1972-05-19,,South Korea,South Korea,Park Lee-chun,False,False
+2001-04-25,,Turkmenistan,Uzbekistan,Mirjalol Qosimov,False,False
+2005-10-08,Russia,Luxembourg,Russia,Roman Pavlyuchenko,False,
+1977-02-20,Ecuador,,Peru,Juan Carlos Oblitas,False,
+2015-10-13,Cyprus,,Bosnia and Herzegovina,Haris Medunjanin,False,False
+2012-02-29,Tajikistan,,North Korea,Jang Song-Hyok,False,True
+2022-06-11,Ukraine,Armenia,,,False,False
+1957-06-22,Canada,United States,United States,,False,True
+2014-06-25,Bosnia and Herzegovina,Iran,Iran,,False,False
+,Bulgaria,,Bulgaria,Georgi Denev,False,False
+1997-03-31,Saudi Arabia,Taiwan,Saudi Arabia,Khaled Massad,,False
+2008-06-22,DR Congo,,DR Congo,Shabani Nonda,False,False
+1993-09-05,Argentina,Colombia,Colombia,,False,False
+2004-11-17,Mexico,Saint Kitts and Nevis,,Daniel Osorno,,False
+,India,Oman,Oman,Qasim Said,False,False
+2009-09-05,Bulgaria,Montenegro,,Dimitar Telkiyski,False,False
+1926-10-20,Argentina,Paraguay,,Gabino Sosa,False,False
+1979-08-29,Chile,Venezuela,Chile,Jorge Peredo,,False
+,Finland,Bulgaria,Bulgaria,Hristo Iliev,,False
+,Senegal,Mauritania,Senegal,Sadio Mané,False,False
+2022-06-09,Portugal,Czech Republic,Portugal,,False,False
+2001-10-06,Slovenia,Faroe Islands,,Nastja Čeh,False,False
+,Brazil,Honduras,Honduras,Saúl Martínez,False,False
+2008-09-06,Costa Rica,,Costa Rica,Armando Alonso,False,False
+2024-06-24,Croatia,Italy,,Luka Modrić,False,False
+2001-09-01,Germany,England,England,,False,
+2025-06-10,Serbia,,,Aleksandar Mitrović,,False
+2004-09-05,,Costa Rica,Guatemala,Juan Carlos Plata,,False
+2015-06-12,,Cyprus,Andorra,Dossa Júnior,True,False
+1972-06-10,,,Austria,Thomas Parits,False,False
+,Portugal,Netherlands,,Gonçalo Guedes,False,False
+2003-10-11,,Georgia,Russia,Yegor Titov,False,False
+1976-06-16,,Norway,Sweden,Björn Andersson,,False
+2007-08-22,,Liechtenstein,INVALID_TEAM,Kyle Lafferty,False,
+2013-10-12,Burkina Faso,Algeria,Algeria,Carl Medjani,,False
+2017-09-02,Spain,Italy,Spain,Isco,False,
+,San Marino,,,Freddie Ljungberg,False,False
+2017-06-09,,Cyprus,INVALID_TEAM,Anthony Hernandez,False,False
+2025-06-24,Canada,El Salvador,INVALID_TEAM,Jonathan David,,False
+2007-06-06,Luxembourg,Albania,Albania,,False,False
+1974-09-08,Iceland,Belgium,Belgium,Jacques Teugels,,True
+1999-06-09,Faroe Islands,Bosnia and Herzegovina,Faroe Islands,,False,False
+1966-07-12,Germany,Switzerland,,Helmut Haller,False,True
+1960-09-25,Finland,France,INVALID_TEAM,,False,False
+2002-06-11,Saudi Arabia,Republic of Ireland,,Gary Breen,False,False
+2000-11-15,,Peru,Paraguay,José Cardozo,False,False
+,Qatar,Argentina,Argentina,Lautaro Martínez,False,False
+,Bulgaria,Romania,Bulgaria,Hristo Kolev,False,False
+,Spain,Czechoslovakia,Spain,Pirri,False,False
+2022-12-06,Portugal,Switzerland,Switzerland,,False,False
+,Zambia,Mauritania,Zambia,Patson Daka,False,False
+1993-09-22,San Marino,Netherlands,Netherlands,,False,False
+1993-07-25,Jamaica,Costa Rica,Jamaica,Devon Jarrett,False,
+,Qatar,Honduras,Qatar,Tameem Al-Abdullah,False,False
+1980-12-28,Sudan,Algeria,,Abu Obeida Adam,False,False
+1992-10-11,Morocco,Ethiopia,Morocco,,False,False
+2025-03-25,,Cape Verde,,Dailon Livramento,False,False
+2009-10-11,Nigeria,Mozambique,Nigeria,,False,
+1996-06-09,,,Panama,Julio Dely Valdés,False,False
+2005-07-17,Mexico,Colombia,Colombia,,False,False
+2004-06-05,,Botswana,Tunisia,,False,False
+1997-11-16,Uruguay,Ecuador,Uruguay,,,
+2019-07-07,,Guinea,Algeria,Adam Ounas,,False
+1998-09-28,New Zealand,Vanuatu,New Zealand,Vaughan Coveny,,False
+2015-11-12,Lebanon,,Lebanon,Youssef Mohamad,False,False
+1992-07-10,,Estonia,Estonia,,,False
+2016-09-02,Saint Vincent and the Grenadines,United States,INVALID_TEAM,Christian Pulisic,,False
+2013-06-23,Nigeria,Spain,Spain,Jordi Alba,False,
+,Bulgaria,Hungary,Bulgaria,Todor Diev,False,False
+1989-01-27,Iraq,Oman,Iraq,Ahmed Radhi,,False
+1972-10-07,Luxembourg,Italy,INVALID_TEAM,,False,False
+1953-05-25,Finland,Belgium,Belgium,Henri Coppens,False,
+1989-10-11,,Spain,INVALID_TEAM,Attila Pintér,False,False
+,Netherlands,Republic of Ireland,Netherlands,Dennis Bergkamp,False,False
+1965-02-28,Honduras,,Mexico,Isidoro Díaz,,False
+,,Portugal,Romania,Gheorghe Hagi,False,False
+2011-10-07,United States Virgin Islands,Haiti,INVALID_TEAM,Kervens Belfort,False,
+2024-09-07,Germany,,,,False,False
+2017-06-11,Kosovo,Turkey,Turkey,,False,False
+2000-10-16,China PR,Indonesia,China PR,Li Ming,,False
+2001-06-02,Estonia,Netherlands,Netherlands,Raio Piiroja,True,
+1999-03-27,Armenia,Russia,Russia,Vladimir Beschastnykh,,False
+,Serbia,Faroe Islands,Serbia,Dejan Savićević,,False
+2000-10-11,Lithuania,,Hungary,,False,False
+,Saudi Arabia,,Saudi Arabia,Abdulfattah Asiri,False,False
+2012-06-02,Uruguay,,INVALID_TEAM,Salomón Rondón,False,False
+2022-11-24,Portugal,Ghana,,Cristiano Ronaldo,False,True
+2001-03-24,Bulgaria,,Bulgaria,Krassimir Chomakov,False,False
+2001-09-01,Andorra,Portugal,INVALID_TEAM,Nuno Gomes,False,
+2001-05-04,Yemen,,Yemen,Adel Al-Salimi,False,True
+2007-10-28,Turkmenistan,Cambodia,,Sam El Nasa,False,False
+2004-10-10,,Senegal,Senegal,Henri Camara,False,False
+1988-03-13,Morocco,DR Congo,DR Congo,Vita Lutonadio,False,
+2013-09-10,,Northern Ireland,Northern Ireland,Martin Paterson,False,False
+2001-06-02,Croatia,,Croatia,Davor Šuker,False,True
+2004-03-21,Montserrat,Bermuda,Bermuda,,False,False
+1979-11-21,Northern Ireland,,Northern Ireland,Gerry Armstrong,False,False
+2004-02-08,Cameroon,,Nigeria,John Utaka,False,False
+2015-06-14,,Dominican Republic,Belize,Harrison Róchez,False,False
+,Zambia,Cameroon,INVALID_TEAM,Marc-Vivien Foé,False,False
+1986-06-08,Denmark,,Denmark,Preben Elkjær,False,False
+2024-01-14,Nigeria,Equatorial Guinea,INVALID_TEAM,Iban Salvador,False,
+1989-02-23,China PR,Bangladesh,,Wang Baoshan,False,False
+2003-10-11,,Moldova,Netherlands,Patrick Kluivert,False,False
+1962-08-12,Republic of Ireland,Iceland,Republic of Ireland,Amby Fogarty,,False
+1980-02-27,Solomon Islands,Tahiti,Solomon Islands,,False,
+2001-07-25,Mexico,Uruguay,Mexico,Jared Borgetti,,False
+2015-07-03,Peru,Paraguay,Peru,,False,False
+2004-05-17,American Samoa,Papua New Guinea,,Andrew Lepani,False,False
+2024-03-26,,Singapore,China PR,Wu Lei,False,False
+1977-03-27,Australia,New Zealand,,,False,False
+2021-10-08,Cameroon,Mozambique,Cameroon,Eric Maxim Choupo-Moting,False,
+2004-03-27,Suriname,Aruba,Suriname,Marlon Felter,,False
+2020-10-11,Israel,Czech Republic,,Matěj Vydra,False,False
+2005-03-30,,,Latvia,Māris Verpakovskis,False,False
+2015-09-08,Nicaragua,Jamaica,Jamaica,,False,False
+1982-06-22,Poland,,Poland,Andrzej Buncol,,False
+2007-10-13,Poland,,,Euzebiusz Smolarek,False,False
+2024-03-21,Singapore,,Singapore,Faris Ramli,False,False
+2015-02-04,,Ivory Coast,DR Congo,Dieumerci Mbokani,False,True
+2013-09-06,,Luxembourg,Russia,Aleksandr Kokorin,False,
+,Chile,,INVALID_TEAM,Marcial Barrios,False,False
+,Mexico,Ecuador,Mexico,,False,True
+2018-09-10,Scotland,Albania,Scotland,Steven Naismith,,False
+2020-11-15,Slovenia,Kosovo,Slovenia,Jasmin Kurtić,,
+1968-05-04,Hungary,Russia,INVALID_TEAM,,False,False
+1992-09-26,Australia,,Australia,Aytec Genc,False,False
+,Italy,Poland,Italy,Roberto Baggio,,False
+2015-03-27,Liechtenstein,Austria,,Martin Harnik,False,False
+1928-06-04,,Spain,Spain,José Maria Yermo,,False
+2008-03-26,,Lebanon,INVALID_TEAM,Fazrul Nawaz,False,False
+1928-06-06,Argentina,Egypt,Argentina,,False,False
+2020-09-08,Armenia,Estonia,Armenia,Aleksandre Karapetian,False,
+2004-10-13,,Bahrain,INVALID_TEAM,,False,False
+1949-06-26,Switzerland,Luxembourg,Switzerland,,False,False
+,Poland,,INVALID_TEAM,Karol Świderski,False,False
+1966-11-30,,Colombia,INVALID_TEAM,Ignacio Prieto,False,True
+1980-02-27,Solomon Islands,,Tahiti,,False,False
+2000-10-14,Saudi Arabia,Japan,,Hiroshi Nanami,False,False
+1977-03-09,Brazil,,Brazil,Roberto Dinamite,False,
+,Oman,Bahrain,Bahrain,A'ala Hubail,False,False
+1982-09-08,Finland,,,Keijo Kousa,False,False
+2008-05-31,Estonia,Lithuania,,Valerijus Mižigurskis,False,False
+1922-09-28,,Chile,Argentina,Julio Francia,False,False
+1997-11-22,Iran,,Australia,Harry Kewell,,False
+2020-11-18,,Denmark,Belgium,Romelu Lukaku,False,False
+1997-08-20,Northern Ireland,Germany,Germany,Oliver Bierhoff,False,
+2009-04-01,Denmark,Albania,Denmark,,False,False
+2006-09-02,,Albania,Belarus,Maksim Romaschenko,False,False
+2025-06-18,Suriname,Mexico,Mexico,,False,False
+1966-10-22,Wales,Scotland,Scotland,,False,False
+1972-05-13,Russia,,,,False,False
+1995-06-03,Portugal,Latvia,,Domingos Paciência,False,
+,Greece,Switzerland,INVALID_TEAM,Kurt Müller,,False
+2015-06-11,,El Salvador,Saint Kitts and Nevis,Romaine Sawyers,False,False
+,Belgium,Bosnia and Herzegovina,Belgium,Mousa Dembélé,False,False
+2001-03-24,,,INVALID_TEAM,Billy Dodds,False,True
+2021-06-11,,,Australia,Fran Karačić,,False
+1987-07-01,Bolivia,Colombia,Colombia,Carlos Valderrama,,False
+2001-08-31,Saudi Arabia,Iraq,Saudi Arabia,Obeid Al-Dosari,False,
+1974-06-23,Sweden,,INVALID_TEAM,Ralf Edström,False,False
+2001-06-02,Finland,Germany,Finland,Mikael Forssell,False,
+2021-11-15,Albania,,Albania,Endri Çekiçi,,True
+2011-10-07,,Italy,Serbia,,False,False
+,,Puerto Rico,INVALID_TEAM,Isaac Angking,False,True
+2014-10-13,,Turkey,Turkey,,False,False
+,Netherlands,Hungary,,Teun Koopmeiners,,False
+2016-11-11,France,Sweden,,Emil Forsberg,False,
+1996-01-14,Honduras,Brazil,INVALID_TEAM,Caio Ribeiro Decoussau,False,
+2020-09-03,Faroe Islands,Malta,Faroe Islands,Brandur Hendriksson,,
+2004-07-07,Argentina,Ecuador,Argentina,,False,False
+,Peru,Colombia,Peru,Alexander Callens,False,False
+2008-06-15,,Chile,Chile,Gary Medel,False,False
+1991-06-29,Costa Rica,,,Leonidas Flores,False,False
+,Nigeria,Tunisia,Tunisia,Oussama Darragi,False,False
+2022-01-27,Australia,,Australia,Riley McGree,False,
+2017-03-26,Montenegro,Poland,Poland,Robert Lewandowski,False,
+2024-06-15,Hungary,Switzerland,Switzerland,,False,False
+1972-10-18,Republic of Ireland,Russia,,Terry Conroy,False,False
+2024-06-10,Uganda,Algeria,Uganda,Travis Mutyaba,,False
+2018-06-25,Russia,Uruguay,,Luis Suárez,False,False
+,Uruguay,Argentina,Uruguay,Héctor Castro,False,False
+,Austria,Belgium,Belgium,Axel Witsel,,False
+1971-09-22,Finland,Romania,Romania,Emerich Dembrovschi,False,
+2004-05-12,American Samoa,Vanuatu,Vanuatu,Jean Maleb,,
+2017-03-23,Qatar,Iran,Iran,Mehdi Taremi,False,
+2015-11-15,,Namibia,Guinea,Idrissa Sylla,False,False
+1962-01-18,Egypt,Uganda,Uganda,John Bunyenyezi,,False
+,,Andorra,Armenia,Tigran Yesayan,,False
+,Greece,Nigeria,Greece,Dimitris Salpingidis,,False
+2004-05-15,Fiji,,Fiji,Esala Masi,False,False
+1992-01-14,Nigeria,Kenya,Kenya,Mickey Weche,False,
+2016-11-11,Northern Ireland,,Northern Ireland,Chris Brunt,False,False
+1934-03-11,Luxembourg,Germany,Germany,Willi Wigold,,False
+2015-11-17,Taiwan,Iraq,,Dhurgham Ismail,False,False
+2008-06-13,Djibouti,,DR Congo,Trésor Mputu,False,False
+,Cyprus,,Israel,Omer Damari,False,False
+1945-02-11,Chile,,Chile,Desiderio Medina,False,False
+1995-08-15,Liechtenstein,,Portugal,Paulo Alves,False,
+2023-07-08,Mexico,,Mexico,Érick Sánchez,False,False
+,Austria,Germany,INVALID_TEAM,,False,False
+1985-02-23,Hong Kong,Brunei,Hong Kong,,False,False
+2016-03-29,,Saudi Arabia,Saudi Arabia,Taisir Al-Jassim,False,False
+2009-10-10,Israel,Moldova,Israel,Elyaniv Barda,False,
+,Jordan,Qatar,Jordan,Khaled Awad,False,False
+,Yugoslavia,Norway,Norway,Tom Lund,,False
+2015-11-12,Burundi,DR Congo,Burundi,Cédric Amissi,,False
+1991-07-08,Chile,Peru,Chile,Iván Zamorano,False,
+1966-10-02,,Luxembourg,,,False,False
+1986-10-15,Austria,Albania,Austria,Toni Polster,,False
+1926-11-03,Chile,,Chile,,False,False
+,Cameroon,Zambia,Zambia,Christopher Katongo,False,False
+1997-07-06,Paraguay,,Argentina,Juan Sebastián Verón,False,False
+2000-09-03,Slovakia,,Slovakia,Goran Stavrevski,True,False
+2025-06-10,,Chile,Bolivia,Miguel Terceros,False,False
+1971-11-24,Romania,,,,False,False
+2001-06-02,,Bosnia and Herzegovina,Spain,Fernando Hierro,False,False
+1993-01-30,Senegal,Mozambique,INVALID_TEAM,Henrique Tembe,,False
+2018-09-10,,Turkey,INVALID_TEAM,Hakan Çalhanoğlu,False,False
+1978-10-07,Luxembourg,France,INVALID_TEAM,,,False
+,Australia,China PR,Australia,Tim Cahill,False,False
+2004-07-09,,Venezuela,Peru,Jefferson Farfán,False,False
+,Palestine,Australia,INVALID_TEAM,Harry Souttar,False,False
+2000-10-07,,Romania,Italy,,False,False
+2024-06-06,Indonesia,,Iraq,Ali Jasim,False,False
+1965-05-23,,Greece,Russia,Valentin Kozmich Ivanov,False,False
+1997-06-08,Vietnam,Turkmenistan,,Muslim Agaev,False,False
+,Haiti,Cuba,Cuba,Armando Cruz,False,True
+1961-09-29,Scotland,Czechoslovakia,,Andrej Kvašňák,False,
+1972-05-13,Thailand,Iran,Iran,Ali Jabbari,,False
+2012-09-11,France,Belarus,France,Christophe Jallet,False,
+1989-04-26,Russia,,Russia,Hennadiy Lytovchenko,False,False
+1986-09-24,Sweden,Switzerland,Sweden,Johnny Ekström,False,
+,Mexico,United States,United States,Michael Bradley,False,False
+,Hungary,France,France,Hervé Revelli,False,False
+2007-06-08,Mexico,Cuba,,Jared Borgetti,False,False
+2014-11-14,Germany,Gibraltar,Germany,Thomas Müller,,False
+2025-09-09,Cyprus,Romania,Romania,Denis Drăguș,False,
+2005-03-26,,Uruguay,Chile,Milovan Mirosevic,False,
+2005-10-08,,Spain,Spain,Fernando Torres,False,False
+2019-09-05,Republic of Ireland,Switzerland,Republic of Ireland,David McGoldrick,False,
+1988-11-30,Turkey,German DR,,Andreas Thom,False,False
+2016-09-01,,Chile,Paraguay,Óscar Romero,False,False
+,Lithuania,Kazakhstan,Kazakhstan,Islambek Kuat,,
+,India,,Bahrain,Khamis Mubarak,False,False
+,Luxembourg,Belgium,Belgium,Nico Claesen,False,False
+1980-02-24,Vanuatu,Papua New Guinea,Vanuatu,,False,False
+2015-10-08,Oman,Iran,INVALID_TEAM,Jalal Hosseini,False,
+2012-06-10,Republic of Ireland,Croatia,INVALID_TEAM,Sean St Ledger,False,
+,Ecuador,Venezuela,Ecuador,Eduardo Hurtado,False,
+2013-06-30,Uruguay,Italy,Italy,Davide Astori,,False
+,Faroe Islands,Belgium,INVALID_TEAM,Marc Wilmots,,False
+,Israel,Faroe Islands,Israel,Mu'nas Dabbur,False,True
+1999-06-05,Iceland,Armenia,Iceland,Rúnar Kristinsson,,False
+1963-03-20,,,Paraguay,Eladio Zárate,False,False
+,Peru,Brazil,Peru,André Carrillo,False,False
+,Spain,Tahiti,Spain,Fernando Torres,False,False
+,Cyprus,Greece,Greece,Kostas Antoniou,False,False
+1981-04-29,Yugoslavia,Greece,Yugoslavia,Dragan Pantelić,,True
+,,,Australia,Mark Bresciano,False,False
+2020-09-07,Austria,,Austria,Christoph Baumgartner,False,False
+2022-03-25,,Morocco,Morocco,Tarik Tissoudali,False,False
+2020-09-05,,Luxembourg,Luxembourg,Gerson Rodrigues,False,True
+2013-06-08,Angola,Senegal,Senegal,,False,False
+2005-09-07,,Scotland,Scotland,,False,False
+,Chile,,INVALID_TEAM,Rubén Espinoza,False,False
+2025-10-09,Malta,Netherlands,Netherlands,,False,True
+1992-10-11,Madagascar,Namibia,,Jean-Paul,False,
+2008-06-15,United States,Barbados,United States,Daryl Ferguson,,False
+1967-03-12,,Trinidad and Tobago,INVALID_TEAM,Luis Estrada,False,False
+1980-12-21,DR Congo,Madagascar,Madagascar,,True,False
+1980-02-27,Solomon Islands,Tahiti,Tahiti,,False,False
+,United Arab Emirates,Yemen,United Arab Emirates,,False,False
+1979-09-05,Ecuador,,Ecuador,Mario Tenorio,False,
+1997-11-29,,Iran,Australia,,False,False
+1974-06-19,Haiti,,Poland,,False,False
+,Singapore,Bahrain,,Yusuf A'Amer Al Sadi,False,False
+,Chile,Bolivia,Chile,Ivo Basay,False,False
+1928-06-09,Italy,,Italy,Adolfo Baloncieri,False,False
+2024-01-15,,Iraq,Iraq,Aymen Hussein,,False
+,North Macedonia,Armenia,Armenia,Tigran Barseghyan,False,True
+2004-02-18,Japan,Oman,Japan,Tatsuhiko Kubo,,
+1945-02-28,Chile,Brazil,Brazil,,False,False
+1993-09-05,Estonia,,Portugal,António Folha,False,False
+1999-03-26,Portugal,Azerbaijan,,,False,False
+1962-06-28,,Malta,Denmark,,False,False
+1957-03-07,Ecuador,,,Javier Ambrois,False,False
+1953-08-05,Finland,Sweden,Finland,Nils Rikberg,,False
+,Slovenia,Netherlands,Netherlands,Giovanni van Bronckhorst,False,False
+1998-09-28,New Zealand,Vanuatu,New Zealand,Vaughan Coveny,,False
+,Hungary,Serbia,,Savo Milošević,False,False
+2021-03-28,Puerto Rico,Trinidad and Tobago,Puerto Rico,Ricardo Rivera,,False
+2000-04-23,,Djibouti,DR Congo,Shabani Nonda,False,False
+2021-10-08,Malta,Slovenia,Slovenia,,False,False
+1995-09-06,France,,,Frank Leboeuf,False,False
+2005-03-27,Brazil,Peru,INVALID_TEAM,,False,False
+2012-10-16,Iceland,Switzerland,,Tranquillo Barnetta,False,False
+2003-03-29,Romania,Denmark,,Jon Dahl Tomasson,False,False
+1996-06-18,England,Netherlands,England,Alan Shearer,,
+2007-06-02,,Ukraine,France,Franck Ribéry,False,False
+1983-04-27,Belgium,German DR,,Joachim Streich,False,False
+,Albania,Bulgaria,,Dimitar Berbatov,False,False
+,Aruba,Haiti,Haiti,Mondy Prunier,,False
+1985-05-15,Guatemala,,Guatemala,Raúl Chacón,False,False
+,Latvia,Belgium,Belgium,,,False
+1993-10-13,Wales,Cyprus,Wales,Ian Rush,False,
+2002-10-16,Luxembourg,,Romania,,,False
+1996-10-06,Finland,Switzerland,Switzerland,,False,False
+2021-06-20,Italy,Wales,Italy,,,False
+2021-09-02,,,England,Declan Rice,False,False
+2001-06-04,Vanuatu,Tahiti,Tahiti,Naea Bennett,,False
+1991-06-29,,Trinidad and Tobago,United States,Bruce Murray,False,
+1928-05-30,Spain,Mexico,Spain,Martín Marculeta,False,
+1989-04-26,,Albania,England,Peter Beardsley,False,False
+,Turkey,Andorra,Turkey,Arda Turan,False,False
+2000-11-15,Chile,,Argentina,Claudio Husaín,,False
+1974-11-20,Turkey,Republic of Ireland,Republic of Ireland,,False,False
+2002-06-13,Turkey,China PR,Turkey,,False,False
+,,Honduras,Honduras,Rony Morales,False,False
+,Uruguay,Bolivia,Uruguay,Edinson Cavani,False,False
+,Pakistan,Lebanon,Lebanon,Roda Antar,False,
+,El Salvador,Curaçao,Curaçao,,False,False
+2003-04-02,,San Marino,Poland,Mirosław Szymkowiak,False,False
+,Paraguay,Chile,Paraguay,Silvio Parodi,False,False
+2008-06-15,Turkey,,INVALID_TEAM,Nihat Kahveci,False,False
+2017-07-07,French Guiana,Canada,French Guiana,Sloan Privat,False,
+2015-09-05,San Marino,England,,Cristian Brolli,True,False
+,Guatemala,Antigua and Barbuda,Guatemala,,False,False
+,Scotland,Republic of Ireland,Scotland,David Herd,False,False
+2008-10-11,Netherlands,,Netherlands,Klaas-Jan Huntelaar,False,False
+2018-11-16,Gibraltar,Armenia,,Tjay De Barr,False,False
+,Turkey,Spain,,Suat Mamat,,
+2025-11-13,,Estonia,Norway,Alexander Sørloth,False,False
+,Costa Rica,Honduras,Costa Rica,Gerson Torres,False,False
+2013-10-15,Costa Rica,Mexico,,Bryan Ruiz,,False
+,Brunei,Yemen,INVALID_TEAM,Ali Al-Nono,False,
+,New Zealand,Tahiti,,Erroll Bennett,False,False
+,Saint Vincent and the Grenadines,El Salvador,El Salvador,Daniel Velasquez,False,False
+1997-04-30,Austria,Estonia,,,False,False
+2011-09-02,Guatemala,Saint Vincent and the Grenadines,INVALID_TEAM,,False,
+2011-09-02,Finland,,Moldova,Serghei Alexeev,False,False
+2014-06-30,France,Nigeria,,Paul Pogba,False,False
+,Zambia,Mali,Zambia,Elijah Litana,False,False
+1949-09-21,United States,,INVALID_TEAM,Pete Matevich,False,False
+1981-09-09,Denmark,,Yugoslavia,,False,False
+2018-10-16,Armenia,North Macedonia,Armenia,Marcos Pizzelli,,False
+2021-10-12,South Africa,Ethiopia,,Getaneh Kebede,True,False
+1972-05-18,Belgium,,INVALID_TEAM,Einar Gunnarsson,True,False
+2011-11-15,Rwanda,Eritrea,Rwanda,Labama Bokota,,False
+2019-06-22,,Trinidad and Tobago,United States,Paul Arriola,False,False
+1985-04-21,Cameroon,Zambia,Zambia,Jones Chilengi,False,
+2011-06-09,Costa Rica,El Salvador,Costa Rica,Randall Brenes,False,
+,Germany,Argentina,INVALID_TEAM,Andreas Brehme,False,True
+2009-06-06,,Andorra,Belarus,Sergei Kornilenko,False,False
+1978-06-21,Austria,Germany,,Bernd Hölzenbein,,False
+1978-09-20,Denmark,England,England,Bob Latchford,,False
+,Albania,Belarus,Albania,Rey Manaj,False,False
+,Thailand,Australia,Australia,Mark Viduka,False,False
+1972-03-04,Cameroon,,INVALID_TEAM,Mayanga Maku,False,
+2023-09-08,Luxembourg,Iceland,Iceland,,False,False
+2019-11-14,Uzbekistan,,Saudi Arabia,,False,False
+2017-09-05,,New Zealand,New Zealand,Nelson Sale,True,False
+1967-10-07,Germany,Yugoslavia,Germany,,False,False
+,Slovenia,Bosnia and Herzegovina,,Zlatko Zahovič,False,True
+2019-03-21,Northern Ireland,Estonia,Northern Ireland,Niall McGinn,False,
+2018-10-16,Latvia,,Georgia,,False,False
+,Switzerland,Sweden,Switzerland,Max Abegglen,False,False
+1993-08-22,Paraguay,Colombia,Paraguay,,False,False
+2007-06-27,Brazil,Mexico,Mexico,,False,False
+1971-12-05,Trinidad and Tobago,,Costa Rica,Emilio Valle,False,False
+2018-10-13,Slovakia,Czech Republic,,Patrik Schick,False,False
+1994-09-06,Czech Republic,,Czech Republic,Horst Siegl,,False
+2005-09-07,Liechtenstein,Luxembourg,INVALID_TEAM,Thomas Beck,False,
+2003-11-19,,Afghanistan,Turkmenistan,Guwançmuhammet Öwekow,False,
+2004-07-03,Rwanda,Zimbabwe,INVALID_TEAM,Tinashe Nengomasha,,False
+1993-06-02,Norway,England,Norway,Øyvind Leonhardsen,False,
+2012-10-12,Faroe Islands,,Sweden,Zlatan Ibrahimović,False,False
+2025-03-20,Australia,Indonesia,Australia,Jackson Irvine,False,
+2001-07-21,Namibia,Senegal,,El Hadji Diouf,False,
+2004-06-05,Malawi,,Morocco,Youssef Safri,False,
+1997-04-27,Cameroon,,Cameroon,Bernard Tchoutang,False,False
+2013-09-06,Czech Republic,Armenia,Armenia,,False,False
+2017-06-10,Germany,San Marino,Germany,,False,False
+,,Azerbaijan,France,Marcel Desailly,False,False
+2001-05-30,South Korea,,France,Youri Djorkaeff,False,False
+,Luxembourg,Bulgaria,Bulgaria,Ayan Sadakov,False,False
+2016-10-08,Azerbaijan,Norway,Azerbaijan,,False,False
+2016-03-29,Costa Rica,,INVALID_TEAM,Bryan Ruiz,False,False
+1965-08-17,Argentina,,Argentina,,False,False
+2016-11-11,Czech Republic,Norway,Czech Republic,,False,False
+2018-10-13,Latvia,Kazakhstan,Latvia,,False,False
+2010-07-06,Uruguay,,Netherlands,Arjen Robben,False,False
+,,South Korea,Jordan,,True,False
+,Germany,Hungary,Germany,Alfred Pfaff,False,False
+,,,Germany,Wolfgang Overath,,False
+,,,INVALID_TEAM,Florian Wirtz,False,False
+2024-09-09,Romania,Lithuania,INVALID_TEAM,,False,False
+2021-10-09,,South Africa,South Africa,,False,False
+2000-08-16,Trinidad and Tobago,,Trinidad and Tobago,Dwight Yorke,False,False
+2021-09-05,Uruguay,Bolivia,Uruguay,Giorgian de Arrascaeta,False,
+2005-02-09,Costa Rica,Mexico,Mexico,,False,False
+1994-06-20,Netherlands,Saudi Arabia,Netherlands,Gaston Taument,,False
+2025-03-20,Turkey,Hungary,Turkey,İrfan Can Kahveci,False,
+2026-01-09,Morocco,Cameroon,Morocco,Ismael Saibari,,False
+2011-06-04,North Macedonia,Republic of Ireland,Republic of Ireland,Robbie Keane,False,
+2007-10-26,,Syria,Syria,Aatef Jenyat,False,
+2021-07-17,Panama,Honduras,Honduras,,False,False
+,Saudi Arabia,United Arab Emirates,Saudi Arabia,Fahad Al-Muwallad,,
+2023-03-24,France,Netherlands,France,,False,False
+2015-10-10,Azerbaijan,Italy,,,False,False
+2009-10-10,Austria,Lithuania,Lithuania,Marius Stankevičius,,False
+2015-10-10,Andorra,Belgium,Belgium,,False,True
+,Germany,Northern Ireland,Northern Ireland,Jimmy McIlroy,False,False
+,Turkmenistan,,Turkmenistan,Artur Geworkýan,False,False
+,Solomon Islands,Tahiti,Solomon Islands,Duddley Hatei,False,
+1992-01-13,Algeria,Ivory Coast,INVALID_TEAM,,False,False
+1996-07-07,Estonia,Latvia,Estonia,,,False
+1977-09-03,Belgium,Iceland,,Maurice Martens,False,False
+2010-10-08,Albania,Bosnia and Herzegovina,,Vedad Ibišević,False,False
+,Uruguay,Brazil,INVALID_TEAM,Raí,False,False
+2016-06-21,United States,Argentina,,Gonzalo Higuaín,False,False
+2005-06-08,Panama,United States,,Landon Donovan,False,False
+2015-06-11,Laos,Myanmar,Myanmar,Kyaw Zayar Win,False,
+2014-06-25,Nigeria,,Nigeria,Ahmed Musa,,False
+2016-03-25,,United States,Guatemala,,,False
+2004-02-18,India,,,Renedy Singh,False,False
+2021-06-15,,Kyrgyzstan,Japan,Ado Onaiwu,,True
+1977-03-06,Venezuela,Bolivia,INVALID_TEAM,Ovidio Mezza,False,
+2008-02-06,Japan,,Thailand,,False,False
+2019-10-10,,Wales,INVALID_TEAM,Kieffer Moore,False,False
+2005-10-12,Peru,Bolivia,Peru,Jefferson Farfán,,False
+2004-07-21,Bahrain,Qatar,INVALID_TEAM,Mohamed Hubail,False,
+1990-10-10,Denmark,Faroe Islands,Faroe Islands,Allan Mørkøre,,False
+1995-10-11,Slovenia,,Slovenia,Zlatko Zahovič,False,False
+1975-03-16,Luxembourg,,Austria,Helmut Köglberger,False,False
+,Chile,Ecuador,INVALID_TEAM,José Avendaño,False,False
+2025-06-07,Austria,Romania,,Florin Tănase,False,
+2004-07-18,Mexico,Brazil,,Alexsandro de Souza,False,True
+2008-06-11,,Turkey,Turkey,Arda Turan,,False
+2009-09-09,Germany,Azerbaijan,,Miroslav Klose,False,
+1994-07-03,Saudi Arabia,,Sweden,Kennet Andersson,False,False
+,Italy,Armenia,Italy,,False,False
+2024-10-13,Greece,Republic of Ireland,Greece,Petros Mantalos,,False
+,Spain,Georgia,Spain,Pablo Sarabia,False,False
+2001-04-25,Republic of Ireland,Andorra,Andorra,Ildefons Lima,,False
+2015-03-25,Bahamas,Bermuda,Bermuda,,False,
+2019-09-06,Wales,Azerbaijan,Wales,,False,False
+2001-10-07,United States,Jamaica,INVALID_TEAM,Jamie Lawrence,,False
+2022-01-13,Cameroon,Ethiopia,INVALID_TEAM,Vincent Aboubakar,False,
+2015-10-07,Tanzania,Malawi,Tanzania,Thomas Ulimwengu,False,
+1949-05-04,Peru,Uruguay,,Alfredo Mosquera,False,False
+1937-10-10,Norway,,Norway,Reidar Kvammen,False,False
+2005-10-08,Slovakia,Estonia,Slovakia,Peter Hlinka,False,
+1995-10-11,Lithuania,Estonia,Lithuania,Arūnas Šuika,,False
+,,Gibraltar,INVALID_TEAM,James McClean,False,False
+2011-09-06,Jordan,China PR,,Hao Junmin,False,False
+,Kosovo,Cyprus,Kosovo,Emir Sahiti,False,False
+1972-11-25,Tanzania,Ethiopia,INVALID_TEAM,,False,False
+,,Syria,,Tim Cahill,,
+,Malawi,São Tomé and Príncipe,Malawi,,False,False
+,Portugal,Netherlands,Netherlands,Patrick Kluivert,,False
+2022-03-25,Egypt,,INVALID_TEAM,Saliou Ciss,True,False
+1954-06-20,Belgium,Italy,,Egisto Pandolfini,False,True
+2017-06-08,,Trinidad and Tobago,United States,Christian Pulisic,False,False
+1985-09-10,,Scotland,Scotland,Davie Cooper,False,True
+1992-10-25,,Egypt,,Hossam Hassan,False,True
+,Moldova,Iceland,INVALID_TEAM,Gylfi Sigurðsson,False,False
+1993-07-18,Venezuela,Bolivia,Bolivia,Luis Ramallo,False,
+,Taiwan,Saudi Arabia,Saudi Arabia,Ibrahim Al-Shahrani,False,False
+1986-06-17,Morocco,,Germany,Lothar Matthäus,False,False
+2024-01-14,,Vietnam,INVALID_TEAM,,False,False
+2006-09-02,England,,England,Jermain Defoe,False,
+2014-06-25,Honduras,,Switzerland,Xherdan Shaqiri,False,False
+1974-06-19,,Italy,Argentina,René Houseman,False,False
+,Serbia,Spain,Spain,Alfonso Pérez,False,False
+2016-06-05,Tahiti,,Tahiti,Teaonui Tehau,False,False
+2019-09-06,Austria,,INVALID_TEAM,Marko Arnautović,False,True
+1991-07-17,Argentina,,Brazil,João Paulo,False,False
+2011-10-11,Singapore,Jordan,Jordan,,False,
+1964-05-23,,France,Hungary,Ferenc Sipos,False,False
+2001-04-11,,Fiji,,Manoa Masi,False,False
+,,Turkey,INVALID_TEAM,Ivan Mráz,False,False
+1967-05-24,,Romania,Switzerland,Fritz Künzli,False,False
+2003-09-06,Argentina,Chile,,Reinaldo Navia,False,False
+1999-10-09,Latvia,Norway,Norway,,False,False
+1957-09-11,Netherlands,Luxembourg,Netherlands,Noud van Melis,,False
+1976-06-19,Yugoslavia,Netherlands,Yugoslavia,Dragan Džajić,False,
+1979-10-10,Czechoslovakia,Sweden,Czechoslovakia,Ladislav Vízek,,False
+2021-11-14,,Germany,INVALID_TEAM,,,
+,Haiti,Trinidad and Tobago,,,False,True
+2004-03-27,Suriname,,Suriname,Gordon Kinsaini,False,False
+,Germany,,Germany,Max Kruse,,False
+2011-11-11,,Congo,Congo,Matt Moussilou,False,
+1963-05-30,Spain,Northern Ireland,Northern Ireland,,False,False
+2024-06-22,Belgium,Romania,Belgium,Youri Tielemans,,False
+1978-11-15,Poland,Switzerland,Poland,,False,False
+2019-09-05,Romania,Spain,,Paco Alcácer,False,False
+1997-10-11,,Hungary,Finland,Antti Sumiala,False,False
+1985-04-03,Hungary,,Hungary,Tibor Nyilasi,False,False
+,Turkmenistan,Lebanon,Turkmenistan,,False,
+2005-10-12,Uruguay,Argentina,Uruguay,,False,False
+2005-06-04,Cape Verde,South Africa,South Africa,,,False
+1972-02-29,Congo,Sudan,,François M'Pelé,False,False
+2020-11-18,,Slovakia,Czech Republic,Tomáš Souček,False,False
+,Republic of Ireland,England,England,David Platt,False,False
+1989-05-25,,Nepal,South Korea,Kim Yong-Se,False,False
+,,Moldova,Republic of Ireland,Daryl Murphy,,False
+2003-11-14,Algeria,,Algeria,Abdelmalek Cherrad,False,False
+2024-11-14,North Korea,Iran,Iran,Mehdi Ghayedi,False,
+2005-06-05,Egypt,,Egypt,Abdel Halim Ali,False,False
+1981-10-14,,Denmark,Greece,Dinos Kouis,False,
+1973-10-14,,Finland,Romania,Dumitru Marcu,False,False
+2000-02-06,Cameroon,Algeria,Cameroon,Samuel Eto'o,,
+2005-06-05,Zimbabwe,,Zimbabwe,Peter Ndlovu,False,False
+2025-10-10,,Jamaica,INVALID_TEAM,Livano Comenencia,False,False
+2016-03-24,,,Bahrain,Abdulwahab Al-Malood,False,False
+,,Taiwan,Taiwan,Garry Lund,True,False
+1996-10-05,,Armenia,Northern Ireland,,False,False
+1996-10-16,Mexico,Jamaica,,Luís Roberto Alves,False,False
+1993-04-26,Singapore,,Singapore,Razali Saad,False,False
+2016-06-08,,Haiti,INVALID_TEAM,,False,False
+1977-06-01,,Republic of Ireland,INVALID_TEAM,Pavel Panov,False,False
+2020-09-05,Portugal,Croatia,Portugal,Diogo Jota,False,
+1997-05-24,Singapore,,Lebanon,Abdulfattah Shehab,False,False
+2008-09-06,,Equatorial Guinea,Sierra Leone,Kewullay Conteh,False,False
+2003-09-06,Republic of Ireland,,Russia,Sergei Ignashevich,False,False
+2008-06-02,Singapore,Uzbekistan,,John Wilkinson,False,False
+,Poland,Slovenia,,,False,False
+1987-04-29,,Czechoslovakia,Wales,Ian Rush,False,False
+1986-06-18,,Spain,Spain,Emilio Butragueño,False,False
