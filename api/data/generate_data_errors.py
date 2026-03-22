@@ -74,7 +74,7 @@ def generate_errors(input_path, output_path):
 
 
 if __name__ == "__main__":
-    input_file = "data/goalscorers.csv"
-    output_file = "data/corrupted_goalscorers.csv"
+    input_file = "goalscorers.csv"
+    output_file = "corrupted_goalscorers.csv"
 
     generate_errors(input_file, output_file)

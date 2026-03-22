@@ -180,7 +180,25 @@ def ingestion_dag():
             df.to_csv(os.path.join(bad_data_folder, file_name), index=False)
 
         else:
+            # Start with nulls in any column
             bad_mask = df.isnull().any(axis=1)
+
+            # Catch non-numeric or out-of-range minute values (0-120)
+            if "minute" in df.columns:
+                minute_numeric = pd.to_numeric(df["minute"], errors="coerce")
+                bad_minute = minute_numeric.isna() | (minute_numeric < 0) | (minute_numeric > 120)
+                bad_mask = bad_mask | bad_minute
+
+            # Catch invalid own_goal values (must be True/False)
+            if "own_goal" in df.columns:
+                bad_own_goal = ~df["own_goal"].isin([True, False, "True", "False", 1, 0, 1.0, 0.0])
+                bad_mask = bad_mask | bad_own_goal
+
+            # Catch invalid penalty values (must be True/False)
+            if "penalty" in df.columns:
+                bad_penalty = ~df["penalty"].isin([True, False, "True", "False", 1, 0, 1.0, 0.0])
+                bad_mask = bad_mask | bad_penalty
+
             good_df = df[~bad_mask]
             bad_df = df[bad_mask]
 

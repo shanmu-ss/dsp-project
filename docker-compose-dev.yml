@@ -97,6 +97,7 @@ services:
       AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN: admin123
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
     command: airflow api-server
     networks:
       - app_network
@@ -118,6 +119,7 @@ services:
       TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
     command: airflow scheduler
     networks:
       - app_network
@@ -139,6 +141,7 @@ services:
       TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
     command: airflow dag-processor
     networks:
       - app_network
