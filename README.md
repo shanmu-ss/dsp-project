@@ -106,3 +106,16 @@ git commit -m "<commit-message>"
 # To push a new branch to remote
 git push --set-upstream origin <branch-name>
 ```
+
+# unpause dag
+
+```
+docker exec airflow_scheduler airflow dags unpause ingestion_dag
+```
+
+# generating credentials for airflow
+
+````
+docker exec airflow_webserver cat /opt/airflow/simple_auth_manager_passwords.json.generated
+```
+````

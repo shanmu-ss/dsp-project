@@ -68,7 +68,7 @@ def ingestion_dag():
         checkpoint = context.checkpoints.add(checkpoint)
         results = checkpoint.run(batch_parameters={"dataframe": df})
 
-        result_detail = results.run_results[validation_definition]
+        result_detail = list(results.run_results.values())[0]
         stats = result_detail.statistics
         total = stats["evaluated_expectations"]
         failed = stats["unsuccessful_expectations"]
