@@ -32,6 +32,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      data-init:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
@@ -150,6 +152,29 @@ services:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
     command: airflow dag-processor
+    networks:
+      - app_network 
+
+
+  data-init:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: predictions_data_init
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+    volumes:
+      - ./api/data:/app/data
+      - ./api/raw_data:/app/raw_data  
+    depends_on:
+      database:
+        condition: service_healthy
+    command: >
+      sh -c "python /app/data/generate_data_errors.py &&
+             python /app/data/split_data.py &&
+             mv /app/raw_data/* /app/data/"
     networks:
       - app_network
 

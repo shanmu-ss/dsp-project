@@ -221,3 +221,8 @@ api/app/ml/meta.json
 api/app/ml/player_lookup.json
 api/app/ml/team_lookup.json
 api/data/splits/
+
+
+data/raw_data/
+data/good_data/
+data/bad_data/
