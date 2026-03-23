@@ -36,7 +36,7 @@ def ingestion_dag():
     @task
     def validate_data(data):
         df = pd.read_csv(StringIO(data["content"]))
-        context = gx.get_context()
+        context = gx.get_context(mode="ephemeral")
 
         data_source = context.data_sources.add_pandas("my_data_source")
         data_asset = data_source.add_dataframe_asset("my_data_asset")
@@ -68,7 +68,7 @@ def ingestion_dag():
         checkpoint = context.checkpoints.add(checkpoint)
         results = checkpoint.run(batch_parameters={"dataframe": df})
 
-        result_detail = results.run_results[validation_definition]
+        result_detail = list(results.run_results.values())[0]
         stats = result_detail.statistics
         total = stats["evaluated_expectations"]
         failed = stats["unsuccessful_expectations"]
