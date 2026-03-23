@@ -36,7 +36,7 @@ def ingestion_dag():
     @task
     def validate_data(data):
         df = pd.read_csv(StringIO(data["content"]))
-        context = gx.get_context()
+        context = gx.get_context(mode="ephemeral")
 
         data_source = context.data_sources.add_pandas("my_data_source")
         data_asset = data_source.add_dataframe_asset("my_data_asset")
