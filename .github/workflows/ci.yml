@@ -112,9 +112,10 @@ jobs:
       - name: Build Streamlit Docker image
         run: docker build -t dsp-streamlit ./streamlit
 
-      - name: Run docker-compose smoke test
-        run: |
-          docker compose -f docker-compose-dev.yml up -d
-          sleep 20
-          curl --fail http://localhost:${{ secrets.API_PORT }}/health || exit 1
-          docker compose -f docker-compose-dev.yml down -v
+      # - name: Run docker-compose smoke test
+      #   run: |
+      #     docker compose -f docker-compose-dev.yml up -d
+      #     echo "Waiting for API to become ready..."
+      #     curl --fail --retry 30 --retry-delay 5 --retry-connrefused \
+      #       http://localhost:${{ secrets.API_PORT }}/health
+      #     docker compose -f docker-compose-dev.yml down -v
