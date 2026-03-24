@@ -5,6 +5,7 @@
 This module contains the Apache Airflow setup for automating data ingestion, validation, and alerting.
 
 **Stack:**
+
 - Apache Airflow 3.x (LocalExecutor)
 - Great Expectations 1.3.0 (data validation)
 - PostgreSQL (metadata + statistics storage)
@@ -18,22 +19,22 @@ Runs every minute and processes one CSV file from the `raw_data` folder.
 
 ### Tasks
 
-| Task | Description |
-|------|-------------|
-| `read_data` | Picks a random CSV from `/opt/airflow/data/raw_data/`, reads it, and deletes it |
-| `validate_data` | Validates the data using Great Expectations (7 rules) |
-| `save_statistics` | Saves validation results to the `ingestion_statistics` table in PostgreSQL |
-| `send_alerts` | Sends a Teams alert if criticality is `medium` or `high` |
-| `split_and_save_data` | Splits data into `good_data` and `bad_data` folders |
+| Task                  | Description                                                                     |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `read_data`           | Picks a random CSV from `/opt/airflow/data/raw_data/`, reads it, and deletes it |
+| `validate_data`       | Validates the data using Great Expectations (7 rules)                           |
+| `save_statistics`     | Saves validation results to the `ingestion_statistics` table in PostgreSQL      |
+| `send_alerts`         | Sends a Teams alert if criticality is `medium` or `high`                        |
+| `split_and_save_data` | Splits data into `good_data` and `bad_data` folders                             |
 
 ### Criticality Levels
 
-| Level | Condition |
-|-------|-----------|
-| `none` | All expectations pass |
-| `low` | < 10% of expectations fail |
+| Level    | Condition                                      |
+| -------- | ---------------------------------------------- |
+| `none`   | All expectations pass                          |
+| `low`    | < 10% of expectations fail                     |
 | `medium` | 10–50% of expectations fail → Teams alert sent |
-| `high` | > 50% of expectations fail → Teams alert sent |
+| `high`   | > 50% of expectations fail → Teams alert sent  |
 
 ### Validation Rules
 
@@ -50,6 +51,7 @@ Runs every minute and processes one CSV file from the `raw_data` folder.
 ## Setup
 
 ### Prerequisites
+
 - Docker and Docker Compose installed
 - `.env` file configured (see root README)
 
@@ -76,6 +78,9 @@ docker compose -f docker-compose-dev.yml up -d
 docker exec predictions_api python /app/data/generate_data_errors.py
 docker exec predictions_api python /app/data/split_data.py
 docker exec predictions_api sh -c "mv /app/raw_data/* /app/data/raw_data/"
+
+# if no raw_data folder
+docker exec predictions_api sh -c "mkdir -p /app/data/raw_data && mv /app/raw_data/* /app/data/raw_data/"
 ```
 
 ### Access Airflow UI
@@ -83,8 +88,15 @@ docker exec predictions_api sh -c "mv /app/raw_data/* /app/data/raw_data/"
 URL: [http://localhost:8080](http://localhost:8080)
 
 To get the auto-generated password:
+
 ```bash
 docker exec airflow_webserver sh -c "cat /opt/airflow/simple_auth_manager_passwords.json.generated"
+```
+
+### Verify .processed_files.json
+
+```bash
+docker exec airflow_scheduler cat /opt/airflow/data/good_data/.processed_files.json
 ```
 
 ---
@@ -97,11 +109,11 @@ Validation statistics are stored in the `ingestion_statistics` table:
 SELECT * FROM ingestion_statistics ORDER BY ingested_at DESC LIMIT 10;
 ```
 
-| Column | Description |
-|--------|-------------|
-| `file_path` | Name of the processed file |
-| `criticality` | none / low / medium / high |
-| `total_expectations` | Number of rules checked |
-| `failed_expectations` | Number of rules that failed |
-| `success_percent` | Percentage of rules that passed |
-| `ingested_at` | Timestamp of ingestion |
+| Column                | Description                     |
+| --------------------- | ------------------------------- |
+| `file_path`           | Name of the processed file      |
+| `criticality`         | none / low / medium / high      |
+| `total_expectations`  | Number of rules checked         |
+| `failed_expectations` | Number of rules that failed     |
+| `success_percent`     | Percentage of rules that passed |
+| `ingested_at`         | Timestamp of ingestion          |
