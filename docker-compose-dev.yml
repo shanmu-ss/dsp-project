@@ -123,6 +123,7 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__INTERNAL_API_URL: http://airflow-webserver:8080
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-webserver:8080/execution/
+      AIRFLOW__LOGGING__WORKER_LOG_SERVER_HOST: airflow-scheduler
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
