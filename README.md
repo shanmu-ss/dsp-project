@@ -57,6 +57,8 @@ STREAMLIT_PORT
 docker compose -f docker-compose-dev.yml --env-file .env.dev up --build
 new ==
 docker compose -f docker-compose-dev.yml --env-file .env up --build
+
+docker compose -f docker-compose-dev.yml logs airflow-webserver
 ```
 
 ### To stop the project
@@ -64,7 +66,7 @@ docker compose -f docker-compose-dev.yml --env-file .env up --build
 - -v removes the volume
 
 ```bash
-docker-compose -f docker-compose-dev.yml down -v 
+docker-compose -f docker-compose-dev.yml down -v
 ```
 
 ### To view the logs
@@ -104,3 +106,16 @@ git commit -m "<commit-message>"
 # To push a new branch to remote
 git push --set-upstream origin <branch-name>
 ```
+
+# unpause dag
+
+```
+docker exec airflow_scheduler airflow dags unpause ingestion_dag
+```
+
+# generating credentials for airflow
+
+````
+docker exec airflow_webserver cat /opt/airflow/simple_auth_manager_passwords.json.generated
+```
+````
