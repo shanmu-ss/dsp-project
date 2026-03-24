@@ -230,3 +230,4 @@ data/bad_data/
 api/data/raw_data/*.csv
 api/data/good_data/*.csv
 api/data/bad_data/*.csv
+api/data/raw_data/.last_processed
