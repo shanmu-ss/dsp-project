@@ -231,3 +231,4 @@ api/data/raw_data/*.csv
 api/data/good_data/*.csv
 api/data/bad_data/*.csv
 api/data/good_data/.last_processed
+api/data/good_data/.processed_files.json
