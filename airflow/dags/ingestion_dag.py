@@ -8,6 +8,7 @@ import great_expectations as gx
 import pandas as pd
 from io import StringIO
 
+
 @dag(
     schedule="*/1 * * * *",
     start_date=datetime(2026, 1, 1),
@@ -59,11 +60,27 @@ def ingestion_dag():
         suite = gx.ExpectationSuite(name="ingestion_suite")
         suite.add_expectation(gx.expectations.ExpectColumnToExist(column="date"))
         suite.add_expectation(gx.expectations.ExpectColumnToExist(column="scorer"))
-        suite.add_expectation(gx.expectations.ExpectColumnValuesToNotBeNull(column="date"))
-        suite.add_expectation(gx.expectations.ExpectColumnValuesToNotBeNull(column="home_team"))
-        suite.add_expectation(gx.expectations.ExpectColumnValuesToBeInSet(column="own_goal", value_set=[True, False]))
-        suite.add_expectation(gx.expectations.ExpectColumnValuesToBeInSet(column="penalty", value_set=[True, False]))
-        suite.add_expectation(gx.expectations.ExpectColumnValuesToBeBetween(column="minute", min_value=0, max_value=120))
+        suite.add_expectation(
+            gx.expectations.ExpectColumnValuesToNotBeNull(column="date")
+        )
+        suite.add_expectation(
+            gx.expectations.ExpectColumnValuesToNotBeNull(column="home_team")
+        )
+        suite.add_expectation(
+            gx.expectations.ExpectColumnValuesToBeInSet(
+                column="own_goal", value_set=[True, False]
+            )
+        )
+        suite.add_expectation(
+            gx.expectations.ExpectColumnValuesToBeInSet(
+                column="penalty", value_set=[True, False]
+            )
+        )
+        suite.add_expectation(
+            gx.expectations.ExpectColumnValuesToBeBetween(
+                column="minute", min_value=0, max_value=120
+            )
+        )
         try:
             suite = context.suites.add(suite)
         except Exception:
@@ -78,12 +95,16 @@ def ingestion_dag():
             suite=suite,
         )
         try:
-            validation_definition = context.validation_definitions.add(validation_definition)
+            validation_definition = context.validation_definitions.add(
+                validation_definition
+            )
         except Exception:
             context.validation_definitions.delete(val_def_name)
-            validation_definition = context.validation_definitions.add(validation_definition)
+            validation_definition = context.validation_definitions.add(
+                validation_definition
+            )
 
-        # ── Checkpoint (unique per file) ────────────────────────────
+        # ── Checkpoint (unique per file)
         checkpoint_name = f"checkpoint_{file_id}"
         checkpoint = gx.Checkpoint(
             name=checkpoint_name,
@@ -159,7 +180,8 @@ def ingestion_dag():
     def save_statistics(validation_result):
         hook = PostgresHook(postgres_conn_id="postgres_default")
 
-        hook.run("""
+        hook.run(
+            """
             CREATE TABLE IF NOT EXISTS ingestion_statistics (
                 id                    SERIAL PRIMARY KEY,
                 file_path             TEXT,
@@ -174,7 +196,8 @@ def ingestion_dag():
                 success_percent       FLOAT,
                 ingested_at           TIMESTAMP DEFAULT NOW()
             );
-        """)
+        """
+        )
 
         hook.run(
             """
@@ -196,7 +219,7 @@ def ingestion_dag():
                 validation_result["total_expectations"],
                 validation_result["failed_expectations"],
                 validation_result["success_percent"],
-            )
+            ),
         )
 
         print(f"Statistics saved for file: {validation_result['file_path']}")
@@ -231,9 +254,13 @@ def ingestion_dag():
         response = requests.post(webhook_url, json=message)
 
         if response.status_code == 200:
-            print(f"Teams alert sent successfully for file: {validation_result['file_path']}")
+            print(
+                f"Teams alert sent successfully for file: {validation_result['file_path']}"
+            )
         else:
-            raise Exception(f"Failed to send Teams alert. Status: {response.status_code}, Response: {response.text}")
+            raise Exception(
+                f"Failed to send Teams alert. Status: {response.status_code}, Response: {response.text}"
+            )
 
     @task
     def split_and_save_data(validation_result):
@@ -262,26 +289,38 @@ def ingestion_dag():
             # Catch non-numeric or out-of-range minute values (0-120)
             if "minute" in df.columns:
                 minute_numeric = pd.to_numeric(df["minute"], errors="coerce")
-                bad_minute = minute_numeric.isna() | (minute_numeric < 0) | (minute_numeric > 120)
+                bad_minute = (
+                    minute_numeric.isna()
+                    | (minute_numeric < 0)
+                    | (minute_numeric > 120)
+                )
                 bad_mask = bad_mask | bad_minute
 
             # Catch invalid own_goal values (must be True/False)
             if "own_goal" in df.columns:
-                bad_own_goal = ~df["own_goal"].isin([True, False, "True", "False", 1, 0, 1.0, 0.0])
+                bad_own_goal = ~df["own_goal"].isin(
+                    [True, False, "True", "False", 1, 0, 1.0, 0.0]
+                )
                 bad_mask = bad_mask | bad_own_goal
 
             # Catch invalid penalty values (must be True/False)
             if "penalty" in df.columns:
-                bad_penalty = ~df["penalty"].isin([True, False, "True", "False", 1, 0, 1.0, 0.0])
+                bad_penalty = ~df["penalty"].isin(
+                    [True, False, "True", "False", 1, 0, 1.0, 0.0]
+                )
                 bad_mask = bad_mask | bad_penalty
 
             good_df = df[~bad_mask]
             bad_df = df[bad_mask]
 
             if not good_df.empty:
-                good_df.to_csv(os.path.join(good_data_folder, f"good_{file_name}"), index=False)
+                good_df.to_csv(
+                    os.path.join(good_data_folder, f"good_{file_name}"), index=False
+                )
             if not bad_df.empty:
-                bad_df.to_csv(os.path.join(bad_data_folder, f"bad_{file_name}"), index=False)
+                bad_df.to_csv(
+                    os.path.join(bad_data_folder, f"bad_{file_name}"), index=False
+                )
 
     data = read_data()
     validation_result = validate_data(data)
