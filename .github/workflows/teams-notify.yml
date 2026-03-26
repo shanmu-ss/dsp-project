@@ -1,0 +1,237 @@
+# =============================================================================
+# Reusable Teams Notification Engine
+# Called by ci.yml and cd.yml to post Adaptive Cards to the CI/CD channel.
+# pr-notify.yml posts directly to the GitHub channel with its own inline logic.
+#
+# Channel routing:
+#   CI/CD builds & pushes  → TEAMS_CICD_WEBHOOK_URL   (callers pass this)
+#   GitHub / PR events     → TEAMS_GITHUB_WEBHOOK_URL  (pr-notify.yml)
+#   App / data alerts      → TEAMS_WEBHOOK_URL          (Airflow DAG, unchanged)
+# =============================================================================
+
+name: Teams Notify (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      # ── Card content ────────────────────────────────────────────────────────
+      card_title:
+        description: "Headline shown at top of card"
+        required: true
+        type: string
+
+      status:
+        description: "started | success | failure | merged | closed | approved | changes_requested"
+        required: true
+        type: string
+
+      card_color:
+        description: "Hex color (no #) for status context — informational only"
+        required: true
+        type: string
+
+      # ── Context ─────────────────────────────────────────────────────────────
+      branch:
+        description: "Source branch (head_ref for PRs, ref_name for pushes)"
+        required: true
+        type: string
+
+      target_branch:
+        description: "Target branch (base_ref) — leave blank for push events"
+        required: false
+        type: string
+        default: ""
+
+      actor:
+        description: "GitHub username who triggered the workflow"
+        required: true
+        type: string
+
+      repo:
+        description: "owner/repo string"
+        required: true
+        type: string
+
+      short_sha:
+        description: "Full or short commit SHA — Python truncates to 7 chars"
+        required: true
+        type: string
+
+      commit_message:
+        description: "First line of commit message or PR title"
+        required: true
+        type: string
+
+      run_url:
+        description: "Direct URL to the GitHub Actions run"
+        required: true
+        type: string
+
+      # ── Extra facts (optional) ──────────────────────────────────────────────
+      details_json:
+        description: 'JSON array of extra fact rows: [{"key":"K","value":"V"}]'
+        required: false
+        type: string
+        default: "[]"
+
+      # ── Optional second action button ───────────────────────────────────────
+      extra_button_title:
+        description: "Label for optional second button (leave blank to omit)"
+        required: false
+        type: string
+        default: ""
+
+      extra_button_url:
+        description: "URL for optional second button"
+        required: false
+        type: string
+        default: ""
+
+    secrets:
+      WEBHOOK_URL:
+        description: "Teams incoming webhook URL for the target channel"
+        required: true
+
+# =============================================================================
+jobs:
+  send-card:
+    name: Post Teams Card
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Adaptive Card
+        env:
+          WEBHOOK_URL:      ${{ secrets.WEBHOOK_URL }}
+          CARD_TITLE:       ${{ inputs.card_title }}
+          STATUS:           ${{ inputs.status }}
+          BRANCH:           ${{ inputs.branch }}
+          TARGET_BRANCH:    ${{ inputs.target_branch }}
+          ACTOR:            ${{ inputs.actor }}
+          REPO:             ${{ inputs.repo }}
+          SHORT_SHA:        ${{ inputs.short_sha }}
+          COMMIT_MSG:       ${{ inputs.commit_message }}
+          RUN_URL:          ${{ inputs.run_url }}
+          DETAILS_JSON:     ${{ inputs.details_json }}
+          EXTRA_BTN_TITLE:  ${{ inputs.extra_button_title }}
+          EXTRA_BTN_URL:    ${{ inputs.extra_button_url }}
+        run: |
+          python3 << 'PYEOF'
+          import json, os, sys, urllib.request
+
+          # ── Read env ──────────────────────────────────────────────────────
+          webhook      = os.environ["WEBHOOK_URL"]
+          title        = os.environ["CARD_TITLE"]
+          status       = os.environ["STATUS"].lower()
+          branch       = os.environ["BRANCH"]
+          target       = os.environ.get("TARGET_BRANCH", "").strip()
+          actor        = os.environ["ACTOR"]
+          repo         = os.environ["REPO"]
+          sha          = os.environ["SHORT_SHA"][:7]
+          commit_msg   = os.environ["COMMIT_MSG"].split("\n")[0][:120]
+          run_url      = os.environ["RUN_URL"]
+          details_raw  = os.environ.get("DETAILS_JSON", "[]")
+          btn_title    = os.environ.get("EXTRA_BTN_TITLE", "").strip()
+          btn_url      = os.environ.get("EXTRA_BTN_URL", "").strip()
+
+          # ── Status display ────────────────────────────────────────────────
+          STATUS_MAP = {
+              "started":            ("⏳ IN PROGRESS",        "accent"),
+              "success":            ("✅ SUCCESS",             "good"),
+              "failure":            ("❌ FAILED",              "attention"),
+              "merged":             ("🎉 MERGED",              "accent"),
+              "closed":             ("🚪 CLOSED",              "warning"),
+              "approved":           ("✅ APPROVED",            "good"),
+              "changes_requested":  ("🔁 CHANGES REQUESTED",  "attention"),
+              "review":             ("👀 REVIEW REQUESTED",   "warning"),
+          }
+          status_text, text_color = STATUS_MAP.get(status, (status.upper(), "default"))
+
+          # ── Fact rows ─────────────────────────────────────────────────────
+          branch_display = f"{branch} → {target}" if target else branch
+          facts = [
+              {"title": "📁 Repository",   "value": repo},
+              {"title": "🌿 Branch",        "value": branch_display},
+              {"title": "👤 Triggered by",  "value": actor},
+              {"title": "🔖 Commit",        "value": f"{sha}  —  {commit_msg}"},
+          ]
+          try:
+              extra = json.loads(details_raw)
+              for item in extra:
+                  facts.append({"title": item["key"], "value": str(item["value"])})
+          except Exception as exc:
+              print(f"WARN: could not parse details_json — {exc}", file=sys.stderr)
+
+          # ── Action buttons ────────────────────────────────────────────────
+          actions = [
+              {"type": "Action.OpenUrl", "title": "📋 View Run", "url": run_url}
+          ]
+          if btn_title and btn_url:
+              actions.append({"type": "Action.OpenUrl", "title": btn_title, "url": btn_url})
+
+          # ── Adaptive Card payload ─────────────────────────────────────────
+          card = {
+              "type": "message",
+              "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "contentUrl": None,
+                  "content": {
+                      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                      "type": "AdaptiveCard",
+                      "version": "1.5",
+                      "body": [
+                          {
+                              "type": "Container",
+                              "style": "emphasis",
+                              "bleed": True,
+                              "items": [{
+                                  "type": "ColumnSet",
+                                  "columns": [{
+                                      "type": "Column",
+                                      "width": "stretch",
+                                      "items": [
+                                          {
+                                              "type": "TextBlock",
+                                              "text": title,
+                                              "weight": "Bolder",
+                                              "size": "Large",
+                                              "wrap": True,
+                                          },
+                                          {
+                                              "type": "TextBlock",
+                                              "text": status_text,
+                                              "weight": "Bolder",
+                                              "color": text_color,
+                                              "spacing": "None",
+                                          },
+                                      ],
+                                  }],
+                              }],
+                          },
+                          {
+                              "type": "FactSet",
+                              "facts": facts,
+                              "spacing": "Medium",
+                          },
+                      ],
+                      "actions": actions,
+                  },
+              }],
+          }
+
+          # ── POST ──────────────────────────────────────────────────────────
+          data = json.dumps(card).encode("utf-8")
+          req  = urllib.request.Request(
+              webhook, data=data,
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  body = resp.read().decode()
+                  print(f"Teams [{resp.status}]: {body[:200]}")
+          except urllib.error.HTTPError as e:
+              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
+              sys.exit(1)
+          except Exception as e:
+              print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          PYEOF
