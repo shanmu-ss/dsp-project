@@ -447,18 +447,5 @@ elif page == "📜 Past Predictions":
 
                 st.dataframe(df_history, use_container_width=True)
 
-                st.markdown("### 🔎 View Details")
-                selected_id = st.selectbox(
-                    "Select Prediction ID",
-                    df_history["prediction_id"]
-                )
-
-                selected_row = df_history[
-                    df_history["prediction_id"] == selected_id
-                ]
-
-                if not selected_row.empty:
-                    st.json(selected_row.to_dict(orient="records")[0])
-
             else:
                 st.info("No predictions found for the selected filters.")
