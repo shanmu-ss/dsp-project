@@ -148,7 +148,7 @@ def predict_batch(
 
     reader = csv.DictReader(io.StringIO(decoded))
 
-    required_cols = {"scorer", "team", "opponent"}
+    required_cols = {"scorer", "team"}
     if not required_cols.issubset(set(reader.fieldnames or [])):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
@@ -169,7 +169,7 @@ def predict_batch(
     for idsx, row in enumerate(rows):
         scorer = (row.get("scorer") or "").strip()
         team = (row.get("team") or "").strip()
-        opponent = (row.get("opponent") or "").strip()
+        opponent = (row.get("opponent") or row.get("away_team") or "").strip()
 
         if not scorer or not team:
             errors.append(

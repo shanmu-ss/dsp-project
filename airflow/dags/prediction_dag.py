@@ -102,7 +102,14 @@ def prediction_dag():
                 scorer = str(row.get("scorer", "")).strip()
                 team = str(row.get("team", "")).strip()
 
-                if not scorer or not team or scorer == "nan" or team == "nan":
+                if (
+                    not scorer
+                    or not team
+                    or scorer == "nan"
+                    or team == "nan"
+                    or team == "INVALID_TEAM"
+                    or scorer == "INVALID_TEAM"
+                ):
                     file_skipped += 1
                     continue
 
@@ -123,7 +130,9 @@ def prediction_dag():
                     else:
                         file_errors += 1
                         if file_errors <= 3:
-                            print(f"  ✗ Row {idx} failed ({resp.status_code}): {resp.text[:200]}")
+                            print(
+                                f"  ✗ Row {idx} failed ({resp.status_code}): {resp.text[:200]}"
+                            )
                 except requests.RequestException as e:
                     file_errors += 1
                     if file_errors <= 3:
@@ -138,10 +147,12 @@ def prediction_dag():
             grand_total_errors += file_errors
             grand_total_skipped += file_skipped
 
-            print(f"  ✓ {fname}: {total_rows} rows | "
-                  f"{file_predictions} predicted | "
-                  f"{file_skipped} skipped | "
-                  f"{file_errors} errors")
+            print(
+                f"  ✓ {fname}: {total_rows} rows | "
+                f"{file_predictions} predicted | "
+                f"{file_skipped} skipped | "
+                f"{file_errors} errors"
+            )
 
         print(f"\n{'='*50}")
         print(f"SUMMARY: {files_completed}/{len(file_paths)} files completed")
