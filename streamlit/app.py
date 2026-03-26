@@ -238,28 +238,6 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         mime="text/csv"
     )
 
-    # DISTRIBUTION CHARTS
-    st.markdown("## 📊 Distribution Analysis")
-
-    colA, colB = st.columns(2)
-
-    with colA:
-        st.markdown("### Predicted Goal Window")
-        label_chart_data = (
-            predictions_df["predicted_label"]
-            .value_counts()
-            .reindex([
-                "Early (0-30)", "Mid (31-60)",
-                "Late (61-90)", "Extra Time (90+)"
-            ])
-            .dropna()
-        )
-        st.bar_chart(label_chart_data, use_container_width=True)
-
-    with colB:
-        st.markdown("### Confidence Distribution")
-        st.bar_chart(predictions_df["confidence"], use_container_width=True)
-
 
 
 with st.sidebar:
