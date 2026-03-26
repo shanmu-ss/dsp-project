@@ -101,6 +101,28 @@ docker exec airflow_scheduler cat /opt/airflow/data/good_data/.processed_files.j
 
 ---
 
+## GX Data Docs (Validation Report)
+
+After the ingestion DAG runs at least once, Great Expectations automatically generates a full HTML validation report.
+
+The report is saved to `airflow/gx/gx/uncommitted/data_docs/local_site/index.html` on your local machine (via the volume mount).
+
+Open it in your browser at:
+
+```
+file:///[PATH_TO_PROJECT]/airflow/gx/gx/uncommitted/data_docs/local_site/index.html
+```
+
+Example on Windows:
+```
+file:///C:/Users/[your_username]/Documents/dsp-project/airflow/gx/gx/uncommitted/data_docs/local_site/index.html
+```
+
+> The `airflow/gx/` folder is generated at runtime and is not committed to git.
+> Each team member needs to run the project locally and let the ingestion DAG run once to generate their own report.
+
+---
+
 ## Database
 
 Validation statistics are stored in the `ingestion_statistics` table:
@@ -109,11 +131,16 @@ Validation statistics are stored in the `ingestion_statistics` table:
 SELECT * FROM ingestion_statistics ORDER BY ingested_at DESC LIMIT 10;
 ```
 
-| Column                | Description                     |
-| --------------------- | ------------------------------- |
-| `file_path`           | Name of the processed file      |
-| `criticality`         | none / low / medium / high      |
-| `total_expectations`  | Number of rules checked         |
-| `failed_expectations` | Number of rules that failed     |
-| `success_percent`     | Percentage of rules that passed |
-| `ingested_at`         | Timestamp of ingestion          |
+| Column                  | Description                              |
+| ----------------------- | ---------------------------------------- |
+| `file_path`             | Name of the processed file               |
+| `total_rows`            | Total number of rows in the file         |
+| `missing_value_rows`    | Rows with null values                    |
+| `invalid_range_rows`    | Rows with minute value out of 0-120      |
+| `invalid_category_rows` | Rows with invalid own_goal/penalty value |
+| `schema_error`          | True if a required column was missing    |
+| `criticality`           | none / low / medium / high               |
+| `total_expectations`    | Number of rules checked                  |
+| `failed_expectations`   | Number of rules that failed              |
+| `success_percent`       | Percentage of rules that passed          |
+| `ingested_at`           | Timestamp of ingestion                   |

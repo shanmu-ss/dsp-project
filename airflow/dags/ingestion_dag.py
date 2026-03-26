@@ -99,7 +99,7 @@ def ingestion_dag():
 
         # ── Build GX Data Docs ──────────────────────────────────────
         context.build_data_docs()
-        data_docs_path = f"{GX_DIR}/uncommitted/data_docs/local_site/index.html"
+        data_docs_path = f"{GX_DIR}/gx/uncommitted/data_docs/local_site/index.html"
         print(f"[GX] Data Docs generated at: {data_docs_path}")
 
         result_detail = list(results.run_results.values())[0]
