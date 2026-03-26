@@ -106,7 +106,7 @@ docker exec airflow_scheduler cat /opt/airflow/data/good_data/.processed_files.j
 docker exec airflow_webserver airflow variables delete prediction_processed_files
 
 # 2. Just drop the docker
-docker compose down -v
+docker-compose -f docker-compose-dev.yml down -v
 
 # since -v wipes the Postgres volume (which holds the Airflow metadata DB), the Variable is automatically gone
 
