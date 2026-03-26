@@ -1,0 +1,83 @@
+# =============================================================================
+# Airflow Service - .dockerignore
+# Build context: ./airflow
+# Dockerfile copies: requirements.txt, dags/
+# Runtime volumes: dags/, data/, gx/ (all mounted — not baked into image)
+# =============================================================================
+
+# --- Python cache & bytecode ---
+__pycache__/
+**/__pycache__/
+dags/__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.env/
+*.egg-info/
+dist/
+build/
+
+# --- Runtime data directories (mounted as volumes — never baked into image) ---
+data/
+data/raw_data/
+data/good_data/
+data/bad_data/
+
+# --- Great Expectations runtime output (generated at runtime, mounted as volume) ---
+gx/
+
+# --- Airflow runtime artifacts ---
+logs/
+airflow.db
+airflow.cfg
+webserver_config.py
+standalone_admin_password.txt
+.airflow/
+
+# --- Testing ---
+tests/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+test-results/
+
+# --- Development & IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Secrets & environment files ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+
+# --- Git ---
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# --- Documentation ---
+*.md
+README*
+*.rst
+*.txt
+!requirements.txt
+
+# --- OS artifacts ---
+.DS_Store
+Thumbs.db
+desktop.ini

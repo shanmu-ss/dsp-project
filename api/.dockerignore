@@ -1,0 +1,86 @@
+# =============================================================================
+# API Service - .dockerignore
+# Build context: ./api
+# Dockerfile copies: requirements.txt, app/, data/
+# =============================================================================
+
+# --- Python cache & bytecode ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.env/
+*.egg-info/
+dist/
+build/
+pip-wheel-metadata/
+
+# --- Testing ---
+tests/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.cover
+.tox/
+nosetests.xml
+test-results/
+
+# --- Development & IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Secrets & environment files ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+secrets/
+
+# --- Git ---
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# --- Documentation ---
+*.md
+docs/
+*.rst
+*.txt
+!requirements.txt
+
+# --- Data: generated/split artifacts (mounted as volume in production) ---
+data/splits/
+data/raw_data/
+data/corrupted_*.csv
+
+# --- Utility/dev scripts (not needed at runtime) ---
+data/generate_data_errors.py
+data/split_data.py
+
+# --- ML training script (model artifacts are already serialized) ---
+app/train_model.py
+
+# --- Logs ---
+*.log
+logs/
+
+# --- OS artifacts ---
+.DS_Store
+desktop.ini
