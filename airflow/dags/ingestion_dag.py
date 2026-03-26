@@ -15,13 +15,14 @@ from io import StringIO
 )
 def ingestion_dag():
 
-    @task
+    @task.short_circuit
     def read_data():
         raw_data_folder = "/opt/airflow/data/raw_data"
         files = [f for f in os.listdir(raw_data_folder) if f.endswith(".csv")]
 
         if not files:
-            raise Exception("No files found in raw_data folder")
+            print("No files found in raw_data — skipping DAG run.")
+            return False
 
         chosen_file = random.choice(files)
         file_path = os.path.join(raw_data_folder, chosen_file)
@@ -36,16 +37,26 @@ def ingestion_dag():
     @task
     def validate_data(data):
         df = pd.read_csv(StringIO(data["content"]))
-        context = gx.get_context(mode="ephemeral")
 
-        data_source = context.data_sources.add_pandas("my_data_source")
-        data_asset = data_source.add_dataframe_asset("my_data_asset")
-        batch_definition = data_asset.add_batch_definition_whole_dataframe("my_batch")
-        batch = batch_definition.get_batch(batch_parameters={"dataframe": df})
+        GX_DIR = "/opt/airflow/gx"
 
+        # File context is required to generate Data Docs
+        context = gx.get_context(mode="file", project_root_dir=GX_DIR)
+
+        # Unique identifiers per file to avoid conflicts across DAG runs
+        file_id = data["file_path"].replace(".csv", "").replace(" ", "_")
+
+        # ── Data source (reuse if already registered) ──────────────
+        try:
+            data_source = context.data_sources.add_pandas("ingestion_source")
+        except Exception:
+            data_source = context.data_sources.get("ingestion_source")
+
+        data_asset = data_source.add_dataframe_asset(f"asset_{file_id}")
+        batch_definition = data_asset.add_batch_definition_whole_dataframe("batch")
+
+        # ── Expectation suite (create fresh or overwrite) ───────────
         suite = gx.ExpectationSuite(name="ingestion_suite")
-        suite = context.suites.add(suite)
-
         suite.add_expectation(gx.expectations.ExpectColumnToExist(column="date"))
         suite.add_expectation(gx.expectations.ExpectColumnToExist(column="scorer"))
         suite.add_expectation(gx.expectations.ExpectColumnValuesToNotBeNull(column="date"))
@@ -53,26 +64,70 @@ def ingestion_dag():
         suite.add_expectation(gx.expectations.ExpectColumnValuesToBeInSet(column="own_goal", value_set=[True, False]))
         suite.add_expectation(gx.expectations.ExpectColumnValuesToBeInSet(column="penalty", value_set=[True, False]))
         suite.add_expectation(gx.expectations.ExpectColumnValuesToBeBetween(column="minute", min_value=0, max_value=120))
+        try:
+            suite = context.suites.add(suite)
+        except Exception:
+            context.suites.delete("ingestion_suite")
+            suite = context.suites.add(suite)
 
+        # ── Validation definition (unique per file) ─────────────────
+        val_def_name = f"validation_{file_id}"
         validation_definition = gx.ValidationDefinition(
-            name="ingestion_validation",
+            name=val_def_name,
             data=batch_definition,
             suite=suite,
         )
-        validation_definition = context.validation_definitions.add(validation_definition)
+        try:
+            validation_definition = context.validation_definitions.add(validation_definition)
+        except Exception:
+            context.validation_definitions.delete(val_def_name)
+            validation_definition = context.validation_definitions.add(validation_definition)
 
+        # ── Checkpoint (unique per file) ────────────────────────────
+        checkpoint_name = f"checkpoint_{file_id}"
         checkpoint = gx.Checkpoint(
-            name="ingestion_checkpoint",
+            name=checkpoint_name,
             validation_definitions=[validation_definition],
         )
-        checkpoint = context.checkpoints.add(checkpoint)
+        try:
+            checkpoint = context.checkpoints.add(checkpoint)
+        except Exception:
+            context.checkpoints.delete(checkpoint_name)
+            checkpoint = context.checkpoints.add(checkpoint)
+
         results = checkpoint.run(batch_parameters={"dataframe": df})
+
+        # ── Build GX Data Docs ──────────────────────────────────────
+        context.build_data_docs()
+        data_docs_path = f"{GX_DIR}/uncommitted/data_docs/local_site/index.html"
+        print(f"[GX] Data Docs generated at: {data_docs_path}")
 
         result_detail = list(results.run_results.values())[0]
         stats = result_detail.statistics
         total = stats["evaluated_expectations"]
         failed = stats["unsuccessful_expectations"]
         success_percent = stats["success_percent"]
+
+        # ── Per-error-type counts from individual expectation results ──
+        total_rows = len(df)
+        missing_value_rows = 0
+        invalid_range_rows = 0
+        invalid_category_rows = 0
+        schema_error = False
+
+        for exp_result in result_detail.results:
+            exp_type = exp_result.expectation_config.type
+            unexpected_count = exp_result.result.get("unexpected_count", 0) or 0
+
+            if exp_type == "expect_column_to_exist":
+                if not exp_result.success:
+                    schema_error = True
+            elif exp_type == "expect_column_values_to_not_be_null":
+                missing_value_rows = max(missing_value_rows, unexpected_count)
+            elif exp_type == "expect_column_values_to_be_between":
+                invalid_range_rows = max(invalid_range_rows, unexpected_count)
+            elif exp_type == "expect_column_values_to_be_in_set":
+                invalid_category_rows = max(invalid_category_rows, unexpected_count)
 
         invalid_percent = 100 - success_percent
 
@@ -92,6 +147,12 @@ def ingestion_dag():
             "total_expectations": total,
             "failed_expectations": failed,
             "success_percent": success_percent,
+            "total_rows": total_rows,
+            "missing_value_rows": missing_value_rows,
+            "invalid_range_rows": invalid_range_rows,
+            "invalid_category_rows": invalid_category_rows,
+            "schema_error": schema_error,
+            "data_docs_path": data_docs_path,
         }
 
     @task
@@ -100,25 +161,37 @@ def ingestion_dag():
 
         hook.run("""
             CREATE TABLE IF NOT EXISTS ingestion_statistics (
-                id                  SERIAL PRIMARY KEY,
-                file_path           TEXT,
-                criticality         TEXT,
-                total_expectations  INTEGER,
-                failed_expectations INTEGER,
-                success_percent     FLOAT,
-                ingested_at         TIMESTAMP DEFAULT NOW()
+                id                    SERIAL PRIMARY KEY,
+                file_path             TEXT,
+                total_rows            INTEGER,
+                missing_value_rows    INTEGER,
+                invalid_range_rows    INTEGER,
+                invalid_category_rows INTEGER,
+                schema_error          BOOLEAN,
+                criticality           TEXT,
+                total_expectations    INTEGER,
+                failed_expectations   INTEGER,
+                success_percent       FLOAT,
+                ingested_at           TIMESTAMP DEFAULT NOW()
             );
         """)
 
         hook.run(
             """
-            INSERT INTO ingestion_statistics
-                (file_path, criticality, total_expectations, failed_expectations, success_percent)
-            VALUES
-                (%s, %s, %s, %s, %s)
+            INSERT INTO ingestion_statistics (
+                file_path, total_rows, missing_value_rows, invalid_range_rows,
+                invalid_category_rows, schema_error, criticality,
+                total_expectations, failed_expectations, success_percent
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             parameters=(
                 validation_result["file_path"],
+                validation_result["total_rows"],
+                validation_result["missing_value_rows"],
+                validation_result["invalid_range_rows"],
+                validation_result["invalid_category_rows"],
+                validation_result["schema_error"],
                 validation_result["criticality"],
                 validation_result["total_expectations"],
                 validation_result["failed_expectations"],
@@ -141,6 +214,8 @@ def ingestion_dag():
         if not webhook_url:
             raise ValueError("TEAMS_WEBHOOK_URL environment variable is not set!")
 
+        data_docs_path = validation_result.get("data_docs_path", "N/A")
+
         message = {
             "text": (
                 f"⚠️ **Data Quality Alert**\n\n"
@@ -148,7 +223,8 @@ def ingestion_dag():
                 f"**Criticality:** {criticality.upper()}\n"
                 f"**Rules checked:** {validation_result['total_expectations']}\n"
                 f"**Rules failed:** {validation_result['failed_expectations']}\n"
-                f"**Success rate:** {validation_result['success_percent']}%"
+                f"**Success rate:** {validation_result['success_percent']}%\n\n"
+                f"**GX Validation Report:** `{data_docs_path}`"
             )
         }
 
