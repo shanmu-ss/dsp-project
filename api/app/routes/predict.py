@@ -129,6 +129,7 @@ def predict(
 )
 async def predict_batch(
     file: UploadFile = File(...),
+    source: str = Query("batch_csv", description="Prediction source: batch_csv, scheduled, or webapp"),
     model: ModelManager = Depends(get_model),
     db: Session = Depends(get_db),
 ):
@@ -195,7 +196,7 @@ async def predict_batch(
             confidence        = result["confidence"],
             probabilities    = result["probabilities"],
             model_version    = model.model_version,
-            source           = "batch_csv",
+            source           = source,
             status           = "success",
             created_at       = datetime.utcnow(),
         )

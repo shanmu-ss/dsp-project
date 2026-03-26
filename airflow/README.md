@@ -99,6 +99,21 @@ docker exec airflow_webserver sh -c "cat /opt/airflow/simple_auth_manager_passwo
 docker exec airflow_scheduler cat /opt/airflow/data/good_data/.processed_files.json
 ```
 
+### How to handle a full data refresh
+
+```bash
+# 1. Clear the Airflow Variable before running the new data through
+docker exec airflow_webserver airflow variables delete prediction_processed_files
+
+# 2. Just drop the docker
+docker compose down -v
+
+# since -v wipes the Postgres volume (which holds the Airflow metadata DB), the Variable is automatically gone
+
+# 3. Restart Airflow
+docker compose -f docker-compose-dev.yml up -d
+```
+
 ---
 
 ## Database
