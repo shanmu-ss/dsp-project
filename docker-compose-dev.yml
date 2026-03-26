@@ -103,6 +103,7 @@ services:
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
+      - ./airflow/gx:/opt/airflow/gx
     command: airflow api-server
     networks:
       - app_network
@@ -129,6 +130,7 @@ services:
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
+      - ./airflow/gx:/opt/airflow/gx
     command: airflow scheduler
     networks:
       - app_network
@@ -152,6 +154,7 @@ services:
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
+      - ./airflow/gx:/opt/airflow/gx
     command: airflow dag-processor
     networks:
       - app_network 

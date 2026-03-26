@@ -7,6 +7,7 @@ GET  /model/info           – model metadata
 GET  /players              – list known player names
 GET  /teams                – list known team names
 """
+
 from datetime import datetime
 from typing import List, Optional
 
@@ -21,7 +22,7 @@ from app.schemas import (
     TeamStatsResponse,
     BatchPredictionResponse,
     ErrorResponse,
-    RowError
+    RowError,
 )
 from app.model_loader import model_manager, ModelManager
 from app.database.models import Prediction, PlayerStat, TeamStat
@@ -54,7 +55,7 @@ router = APIRouter()
 def predict(
     input_data: GoalScorerPredictionInput,
     model: ModelManager = Depends(get_model),
-    db:    Session      = Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     # ── Validation ──────────────────────────────────────────
     if not input_data.scorer.strip():
@@ -64,7 +65,7 @@ def predict(
 
     # Warn if scorer / team unseen (still predict with defaults)
     scorer_known = model.player_exists(input_data.scorer)
-    team_known   = model.team_exists(input_data.team)
+    team_known = model.team_exists(input_data.team)
 
     # ── Prediction ──────────────────────────────────────────
     try:
@@ -77,35 +78,35 @@ def predict(
 
     # ── Persist to DB ────────────────────────────────────────
     db_record = Prediction(
-        scorer_name      = input_data.scorer,
-        team_name        = input_data.team,
-        opponent_team    = input_data.opponent,
-        is_penalty       = False,
-        features_json    = result["feature_vector"],
-        predicted_label  = result["predicted_label"],
-        predicted_class  = result["predicted_class"],
-        confidence       = result["confidence"],
-        probabilities    = result["probabilities"],
-        model_version    = model.model_version,
-        source           = input_data.source,
-        status           = "success",
-        created_at       = datetime.utcnow(),
+        scorer_name=input_data.scorer,
+        team_name=input_data.team,
+        opponent_team=input_data.opponent,
+        is_penalty=False,
+        features_json=result["feature_vector"],
+        predicted_label=result["predicted_label"],
+        predicted_class=result["predicted_class"],
+        confidence=result["confidence"],
+        probabilities=result["probabilities"],
+        model_version=model.model_version,
+        source=input_data.source,
+        status="success",
+        created_at=datetime.utcnow(),
     )
     db.add(db_record)
     db.commit()
     db.refresh(db_record)
 
     return PredictionResponse(
-        prediction_id    = db_record.id,
-        scorer           = db_record.scorer_name,
-        team             = db_record.team_name,
-        predicted_label  = db_record.predicted_label,
-        predicted_class  = db_record.predicted_class,
-        confidence       = db_record.confidence,
-        probabilities    = db_record.probabilities,
-        model_version    = db_record.model_version,
-        status           = db_record.status,
-        created_at       = db_record.created_at,
+        prediction_id=db_record.id,
+        scorer=db_record.scorer_name,
+        team=db_record.team_name,
+        predicted_label=db_record.predicted_label,
+        predicted_class=db_record.predicted_class,
+        confidence=db_record.confidence,
+        probabilities=db_record.probabilities,
+        model_version=db_record.model_version,
+        status=db_record.status,
+        created_at=db_record.created_at,
     )
 
 
@@ -127,32 +128,33 @@ def predict(
         "individually without aborting the whole batch."
     ),
 )
-async def predict_batch(
+def predict_batch(
     file: UploadFile = File(...),
     source: str = Query("batch_csv", description="Prediction source: batch_csv, scheduled, or webapp"),
     model: ModelManager = Depends(get_model),
     db: Session = Depends(get_db),
 ):
     if not file.filename.endswith(".csv"):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail= "Only .csv files are accepted.")
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, detail="Only .csv files are accepted."
+        )
 
     try:
-        contents = await file.read()
+        contents = file.read()
         decoded = contents.decode("utf-8")
     except UnicodeDecodeError:
         raise HTTPException(
-              status.HTTP_400_BAD_REQUEST,
-              detail="File is not valid UTF-8 text."
+            status.HTTP_400_BAD_REQUEST, detail="File is not valid UTF-8 text."
         )
 
     reader = csv.DictReader(io.StringIO(decoded))
 
-    required_cols = {"scorer" , "team", "opponent"}
+    required_cols = {"scorer", "team", "opponent"}
     if not required_cols.issubset(set(reader.fieldnames or [])):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
             detail=f"CSV must contain columns: {', '.join(required_cols)}. "
-                   f"Found: {reader.fieldnames}",
+            f"Found: {reader.fieldnames}",
         )
 
     rows = list(reader)
@@ -171,18 +173,22 @@ async def predict_batch(
         opponent = (row.get("opponent") or "").strip()
 
         if not scorer or not team:
-            errors.append(RowError(
-                row=idsx,
-                detail="scorer and team must not be blank.",
-            ))
+            errors.append(
+                RowError(
+                    row=idsx,
+                    detail="scorer and team must not be blank.",
+                )
+            )
             continue
         try:
             result = model.predict(scorer=scorer, team=team)
         except Exception as exc:
-            errors.append(RowError(
-                row=idsx,
-                detail=f"Prediction failed: {str(exc)}",
-            ))
+            errors.append(
+                RowError(
+                    row=idsx,
+                    detail=f"Prediction failed: {str(exc)}",
+                )
+            )
             continue
 
         db_record = Prediction(
@@ -204,21 +210,23 @@ async def predict_batch(
         db.commit()
         db.refresh(db_record)
 
-        results.append(PredictionResponse(
-            prediction_id    = db_record.id,
-            scorer           = db_record.scorer_name,
-            team             = db_record.team_name,
-            predicted_label  = db_record.predicted_label,
-            predicted_class  = db_record.predicted_class,
-            confidence        = db_record.confidence,
-            probabilities    = db_record.probabilities,
-            model_version    = db_record.model_version,
-            status           = db_record.status,
-            created_at       = db_record.created_at,
-        ))
+        results.append(
+            PredictionResponse(
+                prediction_id=db_record.id,
+                scorer=db_record.scorer_name,
+                team=db_record.team_name,
+                predicted_label=db_record.predicted_label,
+                predicted_class=db_record.predicted_class,
+                confidence=db_record.confidence,
+                probabilities=db_record.probabilities,
+                model_version=db_record.model_version,
+                status=db_record.status,
+                created_at=db_record.created_at,
+            )
+        )
 
     return BatchPredictionResponse(
-        total = len(rows),
+        total=len(rows),
         successful=len(results),
         failed=len(errors),
         predictions=results,
@@ -236,11 +244,13 @@ async def predict_batch(
 )
 def get_history(
     start_date: Optional[datetime] = Query(None, description="Start date (inclusive)"),
-    end_date:   Optional[datetime] = Query(None, description="End date (inclusive)"),
-    source:     Optional[str]      = Query("all", description="Prediction source: webapp, scheduled, or all"),
-    limit:      int                = Query(100, ge=1, le=1000, description="Max records to return"),
-    scorer:     Optional[str]      = Query(None, description="Filter by player name"),
-    db:         Session            = Depends(get_db),
+    end_date: Optional[datetime] = Query(None, description="End date (inclusive)"),
+    source: Optional[str] = Query(
+        "all", description="Prediction source: webapp, scheduled, or all"
+    ),
+    limit: int = Query(100, ge=1, le=1000, description="Max records to return"),
+    scorer: Optional[str] = Query(None, description="Filter by player name"),
+    db: Session = Depends(get_db),
 ):
     query = db.query(Prediction).order_by(Prediction.created_at.desc())
 
@@ -255,7 +265,7 @@ def get_history(
         if source not in ("webapp", "scheduled"):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="source must be 'webapp', 'scheduled', or 'all'"
+                detail="source must be 'webapp', 'scheduled', or 'all'",
             )
         query = query.filter(Prediction.source == source)
 
@@ -267,17 +277,17 @@ def get_history(
 
     return [
         PredictionResponse(
-            prediction_id    = r.id,
-            scorer           = r.scorer_name,
-            team             = r.team_name,
-            predicted_label  = r.predicted_label,
-            predicted_class  = r.predicted_class,
-            confidence       = r.confidence,
-            probabilities    = r.probabilities,
-            model_version    = r.model_version,
-            source           = r.source,
-            status           = r.status,
-            created_at       = r.created_at,
+            prediction_id=r.id,
+            scorer=r.scorer_name,
+            team=r.team_name,
+            predicted_label=r.predicted_label,
+            predicted_class=r.predicted_class,
+            confidence=r.confidence,
+            probabilities=r.probabilities,
+            model_version=r.model_version,
+            source=r.source,
+            status=r.status,
+            created_at=r.created_at,
         )
         for r in records
     ]
@@ -289,11 +299,11 @@ def get_history(
 @router.get("/model/info", response_model=ModelInfoResponse, summary="Model metadata")
 def model_info(model: ModelManager = Depends(get_model)):
     return ModelInfoResponse(
-        model_name          = model.model_name,
-        model_version       = model.model_version,
-        status              = "loaded",
-        known_scorers_count = len(model.known_scorers()),
-        known_teams_count   = len(model.known_teams()),
+        model_name=model.model_name,
+        model_version=model.model_version,
+        status="loaded",
+        known_scorers_count=len(model.known_scorers()),
+        known_teams_count=len(model.known_teams()),
     )
 
 
@@ -307,8 +317,8 @@ def model_info(model: ModelManager = Depends(get_model)):
 )
 def list_players(
     search: Optional[str] = Query(None, description="Partial name search"),
-    limit:  int           = Query(50, ge=1, le=500),
-    db:     Session       = Depends(get_db),
+    limit: int = Query(50, ge=1, le=500),
+    db: Session = Depends(get_db),
 ):
     query = db.query(PlayerStat).order_by(PlayerStat.total_goals.desc())
     if search:
@@ -316,12 +326,12 @@ def list_players(
     records = query.limit(limit).all()
     return [
         PlayerStatsResponse(
-            scorer        = r.scorer,
-            total_goals   = r.total_goals,
-            penalty_goals = r.penalty_goals,
-            own_goals     = r.own_goals,
-            avg_minute    = r.avg_minute,
-            penalty_rate  = r.penalty_rate,
+            scorer=r.scorer,
+            total_goals=r.total_goals,
+            penalty_goals=r.penalty_goals,
+            own_goals=r.own_goals,
+            avg_minute=r.avg_minute,
+            penalty_rate=r.penalty_rate,
         )
         for r in records
     ]
@@ -337,8 +347,8 @@ def list_players(
 )
 def list_teams(
     search: Optional[str] = Query(None, description="Partial name search"),
-    limit:  int           = Query(50, ge=1, le=500),
-    db:     Session       = Depends(get_db),
+    limit: int = Query(50, ge=1, le=500),
+    db: Session = Depends(get_db),
 ):
     query = db.query(TeamStat).order_by(TeamStat.team_total_goals.desc())
     if search:
@@ -346,8 +356,8 @@ def list_teams(
     records = query.limit(limit).all()
     return [
         TeamStatsResponse(
-            team             = r.team,
-            team_total_goals = r.team_total_goals,
+            team=r.team,
+            team_total_goals=r.team_total_goals,
         )
         for r in records
     ]
