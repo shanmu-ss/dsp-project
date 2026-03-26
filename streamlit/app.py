@@ -53,51 +53,81 @@ def fetch_players(search: str = "", limit: int = 50) -> list:
         return []
 
 
-def call_prediction_api(features: list) -> Optional[dict]:
+def call_single_prediction(feature: dict) -> Optional[dict]:
     """
-    Calls POST /predict once per record and collects all results.
-    The endpoint accepts a single prediction object, so for batch
-    predictions we iterate and aggregate.
+    Calls POST /predict for a single prediction.
+    Returns the API response dict or None on failure.
     """
-    results = []
-
-    for feature in features:
-        try:
-            response = requests.post(
-                f"{API_URL}/predict",
-                json=feature,
-                timeout=10
+    try:
+        response = requests.post(
+            f"{API_URL}/predict",
+            json=feature,
+            timeout=10
+        )
+        if response.status_code == 200:
+            return {"predictions": [response.json()]}
+        else:
+            try:
+                error_detail = response.json()
+                message = error_detail.get("detail", response.text)
+            except Exception:
+                message = response.text
+            st.error(
+                f"Prediction failed for scorer "
+                f"'{feature.get('scorer', '?')}' "
+                f"({response.status_code}): {message}"
             )
-            if response.status_code == 200:
-                results.append(response.json())
-            else:
-                try:
-                    error_detail = response.json()
-                    message = error_detail.get("detail", response.text)
-                except Exception:
-                    message = response.text
-                st.error(
-                    f"Prediction failed for scorer "
-                    f"'{feature.get('scorer', '?')}' "
-                    f"({response.status_code}): {message}"
+            return None
+    except requests.ConnectionError:
+        st.error("Unable to connect to prediction service. Is the API running?")
+        return None
+    except requests.Timeout:
+        st.error("Request timed out. The prediction service took too long to respond.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
+
+def call_batch_prediction(csv_file) -> Optional[dict]:
+    """
+    Uploads a CSV file to POST /batch_predict in a single request.
+    Returns a dict with 'predictions' list or None on failure.
+    """
+    try:
+        csv_file.seek(0)
+        response = requests.post(
+            f"{API_URL}/batch_predict",
+            files={"file": (csv_file.name, csv_file, "text/csv")},
+            timeout=120
+        )
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("failed", 0) > 0:
+                st.warning(
+                    f"{data['failed']} out of {data['total']} rows failed. "
+                    f"Check the errors below."
                 )
-                return None
-        except requests.ConnectionError:
-            st.error(
-                "Unable to connect to prediction service. Is the API running?"
-            )
+                for err in data.get("errors", [])[:10]:
+                    st.caption(f"Row {err['row']}: {err['detail']}")
+            return {"predictions": data.get("predictions", [])}
+        else:
+            try:
+                error_detail = response.json()
+                message = error_detail.get("detail", response.text)
+            except Exception:
+                message = response.text
+            st.error(f"Batch prediction failed ({response.status_code}): {message}")
             return None
-        except requests.Timeout:
-            st.error(
-                "Request timed out. The prediction service took too long "
-                "to respond."
-            )
-            return None
-        except requests.RequestException as e:
-            st.error(f"An unexpected error occurred: {str(e)}")
-            return None
-
-    return {"predictions": results} if results else None
+    except requests.ConnectionError:
+        st.error("Unable to connect to prediction service. Is the API running?")
+        return None
+    except requests.Timeout:
+        st.error("Request timed out. The prediction service took too long to respond.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
 
 
 def fetch_past_predictions(
@@ -299,8 +329,8 @@ if page == "📊 Make Prediction":
                 }])
 
                 with st.spinner("Generating prediction..."):
-                    features = input_df.to_dict(orient="records")
-                    result = call_prediction_api(features)
+                    feature = input_df.to_dict(orient="records")[0]
+                    result = call_single_prediction(feature)
 
                 if result:
                     display_prediction_results(result, input_df)
@@ -332,17 +362,16 @@ if page == "📊 Make Prediction":
                     )
                     st.dataframe(preview_df, use_container_width=True, height=400)
 
-                    # Load full dataset for prediction
+                    # Load full dataset for display
                     uploaded_file.seek(0)
                     input_df = pd.read_csv(uploaded_file)
 
                     if st.button("🚀 Run Prediction", type="primary"):
                         with st.spinner(
-                            f"Generating predictions for "
+                            f"Uploading and predicting "
                             f"{len(input_df):,} records..."
                         ):
-                            features = input_df.to_dict(orient="records")
-                            result = call_prediction_api(features)
+                            result = call_batch_prediction(uploaded_file)
 
                         if result:
                             display_prediction_results(result, input_df)

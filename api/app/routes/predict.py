@@ -130,6 +130,7 @@ def predict(
 )
 def predict_batch(
     file: UploadFile = File(...),
+    source: str = Query("batch_csv", description="Prediction source: batch_csv, scheduled, or webapp"),
     model: ModelManager = Depends(get_model),
     db: Session = Depends(get_db),
 ):
@@ -191,19 +192,19 @@ def predict_batch(
             continue
 
         db_record = Prediction(
-            scorer_name=scorer,
-            team_name=team,
-            opponent_team=opponent,
-            is_penalty=False,
-            features_json=result["feature_vector"],
-            predicted_label=result["predicted_label"],
-            predicted_class=result["predicted_class"],
-            confidence=result["confidence"],
-            probabilities=result["probabilities"],
-            model_version=model.model_version,
-            source="batch_csv",
-            status="success",
-            created_at=datetime.utcnow(),
+            scorer_name= scorer,
+            team_name        = team,
+            opponent_team    = opponent,
+            is_penalty       = False,
+            features_json    = result["feature_vector"],
+            predicted_label  = result["predicted_label"],
+            predicted_class  = result["predicted_class"],
+            confidence        = result["confidence"],
+            probabilities    = result["probabilities"],
+            model_version    = model.model_version,
+            source           = source,
+            status           = "success",
+            created_at       = datetime.utcnow(),
         )
         db.add(db_record)
         db.commit()
