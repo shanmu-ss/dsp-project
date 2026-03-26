@@ -36,7 +36,7 @@ jobs:
       run_url: >-
         ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       details_json: >-
-        [{"key":"🐳 Images queued","value":"dsp-api, dsp-streamlit"},
+        [{"key":"🐳 Images queued","value":"dsp-api, dsp-streamlit, dsp-airflow"},
          {"key":"🔀 PR Number","value":"#${{ github.event.pull_request.number }}"},
          {"key":"📌 Target","value":"${{ github.base_ref }}"}]
       extra_button_title: "🔗 View Pull Request"
@@ -52,6 +52,7 @@ jobs:
     outputs:
       api_result:       ${{ steps.build_api.outcome }}
       streamlit_result: ${{ steps.build_streamlit.outcome }}
+      airflow_result:   ${{ steps.build_airflow.outcome }}
 
     steps:
       - uses: actions/checkout@v4.2.2
@@ -78,12 +79,18 @@ jobs:
         continue-on-error: true
         run: docker build -t dsp-streamlit ./streamlit
 
-      # Fail the job if either image failed — ensures notify-build-result
+      - name: Build Airflow image (dsp-airflow)
+        id: build_airflow
+        continue-on-error: true
+        run: docker build -t dsp-airflow ./airflow
+
+      # Fail the job if any image failed — ensures notify-build-result
       # sees result == 'failure' and can report per-image breakdown.
       - name: Propagate build failures
         if: >
           steps.build_api.outcome == 'failure' ||
-          steps.build_streamlit.outcome == 'failure'
+          steps.build_streamlit.outcome == 'failure' ||
+          steps.build_airflow.outcome == 'failure'
         run: |
           echo "One or more images failed to build."
           exit 1
@@ -103,6 +110,7 @@ jobs:
           OVERALL:           ${{ needs.build-docker.result }}
           API_RESULT:        ${{ needs.build-docker.outputs.api_result }}
           STREAMLIT_RESULT:  ${{ needs.build-docker.outputs.streamlit_result }}
+          AIRFLOW_RESULT:    ${{ needs.build-docker.outputs.airflow_result }}
           BRANCH:            ${{ github.head_ref }}
           TARGET_BRANCH:     ${{ github.base_ref }}
           ACTOR:             ${{ github.actor }}
@@ -122,6 +130,7 @@ jobs:
           overall     = os.environ["OVERALL"]          # success | failure | cancelled
           api_r       = os.environ.get("API_RESULT", "unknown")
           stl_r       = os.environ.get("STREAMLIT_RESULT", "unknown")
+          air_r       = os.environ.get("AIRFLOW_RESULT", "unknown")
           branch      = os.environ["BRANCH"]
           target      = os.environ["TARGET_BRANCH"]
           actor       = os.environ["ACTOR"]
@@ -152,6 +161,7 @@ jobs:
               {"title": "🔀 Pull Request",     "value": f"#{pr_num}  —  {pr_title}"},
               {"title": "🐳 dsp-api",          "value": badge(api_r)},
               {"title": "🐳 dsp-streamlit",    "value": badge(stl_r)},
+              {"title": "🐳 dsp-airflow",      "value": badge(air_r)},
               {"title": "📊 Overall",          "value": overall.upper()},
           ]
 
