@@ -53,7 +53,12 @@ def ingestion_dag():
         except Exception:
             data_source = context.data_sources.get("ingestion_source")
 
-        data_asset = data_source.add_dataframe_asset(f"asset_{file_id}")
+        asset_name = f"asset_{file_id}"
+        try:
+            data_asset = data_source.add_dataframe_asset(asset_name)
+        except Exception:
+            data_source.delete_asset(asset_name)
+            data_asset = data_source.add_dataframe_asset(asset_name)
         batch_definition = data_asset.add_batch_definition_whole_dataframe("batch")
 
         # ── Expectation suite (create fresh or overwrite) ───────────
