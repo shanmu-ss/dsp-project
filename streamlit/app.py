@@ -8,12 +8,11 @@ from typing import Optional
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
 st.set_page_config(
-    page_title="Smart Prediction Platform",
-    page_icon="🔮",
-    layout="wide"
+    page_title="Smart Prediction Platform", page_icon="🔮", layout="wide"
 )
 
-st.markdown("""
+st.markdown(
+    """
 <style>
 .block-container {
     padding-top: 2rem;
@@ -23,8 +22,9 @@ st.markdown("""
     height: 3em;
 }
 </style>
-""", unsafe_allow_html=True)
-
+""",
+    unsafe_allow_html=True,
+)
 
 
 def check_api_health() -> bool:
@@ -41,11 +41,7 @@ def fetch_players(search: str = "", limit: int = 50) -> list:
         if search:
             params["search"] = search
 
-        response = requests.get(
-            f"{API_URL}/players",
-            params=params,
-            timeout=5
-        )
+        response = requests.get(f"{API_URL}/players", params=params, timeout=5)
         if response.status_code == 200:
             return response.json()
         return []
@@ -59,11 +55,7 @@ def call_single_prediction(feature: dict) -> Optional[dict]:
     Returns the API response dict or None on failure.
     """
     try:
-        response = requests.post(
-            f"{API_URL}/predict",
-            json=feature,
-            timeout=10
-        )
+        response = requests.post(f"{API_URL}/predict", json=feature, timeout=10)
         if response.status_code == 200:
             return {"predictions": [response.json()]}
         else:
@@ -99,7 +91,7 @@ def call_batch_prediction(csv_file) -> Optional[dict]:
         response = requests.post(
             f"{API_URL}/batch_predict",
             files={"file": (csv_file.name, csv_file, "text/csv")},
-            timeout=120
+            timeout=120,
         )
         if response.status_code == 200:
             data = response.json()
@@ -135,7 +127,7 @@ def fetch_past_predictions(
     end_date: Optional[str],
     source: str,
     limit: int,
-    scorer: Optional[str]
+    scorer: Optional[str],
 ) -> list:
     try:
         params = {"limit": limit, "source": source}
@@ -146,11 +138,7 @@ def fetch_past_predictions(
         if scorer:
             params["scorer"] = scorer
 
-        response = requests.get(
-            f"{API_URL}/predict/history",
-            params=params,
-            timeout=5
-        )
+        response = requests.get(f"{API_URL}/predict/history", params=params, timeout=5)
         if response.status_code == 200:
             return response.json()
         else:
@@ -165,14 +153,11 @@ def fetch_past_predictions(
             )
             return []
     except requests.ConnectionError:
-        st.error(
-            "Unable to connect to prediction service. Is the API running?"
-        )
+        st.error("Unable to connect to prediction service. Is the API running?")
         return []
     except requests.Timeout:
         st.error(
-            "Request timed out. The prediction service took too long "
-            "to respond."
+            "Request timed out. The prediction service took too long " "to respond."
         )
         return []
     except requests.RequestException as e:
@@ -190,15 +175,17 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     if "probabilities" in predictions_df.columns:
         prob_expanded = predictions_df["probabilities"].apply(pd.Series)
         predictions_df = pd.concat(
-            [predictions_df.drop(columns=["probabilities"]), prob_expanded],
-            axis=1
+            [predictions_df.drop(columns=["probabilities"]), prob_expanded], axis=1
         )
 
     # Merge input features alongside predictions (drop cols already in API response)
     extra_cols = input_df.columns.difference(predictions_df.columns)
     predictions_df = pd.concat(
-        [input_df[extra_cols].reset_index(drop=True), predictions_df.reset_index(drop=True)],
-        axis=1
+        [
+            input_df[extra_cols].reset_index(drop=True),
+            predictions_df.reset_index(drop=True),
+        ],
+        axis=1,
     )
 
     # MINI ANALYTICS SUMMARY
@@ -213,7 +200,7 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     col2.metric("Avg Confidence", round(avg_confidence, 3))
     col3.metric(
         "Most Predicted Window",
-        label_counts.index[0] if not label_counts.empty else "N/A"
+        label_counts.index[0] if not label_counts.empty else "N/A",
     )
 
     # RESULTS TABLE
@@ -235,7 +222,7 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         label="⬇ Download Full Results CSV",
         data=predictions_df.to_csv(index=False),
         file_name="predictions.csv",
-        mime="text/csv"
+        mime="text/csv",
     )
 
 
@@ -256,7 +243,6 @@ with st.sidebar:
     st.caption("Built with FastAPI • Streamlit • PostgreSQL")
 
 
-
 if page == "📊 Make Prediction":
 
     st.markdown("## Make a Prediction")
@@ -268,7 +254,7 @@ if page == "📊 Make Prediction":
     method = st.radio(
         "Choose input method:",
         ["📝 Single Prediction", "📁 Batch Prediction (CSV Upload)"],
-        horizontal=True
+        horizontal=True,
     )
 
     if method == "📝 Single Prediction":
@@ -277,34 +263,21 @@ if page == "📊 Make Prediction":
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                scorer = st.text_input(
-                    "Scorer",
-                    placeholder="e.g. Cristiano Ronaldo"
-                )
+                scorer = st.text_input("Scorer", placeholder="e.g. Cristiano Ronaldo")
             with col2:
-                team = st.text_input(
-                    "Team",
-                    placeholder="e.g. Portugal"
-                )
+                team = st.text_input("Team", placeholder="e.g. Portugal")
             with col3:
-                opponent = st.text_input(
-                    "Opponent",
-                    placeholder="e.g. Spain"
-                )
+                opponent = st.text_input("Opponent", placeholder="e.g. Spain")
 
             submitted = st.form_submit_button("🚀 Run Prediction", type="primary")
 
         if submitted:
             if not scorer or not team or not opponent:
-                st.warning(
-                    "Please fill in all fields: Scorer, Team, and Opponent."
-                )
+                st.warning("Please fill in all fields: Scorer, Team, and Opponent.")
             else:
-                input_df = pd.DataFrame([{
-                    "scorer": scorer,
-                    "team": team,
-                    "opponent": opponent
-                }])
+                input_df = pd.DataFrame(
+                    [{"scorer": scorer, "team": team, "opponent": opponent}]
+                )
 
                 with st.spinner("Generating prediction..."):
                     feature = input_df.to_dict(orient="records")[0]
@@ -326,7 +299,7 @@ if page == "📊 Make Prediction":
             try:
                 preview_df = pd.read_csv(uploaded_file, nrows=5000)
 
-                required_cols = {"scorer", "team", "opponent"}
+                required_cols = {"scorer", "team"}
                 if not required_cols.issubset(preview_df.columns):
                     st.error(
                         "CSV must contain the following columns: "
@@ -346,8 +319,7 @@ if page == "📊 Make Prediction":
 
                     if st.button("🚀 Run Prediction", type="primary"):
                         with st.spinner(
-                            f"Uploading and predicting "
-                            f"{len(input_df):,} records..."
+                            f"Uploading and predicting " f"{len(input_df):,} records..."
                         ):
                             result = call_batch_prediction(uploaded_file)
 
@@ -358,13 +330,10 @@ if page == "📊 Make Prediction":
                 st.error("Invalid CSV format. Please check the file.")
 
 
-
 elif page == "📜 Past Predictions":
 
     st.markdown("## Past Predictions")
-    st.markdown(
-        "Filter past predictions by date range, source, and player name."
-    )
+    st.markdown("Filter past predictions by date range, source, and player name.")
 
     col1, col2, col3, col4 = st.columns([2, 2, 2, 1])
 
@@ -375,10 +344,7 @@ elif page == "📜 Past Predictions":
         end_date = st.date_input("End Date", value=None)
 
     with col3:
-        source = st.selectbox(
-            "Prediction Source",
-            ["all", "webapp", "scheduled"]
-        )
+        source = st.selectbox("Prediction Source", ["all", "webapp", "scheduled"])
 
     with col4:
         limit = st.number_input(
@@ -386,7 +352,7 @@ elif page == "📜 Past Predictions":
             min_value=1,
             max_value=1000,
             value=100,
-            help="Max records to return (default 100, max 1000)"
+            help="Max records to return (default 100, max 1000)",
         )
 
     # Validate date range if both are provided
@@ -401,7 +367,7 @@ elif page == "📜 Past Predictions":
     player_search = st.text_input(
         "Search player name",
         placeholder="e.g. Ronaldo — type to find matching players",
-        label_visibility="collapsed"
+        label_visibility="collapsed",
     )
 
     selected_scorer = None
@@ -424,11 +390,11 @@ elif page == "📜 Past Predictions":
     if st.button("📊 Load Predictions", type="primary", disabled=date_error):
         with st.spinner("Fetching data..."):
             data = fetch_past_predictions(
-                start_date=start_date.isoformat() if start_date else None,
-                end_date=end_date.isoformat() if end_date else None,
+                start_date=f"{start_date.isoformat()}T00:00:00" if start_date else None,
+                end_date=f"{end_date.isoformat()}T23:59:59" if end_date else None,
                 source=source,
                 limit=limit,
-                scorer=selected_scorer
+                scorer=selected_scorer,
             )
 
             if data:
@@ -438,11 +404,8 @@ elif page == "📜 Past Predictions":
                 if "probabilities" in df_history.columns:
                     prob_expanded = df_history["probabilities"].apply(pd.Series)
                     df_history = pd.concat(
-                        [
-                            df_history.drop(columns=["probabilities"]),
-                            prob_expanded
-                        ],
-                        axis=1
+                        [df_history.drop(columns=["probabilities"]), prob_expanded],
+                        axis=1,
                     )
 
                 st.dataframe(df_history, use_container_width=True)
