@@ -95,7 +95,7 @@ docker exec airflow_webserver sh -c "cat /opt/airflow/simple_auth_manager_passwo
 
 ### How to Restart Airflow
 ```bash
-docker compose -f docker-compose-dev.yml up -d
+docker-compose -f docker-compose-dev.yml down -v
 ```
 
 ---

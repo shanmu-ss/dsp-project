@@ -90,6 +90,7 @@ def call_batch_prediction(csv_file) -> Optional[dict]:
         csv_file.seek(0)
         response = requests.post(
             f"{API_URL}/batch_predict",
+            params={"source": "webapp"},
             files={"file": (csv_file.name, csv_file, "text/csv")},
             timeout=120,
         )

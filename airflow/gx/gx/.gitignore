@@ -7,3 +7,6 @@ uncommitted/
 validation_definitions/
 checkpoints/
 **/.ge_store_backend_id
+expectations/
+plugins/
+great_expectations.yml
