@@ -52,8 +52,14 @@ def ingestion_dag():
         except Exception:
             data_source = context.data_sources.get("ingestion_source")
 
-        data_asset = data_source.add_dataframe_asset(f"asset_{file_id}")
-        batch_definition = data_asset.add_batch_definition_whole_dataframe("batch")
+        try:
+            data_asset = data_source.add_dataframe_asset(f"asset_{file_id}")
+        except Exception:
+            data_asset = data_source.get_asset(f"asset_{file_id}")
+        try:
+            batch_definition = data_asset.add_batch_definition_whole_dataframe("batch")
+        except Exception:
+            batch_definition = data_asset.get_batch_definition("batch")
 
         # ── Expectation suite (create fresh or overwrite) ───────────
         suite = gx.ExpectationSuite(name="ingestion_suite")
@@ -133,7 +139,7 @@ def ingestion_dag():
 
         if failed == 0:
             criticality = "none"
-        elif invalid_percent > 50:
+        elif schema_error or invalid_percent > 50:
             criticality = "high"
         elif invalid_percent >= 10:
             criticality = "medium"
