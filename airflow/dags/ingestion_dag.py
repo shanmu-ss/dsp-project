@@ -290,12 +290,16 @@ def ingestion_dag():
         if criticality == "none":
             df.to_csv(os.path.join(good_data_folder, file_name), index=False)
 
-        elif validation_result["success_percent"] == 0:
+        elif validation_result["schema_error"]:
+            # File-level structural error (missing column) — whole file is bad
             df.to_csv(os.path.join(bad_data_folder, file_name), index=False)
 
         else:
             # Start with nulls in any column
             bad_mask = df.isnull().any(axis=1)
+
+            # Flag duplicate rows (keep first occurrence as good)
+            bad_mask = bad_mask | df.duplicated(keep="first")
 
             # Catch non-numeric or out-of-range minute values (0-120)
             if "minute" in df.columns:
