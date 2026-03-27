@@ -160,6 +160,22 @@ services:
       - app_network 
 
 
+  data-cleanup:
+    image: alpine:3.19
+    container_name: predictions_data_cleanup
+    volumes:
+      - ./api/data:/app/data
+      - ./airflow/gx/gx:/app/gx
+    command: >
+      sh -c "
+        rm -rf /app/data/good_data /app/data/bad_data /app/data/raw_data &&
+        rm -rf /app/data/data_*.csv &&
+        find /app/gx -mindepth 1 ! -name '.gitignore' -exec rm -rf {} + 2>/dev/null;
+        echo 'Cleanup complete'
+      "
+    networks:
+      - app_network
+
   data-init:
     build:
       context: ./api
@@ -171,10 +187,12 @@ services:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
       - ./api/data:/app/data
-      - ./api/raw_data:/app/raw_data  
+      - ./api/raw_data:/app/raw_data
     depends_on:
       database:
         condition: service_healthy
+      data-cleanup:
+        condition: service_completed_successfully
     command: >
       sh -c "python /app/data/split_data.py --input /app/data/goalscorers.csv --output-dir /app/raw_data &&
              python /app/data/generate_data_errors.py --input-dir /app/raw_data &&
