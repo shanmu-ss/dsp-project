@@ -63,6 +63,7 @@ def _prepare_csv_for_batch(fpath):
         & (batch_df["scorer"].str.strip().str.lower() != "nan")
         & (batch_df["team"].str.strip().str.lower() != "nan")
         & (batch_df["team"].str.strip() != "INVALID_TEAM")
+        & (batch_df["scorer"].str.match(r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ\s\.\-\'\,]+$"))
     ]
 
     return batch_df, len(df)
