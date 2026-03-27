@@ -124,6 +124,7 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     command: bash -c "airflow db migrate"
     networks:
       - app_network
@@ -146,6 +147,7 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN: admin123
     volumes:
       - ./airflow/dags:/opt/airflow/dags
@@ -180,6 +182,7 @@ services:
       AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-webserver:8080/execution/
       AIRFLOW__LOGGING__WORKER_LOG_SERVER_HOST: airflow-scheduler
       AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
@@ -204,6 +207,7 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
@@ -231,6 +235,7 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     command: >
       bash -c "
         echo '⏳ Waiting for DAGs to be registered by dag-processor...' &&

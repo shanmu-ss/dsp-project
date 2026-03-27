@@ -128,7 +128,7 @@ def predict(
         "individually without aborting the whole batch."
     ),
 )
-def predict_batch(
+async def predict_batch(
     file: UploadFile = File(...),
     source: str = Query("webapp", description="Prediction source: webapp or scheduled"),
     model: ModelManager = Depends(get_model),
@@ -140,7 +140,7 @@ def predict_batch(
         )
 
     try:
-        contents = file.read()
+        contents = await file.read()
         decoded = contents.decode("utf-8")
     except UnicodeDecodeError:
         raise HTTPException(
