@@ -75,8 +75,8 @@ docker compose -f docker-compose-dev.yml up -d
 ### Generate raw data (run once after startup)
 
 ```bash
-docker exec predictions_api python /app/data/generate_data_errors.py
-docker exec predictions_api python /app/data/split_data.py
+docker exec predictions_api python /app/data/split_data.py --input /app/data/goalscorers.csv --output-dir /app/raw_data
+docker exec predictions_api python /app/data/generate_data_errors.py --input-dir /app/raw_data
 docker exec predictions_api sh -c "mv /app/raw_data/* /app/data/raw_data/"
 
 # if no raw_data folder
@@ -93,24 +93,8 @@ To get the auto-generated password:
 docker exec airflow_webserver sh -c "cat /opt/airflow/simple_auth_manager_passwords.json.generated"
 ```
 
-### Verify .processed_files.json
-
+### How to Restart Airflow
 ```bash
-docker exec airflow_scheduler cat /opt/airflow/data/good_data/.processed_files.json
-```
-
-### How to handle a full data refresh
-
-```bash
-# 1. Clear the Airflow Variable before running the new data through
-docker exec airflow_webserver airflow variables delete prediction_processed_files
-
-# 2. Just drop the docker
-docker-compose -f docker-compose-dev.yml down -v
-
-# since -v wipes the Postgres volume (which holds the Airflow metadata DB), the Variable is automatically gone
-
-# 3. Restart Airflow
 docker compose -f docker-compose-dev.yml up -d
 ```
 

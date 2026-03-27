@@ -1,0 +1,329 @@
+# Welcome to Great Expectations! Always know what to expect from your data.
+#
+# Here you can define datasources, batch kwargs generators, integrations and
+# more. This file is intended to be committed to your repo. For help with
+# configuration please:
+#   - Read our docs: https://docs.greatexpectations.io/docs/guides/connecting_to_your_data/connect_to_data_overview/#2-configure-your-datasource
+#   - Join our slack channel: http://greatexpectations.io/slack
+
+# config_version refers to the syntactic version of this config file, and is used in maintaining backwards compatibility
+# It is auto-generated and usually does not need to be changed.
+config_version: 4.0
+
+# This config file supports variable substitution which enables: 1) keeping
+# secrets out of source control & 2) environment-based configuration changes
+# such as staging vs prod.
+#
+# When GX encounters substitution syntax (like `my_key: ${my_value}` or
+# `my_key: $my_value`) in the great_expectations.yml file, it will attempt
+# to replace the value of `my_key` with the value from an environment
+# variable `my_value` or a corresponding key read from this config file,
+# which is defined through the `config_variables_file_path`.
+# Environment variables take precedence over variables defined here.
+#
+# Substitution values defined here can be a simple (non-nested) value,
+# nested value such as a dictionary, or an environment variable (i.e. ${ENV_VAR})
+#
+#
+# https://docs.greatexpectations.io/docs/guides/setup/configuring_data_contexts/how_to_configure_credentials
+
+
+config_variables_file_path: uncommitted/config_variables.yml
+
+# The plugins_directory will be added to your python path for custom modules
+# used to override and extend Great Expectations.
+plugins_directory: plugins/
+
+stores:
+# Stores are configurable places to store things like Expectations, Validations
+# Data Docs, and more. These are for advanced users only - most users can simply
+# leave this section alone.
+  expectations_store:
+    class_name: ExpectationsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: expectations/
+
+  validation_results_store:
+    class_name: ValidationResultsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/validations/
+
+  checkpoint_store:
+    class_name: CheckpointStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      suppress_store_backend_id: true
+      base_directory: checkpoints/
+
+  validation_definition_store:
+    class_name: ValidationDefinitionStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: validation_definitions/
+
+expectations_store_name: expectations_store
+validation_results_store_name: validation_results_store
+checkpoint_store_name: checkpoint_store
+
+data_docs_sites:
+  # Data Docs make it simple to visualize data quality in your project. These
+  # include Expectations, Validations & Profiles. The are built for all
+  # Datasources from JSON artifacts in the local repo including validations &
+  # profiles from the uncommitted directory. Read more at https://docs.greatexpectations.io/docs/terms/data_docs
+  local_site:
+    class_name: SiteBuilder
+    show_how_to_buttons: true
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/data_docs/local_site/
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+fluent_datasources:
+  ingestion_source:
+    type: pandas
+    id: 3103140c-2d66-4ab8-aa21-9a0442ab6490
+    assets:
+      asset_data_15:
+        type: dataframe
+        id: 79b5d466-c015-4df5-9047-e6d2c536153a
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: c5ea14a6-f29b-42e5-ac43-25eec0fdda0c
+            partitioner:
+      asset_data_12:
+        type: dataframe
+        id: cc1a8067-0843-4215-b2a4-92597315e316
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 9dd049ed-862a-4735-a6b1-69a1112980b7
+            partitioner:
+      asset_data_3:
+        type: dataframe
+        id: fd91aa1b-57b4-4117-b473-5d21ddb684a6
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 88b727c4-27ce-4b55-8f7b-992114d379bb
+            partitioner:
+      asset_data_20:
+        type: dataframe
+        id: eba77e28-c371-4899-9439-43cdc05c38c1
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 46d706e5-ec8f-401c-b464-36c4f89a327a
+            partitioner:
+      asset_data_14:
+        type: dataframe
+        id: a31c4289-6687-4100-ad89-7833c90c5117
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 46195d78-0154-4139-b617-443b1a016429
+            partitioner:
+      asset_data_0:
+        type: dataframe
+        id: 3ef3e53c-5ea7-45f0-a160-359107430c8f
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 98d49bfb-d74c-4382-95d7-3ecb8fdda3a0
+            partitioner:
+      asset_data_2:
+        type: dataframe
+        id: 34056871-7757-4c5d-ad6e-3cdefeff0745
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: b11485dc-40e6-4e5e-bbde-a51d4f04b2e7
+            partitioner:
+      asset_data_10:
+        type: dataframe
+        id: 61da771e-5d18-4dee-976b-8a47bec37a6a
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 20f0ef46-4474-4ba4-9e58-9b9014a7c5e3
+            partitioner:
+      asset_data_21:
+        type: dataframe
+        id: 8d5c512f-a055-4f85-b4fe-65421368ce63
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 28d18c7d-512f-4f06-9739-7f54ac0895da
+            partitioner:
+      asset_data_9:
+        type: dataframe
+        id: b9677728-9781-44db-9b02-0e89deabbe8d
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 58dcc856-00c2-4032-b55d-cb7a21624ac9
+            partitioner:
+      asset_data_16:
+        type: dataframe
+        id: 314e0a3e-35d4-4d8e-99c3-d5c02d6f0924
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 6751c38f-41ff-4df0-b819-d13a65807db0
+            partitioner:
+      asset_data_19:
+        type: dataframe
+        id: b66d25c7-808d-4957-9562-95fd9989988c
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 2c692565-0910-4be6-a93b-8de4c4ccaaf3
+            partitioner:
+      asset_data_24:
+        type: dataframe
+        id: 809e0016-9f76-41ea-b492-e2e8b9d63583
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 45eb4352-3ac6-4a33-9b58-8c20dd99d749
+            partitioner:
+      asset_data_13:
+        type: dataframe
+        id: f2e90bb0-afda-4a7d-81fa-e07066850620
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: f1f9ae4c-d46d-481e-bb74-54a99beaf76e
+            partitioner:
+      asset_data_7:
+        type: dataframe
+        id: 09da1e7c-16a0-4535-b4d7-035780c54571
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 2903382d-a269-4102-81c4-06d562c5cef5
+            partitioner:
+      asset_data_28:
+        type: dataframe
+        id: b913e4ec-2367-49ff-8e27-38dd4a8332c4
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 89a41767-842f-437f-bb48-d07ae840993e
+            partitioner:
+      asset_data_25:
+        type: dataframe
+        id: 3c2c1de2-1a4c-4133-9c3b-6deef39ff1f2
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 00bd7508-80dd-4601-8145-c82f510defaf
+            partitioner:
+      asset_data_1:
+        type: dataframe
+        id: 6de23de4-f66e-4491-be9b-92b458f65de6
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 990a1e0a-0247-461d-9d9f-bdc5b9483ccd
+            partitioner:
+      asset_data_6:
+        type: dataframe
+        id: 1201874f-08e6-4d46-bc6d-9f212ca13d53
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: cdc0aca9-a0ab-41de-82e4-d7a2450b1ae6
+            partitioner:
+      asset_data_8:
+        type: dataframe
+        id: 6aa76d4c-a588-4665-ac62-0455e50bbc41
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 591ee178-bfe4-4bcf-969e-d12025e03f24
+            partitioner:
+      asset_data_27:
+        type: dataframe
+        id: f4806612-70f4-4538-88af-72598a7ece8d
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: aec5e9b1-6007-49a5-9fa0-e7dbab479f48
+            partitioner:
+      asset_data_29:
+        type: dataframe
+        id: 54ca7dc3-3ff4-4c89-946c-e6d041992a50
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: dbc125d3-0212-49da-a659-1bda6b6e4287
+            partitioner:
+      asset_data_26:
+        type: dataframe
+        id: 8e144388-c642-4f7f-bd28-210f97564628
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 27b91849-2396-42fb-b77a-98fe29d11b1d
+            partitioner:
+      asset_data_4:
+        type: dataframe
+        id: db687957-5275-4767-8540-6e0a6887f287
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 39b8b8d8-8223-4f37-80c8-096557d2475c
+            partitioner:
+      asset_data_23:
+        type: dataframe
+        id: 24bfe55b-309a-4570-ae73-1d903c67c52e
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: e8c563ed-9b36-45cd-8cdc-b393cd4a7de8
+            partitioner:
+      asset_data_11:
+        type: dataframe
+        id: 37bd0822-340f-4408-9cfa-eab791b37f67
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 35b03a28-d25a-4f9a-8f52-478bb7921012
+            partitioner:
+      asset_data_5:
+        type: dataframe
+        id: 3d2e40ff-d566-4b79-a815-c0859be39c97
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: c723b78e-955c-4d43-a68a-04a29e3aeb9f
+            partitioner:
+      asset_data_17:
+        type: dataframe
+        id: e7fcebc8-682b-40a5-8ee0-0089f16ce8a0
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: c0f51ec8-6f04-443b-9641-24d2914b497a
+            partitioner:
+      asset_data_18:
+        type: dataframe
+        id: aceb285b-27ee-4f1e-a134-9803cdf3830c
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 5aa53eb9-95c1-44f4-bf77-bc9cf42225a6
+            partitioner:
+      asset_data_22:
+        type: dataframe
+        id: 90cf95eb-097c-4a7f-bf6b-6b946c6fcb09
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 78e4978b-50b4-4192-b8c3-ed08090d8f4c
+            partitioner:
+analytics_enabled:
+data_context_id: 647c5eab-b507-4ee9-9564-42d505203fd4
