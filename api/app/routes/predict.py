@@ -130,7 +130,7 @@ def predict(
 )
 def predict_batch(
     file: UploadFile = File(...),
-    source: str = Query("batch_csv", description="Prediction source: batch_csv, scheduled, or webapp"),
+    source: str = Query("webapp", description="Prediction source: webapp or scheduled"),
     model: ModelManager = Depends(get_model),
     db: Session = Depends(get_db),
 ):

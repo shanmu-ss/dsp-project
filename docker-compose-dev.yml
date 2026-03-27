@@ -176,8 +176,8 @@ services:
       database:
         condition: service_healthy
     command: >
-      sh -c "python /app/data/generate_data_errors.py &&
-             python /app/data/split_data.py &&
+      sh -c "python /app/data/split_data.py --input /app/data/goalscorers.csv --output-dir /app/raw_data &&
+             python /app/data/generate_data_errors.py --input-dir /app/raw_data &&
              mv /app/raw_data/* /app/data/"
     networks:
       - app_network

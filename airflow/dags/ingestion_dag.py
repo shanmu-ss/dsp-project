@@ -81,6 +81,11 @@ def ingestion_dag():
                 column="minute", min_value=0, max_value=120
             )
         )
+        suite.add_expectation(
+            gx.expectations.ExpectColumnValuesToMatchRegex(
+                column="scorer", regex=r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ\s\.\-\'\,]+$"
+            )
+        )
         try:
             suite = context.suites.add(suite)
         except Exception:
@@ -134,6 +139,7 @@ def ingestion_dag():
         missing_value_rows = 0
         invalid_range_rows = 0
         invalid_category_rows = 0
+        format_error_rows = 0
         schema_error = False
 
         for exp_result in result_detail.results:
@@ -149,6 +155,8 @@ def ingestion_dag():
                 invalid_range_rows = max(invalid_range_rows, unexpected_count)
             elif exp_type == "expect_column_values_to_be_in_set":
                 invalid_category_rows = max(invalid_category_rows, unexpected_count)
+            elif exp_type == "expect_column_values_to_match_regex":
+                format_error_rows = max(format_error_rows, unexpected_count)
 
         invalid_percent = 100 - success_percent
 
@@ -172,6 +180,7 @@ def ingestion_dag():
             "missing_value_rows": missing_value_rows,
             "invalid_range_rows": invalid_range_rows,
             "invalid_category_rows": invalid_category_rows,
+            "format_error_rows": format_error_rows,
             "schema_error": schema_error,
             "data_docs_path": data_docs_path,
         }
@@ -189,6 +198,7 @@ def ingestion_dag():
                 missing_value_rows    INTEGER,
                 invalid_range_rows    INTEGER,
                 invalid_category_rows INTEGER,
+                format_error_rows     INTEGER,
                 schema_error          BOOLEAN,
                 criticality           TEXT,
                 total_expectations    INTEGER,
@@ -203,10 +213,10 @@ def ingestion_dag():
             """
             INSERT INTO ingestion_statistics (
                 file_path, total_rows, missing_value_rows, invalid_range_rows,
-                invalid_category_rows, schema_error, criticality,
+                invalid_category_rows, format_error_rows, schema_error, criticality,
                 total_expectations, failed_expectations, success_percent
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             parameters=(
                 validation_result["file_path"],
@@ -214,6 +224,7 @@ def ingestion_dag():
                 validation_result["missing_value_rows"],
                 validation_result["invalid_range_rows"],
                 validation_result["invalid_category_rows"],
+                validation_result["format_error_rows"],
                 validation_result["schema_error"],
                 validation_result["criticality"],
                 validation_result["total_expectations"],
@@ -309,6 +320,13 @@ def ingestion_dag():
                     [True, False, "True", "False", 1, 0, 1.0, 0.0]
                 )
                 bad_mask = bad_mask | bad_penalty
+
+            # Catch invalid scorer format (must be alphabetic name characters)
+            if "scorer" in df.columns:
+                valid_scorer = df["scorer"].astype(str).str.match(
+                    r"^[A-Za-zÀ-ÖØ-öø-ÿĀ-žḀ-ỿ\s\.\-\'\,]+$"
+                )
+                bad_mask = bad_mask | ~valid_scorer
 
             good_df = df[~bad_mask]
             bad_df = df[bad_mask]

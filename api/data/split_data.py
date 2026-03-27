@@ -25,8 +25,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Split a CSV dataset into multiple smaller files."
     )
-    parser.add_argument("--input", default="data/corrupted_goalscorers.csv",
-                        help="Path to the input CSV file (default: data/corrupted_goalscorers.csv)")
+    parser.add_argument("--input", default="data/goalscorers.csv",
+                        help="Path to the input CSV file (default: data/goalscorers.csv)")
     parser.add_argument("--output-dir", default="raw_data",
                         help="Output directory for split files (default: raw_data)")
     parser.add_argument("--n-files", type=int, default=30,

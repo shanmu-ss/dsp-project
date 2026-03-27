@@ -90,6 +90,7 @@ def call_batch_prediction(csv_file) -> Optional[dict]:
         csv_file.seek(0)
         response = requests.post(
             f"{API_URL}/batch_predict",
+            params={"source": "webapp"},
             files={"file": (csv_file.name, csv_file, "text/csv")},
             timeout=120,
         )
@@ -225,26 +226,6 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         mime="text/csv",
     )
 
-    # DISTRIBUTION CHARTS
-    st.markdown("## 📊 Distribution Analysis")
-
-    colA, colB = st.columns(2)
-
-    with colA:
-        st.markdown("### Predicted Goal Window")
-        label_chart_data = (
-            predictions_df["predicted_label"]
-            .value_counts()
-            .reindex(
-                ["Early (0-30)", "Mid (31-60)", "Late (61-90)", "Extra Time (90+)"]
-            )
-            .dropna()
-        )
-        st.bar_chart(label_chart_data, use_container_width=True)
-
-    with colB:
-        st.markdown("### Confidence Distribution")
-        st.bar_chart(predictions_df["confidence"], use_container_width=True)
 
 
 with st.sidebar:
@@ -429,16 +410,6 @@ elif page == "📜 Past Predictions":
                     )
 
                 st.dataframe(df_history, use_container_width=True)
-
-                st.markdown("### 🔎 View Details")
-                selected_id = st.selectbox(
-                    "Select Prediction ID", df_history["prediction_id"]
-                )
-
-                selected_row = df_history[df_history["prediction_id"] == selected_id]
-
-                if not selected_row.empty:
-                    st.json(selected_row.to_dict(orient="records")[0])
 
             else:
                 st.info("No predictions found for the selected filters.")
