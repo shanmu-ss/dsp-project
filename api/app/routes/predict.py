@@ -140,7 +140,7 @@ def predict_batch(
         )
 
     try:
-        contents = file.read()
+        contents = file.file.read()
         decoded = contents.decode("utf-8")
     except UnicodeDecodeError:
         raise HTTPException(
@@ -166,6 +166,7 @@ def predict_batch(
 
     results: list[PredictionResponse] = []
     errors: list[RowError] = []
+    db_records: list[Prediction] = []
 
     for idsx, row in enumerate(rows):
         scorer = (row.get("scorer") or "").strip()
@@ -192,24 +193,27 @@ def predict_batch(
             continue
 
         db_record = Prediction(
-            scorer_name= scorer,
-            team_name        = team,
-            opponent_team    = opponent,
-            is_penalty       = False,
-            features_json    = result["feature_vector"],
-            predicted_label  = result["predicted_label"],
-            predicted_class  = result["predicted_class"],
-            confidence        = result["confidence"],
-            probabilities    = result["probabilities"],
-            model_version    = model.model_version,
-            source           = source,
-            status           = "success",
-            created_at       = datetime.utcnow(),
+            scorer_name=scorer,
+            team_name=team,
+            opponent_team=opponent,
+            is_penalty=False,
+            features_json=result["feature_vector"],
+            predicted_label=result["predicted_label"],
+            predicted_class=result["predicted_class"],
+            confidence=result["confidence"],
+            probabilities=result["probabilities"],
+            model_version=model.model_version,
+            source=source,
+            status="success",
+            created_at=datetime.utcnow(),
         )
         db.add(db_record)
-        db.commit()
-        db.refresh(db_record)
+        db_records.append(db_record)
 
+    # Single commit for the entire batch — avoids 1 round-trip per row
+    db.commit()
+    for db_record in db_records:
+        db.refresh(db_record)
         results.append(
             PredictionResponse(
                 prediction_id=db_record.id,

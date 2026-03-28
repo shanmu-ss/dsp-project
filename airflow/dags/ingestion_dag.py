@@ -286,8 +286,10 @@ def ingestion_dag():
         good_data_folder = "/opt/airflow/data/good_data"
         bad_data_folder = "/opt/airflow/data/bad_data"
 
-        os.makedirs(good_data_folder, exist_ok=True)
-        os.makedirs(bad_data_folder, exist_ok=True)
+        for folder in [good_data_folder, bad_data_folder]:
+            if os.path.exists(folder) and not os.path.isdir(folder):
+                os.remove(folder)
+            os.makedirs(folder, exist_ok=True)
 
         df = pd.read_csv(StringIO(content))
         file_name = validation_result["file_path"]
