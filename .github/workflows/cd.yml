@@ -1,0 +1,275 @@
+# =============================================================================
+# CD — Docker Build & Push Pipeline
+#
+# Triggers on every push to main or develop.
+#
+# Job flow:
+#   notify-deploy-start  ──►  push-images  ──►  notify-deploy-result
+#
+# Images pushed to Docker Hub with TWO tags per image:
+#   :latest                         (always updated)
+#   :<branch>-<short-sha>           (e.g. develop-a1b2c3d — fully traceable)
+#
+# Teams channel: CI/CD Pipeline (TEAMS_CICD_WEBHOOK_URL)
+# =============================================================================
+
+name: CD
+
+on:
+  push:
+    branches: [main, develop]
+
+jobs:
+
+  # ── 1. Notify: Deployment Starting ───────────────────────────────────────
+  notify-deploy-start:
+    name: Notify — Deployment Starting
+    uses: ./.github/workflows/teams-notify.yml
+    secrets:
+      WEBHOOK_URL: ${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
+    with:
+      card_title:     "🚀 Deployment Started"
+      status:         "started"
+      card_color:     "0076D7"
+      branch:         ${{ github.ref_name }}
+      target_branch:  ""
+      actor:          ${{ github.actor }}
+      repo:           ${{ github.repository }}
+      short_sha:      ${{ github.sha }}
+      commit_message: ${{ github.event.head_commit.message }}
+      run_url: >-
+        ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      details_json: >-
+        [{"key":"🐳 Images","value":"dsp-api, dsp-streamlit, dsp-airflow"},
+         {"key":"📦 Registry","value":"Docker Hub"},
+         {"key":"🏷️ Tags","value":"latest, ${{ github.ref_name }}-<sha>"}]
+
+
+  # ── 2. Build & Push Images ────────────────────────────────────────────────
+  push-images:
+    name: Build & Push Docker Images
+    needs: notify-deploy-start
+    runs-on: ubuntu-latest
+
+    outputs:
+      api_result:              ${{ steps.push_api.outcome }}
+      streamlit_result:        ${{ steps.push_streamlit.outcome }}
+      airflow_result:          ${{ steps.push_airflow.outcome }}
+      short_sha:               ${{ steps.vars.outputs.short_sha }}
+      api_tag_versioned:       ${{ steps.vars.outputs.api_tag_versioned }}
+      streamlit_tag_versioned: ${{ steps.vars.outputs.streamlit_tag_versioned }}
+      airflow_tag_versioned:   ${{ steps.vars.outputs.airflow_tag_versioned }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Compute short SHA and versioned tag names once — referenced by both
+      # build steps and the result notification.
+      - name: Compute versioned tags
+        id: vars
+        run: |
+          SHORT="${GITHUB_SHA:0:7}"
+          BRANCH="${{ github.ref_name }}"
+          echo "short_sha=${SHORT}"                                         >> $GITHUB_OUTPUT
+          echo "api_tag_versioned=${{ secrets.DOCKER_USERNAME }}/dsp-api:${BRANCH}-${SHORT}"             >> $GITHUB_OUTPUT
+          echo "streamlit_tag_versioned=${{ secrets.DOCKER_USERNAME }}/dsp-streamlit:${BRANCH}-${SHORT}" >> $GITHUB_OUTPUT
+          echo "airflow_tag_versioned=${{ secrets.DOCKER_USERNAME }}/dsp-airflow:${BRANCH}-${SHORT}"     >> $GITHUB_OUTPUT
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_TOKEN }}
+
+      # Build & push API image — both :latest and :<branch>-<sha> tags.
+      - name: Build & push dsp-api
+        id: push_api
+        continue-on-error: true
+        uses: docker/build-push-action@v5
+        with:
+          context: ./api
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/dsp-api:latest
+            ${{ steps.vars.outputs.api_tag_versioned }}
+
+      # Build & push Streamlit image.
+      - name: Build & push dsp-streamlit
+        id: push_streamlit
+        continue-on-error: true
+        uses: docker/build-push-action@v5
+        with:
+          context: ./streamlit
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/dsp-streamlit:latest
+            ${{ steps.vars.outputs.streamlit_tag_versioned }}
+
+      # Build & push Airflow image (used by all 4 airflow services).
+      - name: Build & push dsp-airflow
+        id: push_airflow
+        continue-on-error: true
+        uses: docker/build-push-action@v5
+        with:
+          context: ./airflow
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/dsp-airflow:latest
+            ${{ steps.vars.outputs.airflow_tag_versioned }}
+
+      # Propagate failures so the overall job result is accurate.
+      - name: Propagate push failures
+        if: >
+          steps.push_api.outcome == 'failure' ||
+          steps.push_streamlit.outcome == 'failure' ||
+          steps.push_airflow.outcome == 'failure'
+        run: |
+          echo "One or more image pushes failed."
+          exit 1
+
+
+  # ── 3. Notify: Deployment Result ─────────────────────────────────────────
+  notify-deploy-result:
+    name: Notify — Deployment Result
+    needs: push-images
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Deploy Result to Teams CI/CD Channel
+        env:
+          WEBHOOK_URL:        ${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
+          OVERALL:            ${{ needs.push-images.result }}
+          API_RESULT:         ${{ needs.push-images.outputs.api_result }}
+          STREAMLIT_RESULT:   ${{ needs.push-images.outputs.streamlit_result }}
+          AIRFLOW_RESULT:     ${{ needs.push-images.outputs.airflow_result }}
+          SHORT_SHA:          ${{ needs.push-images.outputs.short_sha }}
+          API_TAG_VER:        ${{ needs.push-images.outputs.api_tag_versioned }}
+          STL_TAG_VER:        ${{ needs.push-images.outputs.streamlit_tag_versioned }}
+          AIR_TAG_VER:        ${{ needs.push-images.outputs.airflow_tag_versioned }}
+          BRANCH:             ${{ github.ref_name }}
+          ACTOR:              ${{ github.actor }}
+          REPO:               ${{ github.repository }}
+          DOCKER_USER:        ${{ secrets.DOCKER_USERNAME }}
+          COMMIT_MSG:         ${{ github.event.head_commit.message }}
+          RUN_URL: >-
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 << 'PYEOF'
+          import json, os, sys, urllib.request
+
+          # ── Read env ────────────────────────────────────────────────────
+          webhook      = os.environ["WEBHOOK_URL"]
+          overall      = os.environ["OVERALL"]
+          api_r        = os.environ.get("API_RESULT", "unknown")
+          stl_r        = os.environ.get("STREAMLIT_RESULT", "unknown")
+          air_r        = os.environ.get("AIRFLOW_RESULT", "unknown")
+          sha          = os.environ.get("SHORT_SHA", "unknown")
+          api_ver_tag  = os.environ.get("API_TAG_VER", "")
+          stl_ver_tag  = os.environ.get("STL_TAG_VER", "")
+          air_ver_tag  = os.environ.get("AIR_TAG_VER", "")
+          branch       = os.environ["BRANCH"]
+          actor        = os.environ["ACTOR"]
+          repo         = os.environ["REPO"]
+          docker_user  = os.environ["DOCKER_USER"]
+          commit_msg   = os.environ["COMMIT_MSG"].split("\n")[0][:120]
+          run_url      = os.environ["RUN_URL"].strip()
+
+          # ── Helpers ──────────────────────────────────────────────────────
+          def badge(result):
+              return ("✅ Pushed"   if result == "success" else
+                      "❌ Failed"   if result == "failure" else
+                      f"⚪ {result.title()}")
+
+          success  = overall == "success"
+          title    = "✅ Images Pushed to Docker Hub" if success else "❌ Deployment Failed"
+          st_text  = "✅ ALL IMAGES PUBLISHED"        if success else "❌ PUSH FAILED"
+          st_color = "good"                           if success else "attention"
+
+          api_latest  = f"{docker_user}/dsp-api:latest"
+          stl_latest  = f"{docker_user}/dsp-streamlit:latest"
+          air_latest  = f"{docker_user}/dsp-airflow:latest"
+          hub_api_url = f"https://hub.docker.com/r/{docker_user}/dsp-api/tags"
+          hub_stl_url = f"https://hub.docker.com/r/{docker_user}/dsp-streamlit/tags"
+          hub_air_url = f"https://hub.docker.com/r/{docker_user}/dsp-airflow/tags"
+
+          # ── Facts ────────────────────────────────────────────────────────
+          facts = [
+              {"title": "📁 Repository",              "value": repo},
+              {"title": "🌿 Branch",                   "value": branch},
+              {"title": "👤 Triggered by",             "value": actor},
+              {"title": "🔖 Commit",                   "value": f"{sha}  —  {commit_msg}"},
+              {"title": "📦 Registry",                 "value": "Docker Hub"},
+              # API image
+              {"title": "🐳 dsp-api  status",          "value": badge(api_r)},
+              {"title": "   └ tag :latest",             "value": api_latest},
+              {"title": "   └ tag :versioned",          "value": api_ver_tag or "—"},
+              # Streamlit image
+              {"title": "🐳 dsp-streamlit  status",    "value": badge(stl_r)},
+              {"title": "   └ tag :latest",             "value": stl_latest},
+              {"title": "   └ tag :versioned",          "value": stl_ver_tag or "—"},
+              # Airflow image
+              {"title": "🐳 dsp-airflow  status",      "value": badge(air_r)},
+              {"title": "   └ tag :latest",             "value": air_latest},
+              {"title": "   └ tag :versioned",          "value": air_ver_tag or "—"},
+              {"title": "📊 Overall",                  "value": overall.upper()},
+          ]
+
+          # ── Card ─────────────────────────────────────────────────────────
+          card = {
+              "type": "message",
+              "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "contentUrl": None,
+                  "content": {
+                      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                      "type": "AdaptiveCard",
+                      "version": "1.5",
+                      "body": [
+                          {
+                              "type": "Container",
+                              "style": "emphasis",
+                              "bleed": True,
+                              "items": [{
+                                  "type": "ColumnSet",
+                                  "columns": [{
+                                      "type": "Column",
+                                      "width": "stretch",
+                                      "items": [
+                                          {"type": "TextBlock", "text": title,
+                                           "weight": "Bolder", "size": "Large", "wrap": True},
+                                          {"type": "TextBlock", "text": st_text,
+                                           "weight": "Bolder", "color": st_color,
+                                           "spacing": "None"},
+                                      ],
+                                  }],
+                              }],
+                          },
+                          {"type": "FactSet", "facts": facts, "spacing": "Medium"},
+                      ],
+                      "actions": [
+                          {"type": "Action.OpenUrl", "title": "📋 View Run",             "url": run_url},
+                          {"type": "Action.OpenUrl", "title": "🐳 dsp-api on Hub",       "url": hub_api_url},
+                          {"type": "Action.OpenUrl", "title": "🐳 dsp-streamlit on Hub", "url": hub_stl_url},
+                          {"type": "Action.OpenUrl", "title": "🐳 dsp-airflow on Hub",   "url": hub_air_url},
+                      ],
+                  },
+              }],
+          }
+
+          # ── POST ──────────────────────────────────────────────────────────
+          data = json.dumps(card).encode("utf-8")
+          req  = urllib.request.Request(
+              webhook, data=data,
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
+          except urllib.error.HTTPError as e:
+              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
+              sys.exit(1)
+          except Exception as e:
+              print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          PYEOF

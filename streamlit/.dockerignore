@@ -1,0 +1,68 @@
+# =============================================================================
+# Streamlit Service - .dockerignore
+# Build context: ./streamlit
+# Dockerfile copies: requirements.txt, app.py
+# =============================================================================
+
+# --- Python cache & bytecode ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+.Python
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+.env/
+*.egg-info/
+dist/
+build/
+
+# --- Testing ---
+tests/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+test-results/
+
+# --- Development & IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Secrets & environment files ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+
+# --- Git ---
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# --- Documentation ---
+*.md
+*.rst
+*.txt
+!requirements.txt
+
+# --- Logs ---
+*.log
+logs/
+
+# --- OS artifacts ---
+.DS_Store
+desktop.ini

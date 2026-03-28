@@ -1,0 +1,9 @@
+[flake8]
+max-line-length = 120
+extend-ignore = E203, W503, E221, E251, E272, F401, E701, E131, F841
+exclude =
+    __pycache__,
+    .git,
+    airflow/,
+    api/app/ml/,
+    api/data/
