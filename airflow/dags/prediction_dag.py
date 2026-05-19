@@ -118,6 +118,164 @@ _DEFAULT_ARGS = {
 }
 
 
+@task.short_circuit
+def check_for_new_data():
+    """
+    Scan good_data/ for CSV files that have not yet been processed.
+    Returns the list of new file paths, or False to short-circuit
+    the remaining tasks when there is nothing to do.
+    """
+    processed = _load_processed_files()
+
+    all_csvs = []
+    new_files = []
+
+    if os.path.isdir(GOOD_DATA_FOLDER):
+        for fname in sorted(os.listdir(GOOD_DATA_FOLDER)):
+            if not fname.endswith(".csv"):
+                continue
+            all_csvs.append(fname)
+            if fname not in processed:
+                new_files.append(os.path.join(GOOD_DATA_FOLDER, fname))
+
+    print(f"Total CSV files in good_data/: {len(all_csvs)}")
+    print(f"Already processed: {len(processed)}")
+    print(f"New files to process: {len(new_files)}")
+
+    if not new_files:
+        print("All files already processed — skipping DAG run.")
+        print(f"Previously processed files: {sorted(processed)}")
+        return False
+
+    for fpath in new_files:
+        print(f"  → NEW: {os.path.basename(fpath)}")
+
+    return new_files
+
+
+@task(
+    retries=_DEFAULT_ARGS["retries"],
+    retry_delay=_DEFAULT_ARGS["retry_delay"],
+    retry_exponential_backoff=_DEFAULT_ARGS["retry_exponential_backoff"],
+    max_retry_delay=_DEFAULT_ARGS["max_retry_delay"],
+)
+def make_predictions(file_paths):
+    """
+    For each new CSV:
+      1. Preprocess to match the /batch_predict schema.
+      2. POST to /batch_predict?source=scheduled.
+      3. On success, move the file to ARCHIVE_FOLDER and mark it processed.
+
+    Individual file failures are logged and counted but do not abort
+    the rest of the batch.  If *every* file fails the task raises so
+    Airflow can retry it with exponential backoff.
+    """
+    processed = _load_processed_files()
+
+    grand_total_predictions = 0
+    grand_total_errors = 0
+    files_completed = 0
+    files_failed = 0
+
+    for fpath in file_paths:
+        fname = os.path.basename(fpath)
+        print(f"\n{'='*50}")
+        print(f"Processing: {fname}")
+
+        if not os.path.exists(fpath):
+            print(f"  ✗ File not found (may have been archived already): {fpath}")
+            # Treat as already-done so we don't retry forever
+            processed.add(fname)
+            _save_processed_files(processed)
+            files_completed += 1
+            continue
+
+        # ── 1. Preprocess ──────────────────────────────────────────────
+        try:
+            batch_df, original_rows = _prepare_csv_for_batch(fpath)
+        except Exception as e:
+            print(f"  ✗ Failed to preprocess: {e}")
+            files_failed += 1
+            continue
+
+        valid_rows = len(batch_df)
+        skipped_rows = original_rows - valid_rows
+        print(
+            f"  Original rows: {original_rows} | "
+            f"Valid: {valid_rows} | "
+            f"Skipped (invalid): {skipped_rows}"
+        )
+
+        if batch_df.empty:
+            print("  ⚠ No valid rows to predict — archiving and skipping file")
+            _archive_file(fpath)
+            processed.add(fname)
+            _save_processed_files(processed)
+            files_completed += 1
+            continue
+
+        # ── 2. POST to /batch_predict ──────────────────────────────────
+        csv_buffer = batch_df.to_csv(index=False)
+
+        try:
+            resp = requests.post(
+                f"{API_URL}/batch_predict",
+                params={"source": "scheduled"},
+                files={
+                    "file": (
+                        fname,
+                        io.BytesIO(csv_buffer.encode("utf-8")),
+                        "text/csv",
+                    )
+                },
+                timeout=120,
+            )
+        except requests.RequestException as e:
+            print(f"  ✗ Request error: {e}")
+            files_failed += 1
+            continue
+
+        if resp.status_code == 200:
+            result = resp.json()
+            file_success = result.get("successful", 0)
+            file_failed_rows = result.get("failed", 0)
+            file_total = result.get("total", 0)
+
+            grand_total_predictions += file_success
+            grand_total_errors += file_failed_rows
+
+            print(
+                f"  ✓ {fname}: {file_total} rows sent | "
+                f"{file_success} predicted | "
+                f"{file_failed_rows} failed"
+            )
+
+            for err in result.get("errors", [])[:5]:
+                print(f"    ✗ Row {err['row']}: {err['detail']}")
+
+            # ── 3. Archive and mark processed ──────────────────────────
+            _archive_file(fpath)
+            processed.add(fname)
+            _save_processed_files(processed)
+            files_completed += 1
+
+        else:
+            print(f"  ✗ API error ({resp.status_code}): {resp.text[:300]}")
+            files_failed += 1
+            continue
+
+    print(f"\n{'='*50}")
+    print(f"SUMMARY: {files_completed}/{len(file_paths)} files completed")
+    print(f"  Total predictions: {grand_total_predictions}")
+    print(f"  Total row-level errors: {grand_total_errors}")
+    print(f"  Files failed (will retry): {files_failed}")
+
+    if files_failed == len(file_paths):
+        raise RuntimeError(
+            f"All {files_failed} file(s) failed — triggering Airflow retry with backoff."
+        )
+
+
 @dag(
     # Schedule is read from an Airflow Variable at parse time so that
     # operators can change it from the UI without a code deployment.
@@ -129,163 +287,6 @@ _DEFAULT_ARGS = {
     tags=["prediction", "scheduled"],
 )
 def prediction_dag():
-
-    @task.short_circuit
-    def check_for_new_data():
-        """
-        Scan good_data/ for CSV files that have not yet been processed.
-        Returns the list of new file paths, or False to short-circuit
-        the remaining tasks when there is nothing to do.
-        """
-        processed = _load_processed_files()
-
-        all_csvs = []
-        new_files = []
-
-        if os.path.isdir(GOOD_DATA_FOLDER):
-            for fname in sorted(os.listdir(GOOD_DATA_FOLDER)):
-                if not fname.endswith(".csv"):
-                    continue
-                all_csvs.append(fname)
-                if fname not in processed:
-                    new_files.append(os.path.join(GOOD_DATA_FOLDER, fname))
-
-        print(f"Total CSV files in good_data/: {len(all_csvs)}")
-        print(f"Already processed: {len(processed)}")
-        print(f"New files to process: {len(new_files)}")
-
-        if not new_files:
-            print("All files already processed — skipping DAG run.")
-            print(f"Previously processed files: {sorted(processed)}")
-            return False
-
-        for fpath in new_files:
-            print(f"  → NEW: {os.path.basename(fpath)}")
-
-        return new_files
-
-    @task(
-        retries=_DEFAULT_ARGS["retries"],
-        retry_delay=_DEFAULT_ARGS["retry_delay"],
-        retry_exponential_backoff=_DEFAULT_ARGS["retry_exponential_backoff"],
-        max_retry_delay=_DEFAULT_ARGS["max_retry_delay"],
-    )
-    def make_predictions(file_paths):
-        """
-        For each new CSV:
-          1. Preprocess to match the /batch_predict schema.
-          2. POST to /batch_predict?source=scheduled.
-          3. On success, move the file to ARCHIVE_FOLDER and mark it processed.
-
-        Individual file failures are logged and counted but do not abort
-        the rest of the batch.  If *every* file fails the task raises so
-        Airflow can retry it with exponential backoff.
-        """
-        processed = _load_processed_files()
-
-        grand_total_predictions = 0
-        grand_total_errors = 0
-        files_completed = 0
-        files_failed = 0
-
-        for fpath in file_paths:
-            fname = os.path.basename(fpath)
-            print(f"\n{'='*50}")
-            print(f"Processing: {fname}")
-
-            if not os.path.exists(fpath):
-                print(f"  ✗ File not found (may have been archived already): {fpath}")
-                # Treat as already-done so we don't retry forever
-                processed.add(fname)
-                _save_processed_files(processed)
-                files_completed += 1
-                continue
-
-            # ── 1. Preprocess ──────────────────────────────────────────────
-            try:
-                batch_df, original_rows = _prepare_csv_for_batch(fpath)
-            except Exception as e:
-                print(f"  ✗ Failed to preprocess: {e}")
-                files_failed += 1
-                continue
-
-            valid_rows = len(batch_df)
-            skipped_rows = original_rows - valid_rows
-            print(
-                f"  Original rows: {original_rows} | "
-                f"Valid: {valid_rows} | "
-                f"Skipped (invalid): {skipped_rows}"
-            )
-
-            if batch_df.empty:
-                print("  ⚠ No valid rows to predict — archiving and skipping file")
-                _archive_file(fpath)
-                processed.add(fname)
-                _save_processed_files(processed)
-                files_completed += 1
-                continue
-
-            # ── 2. POST to /batch_predict ──────────────────────────────────
-            csv_buffer = batch_df.to_csv(index=False)
-
-            try:
-                resp = requests.post(
-                    f"{API_URL}/batch_predict",
-                    params={"source": "scheduled"},
-                    files={
-                        "file": (
-                            fname,
-                            io.BytesIO(csv_buffer.encode("utf-8")),
-                            "text/csv",
-                        )
-                    },
-                    timeout=120,
-                )
-            except requests.RequestException as e:
-                print(f"  ✗ Request error: {e}")
-                files_failed += 1
-                continue
-
-            if resp.status_code == 200:
-                result = resp.json()
-                file_success = result.get("successful", 0)
-                file_failed_rows = result.get("failed", 0)
-                file_total = result.get("total", 0)
-
-                grand_total_predictions += file_success
-                grand_total_errors += file_failed_rows
-
-                print(
-                    f"  ✓ {fname}: {file_total} rows sent | "
-                    f"{file_success} predicted | "
-                    f"{file_failed_rows} failed"
-                )
-
-                for err in result.get("errors", [])[:5]:
-                    print(f"    ✗ Row {err['row']}: {err['detail']}")
-
-                # ── 3. Archive and mark processed ──────────────────────────
-                _archive_file(fpath)
-                processed.add(fname)
-                _save_processed_files(processed)
-                files_completed += 1
-
-            else:
-                print(f"  ✗ API error ({resp.status_code}): {resp.text[:300]}")
-                files_failed += 1
-                continue
-
-        print(f"\n{'='*50}")
-        print(f"SUMMARY: {files_completed}/{len(file_paths)} files completed")
-        print(f"  Total predictions: {grand_total_predictions}")
-        print(f"  Total row-level errors: {grand_total_errors}")
-        print(f"  Files failed (will retry): {files_failed}")
-
-        if files_failed == len(file_paths):
-            raise RuntimeError(
-                f"All {files_failed} file(s) failed — triggering Airflow retry with backoff."
-            )
-
     new_files = check_for_new_data()
     make_predictions(new_files)
 
