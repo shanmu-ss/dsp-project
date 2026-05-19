@@ -119,6 +119,68 @@ Local / Production Stack (docker-compose-hub.yml)
 
 ---
 
+## Smoke Test
+
+A script that verifies the full pipeline end-to-end:
+
+```
+raw_data → ingestion_dag → ingestion_statistics → good_data → batch_predict → predictions (DB)
+```
+
+### Prerequisites
+
+Stack must be running:
+
+```bash
+docker compose -f docker-compose-dev.yml up --build
+```
+
+Install test dependencies (host machine):
+
+```bash
+pip install requests psycopg2-binary
+```
+
+### Run
+
+```bash
+python smoke_test.py
+```
+
+Expected output (all steps green, under 5 minutes):
+
+```
+═══════════════════════════════════════════════════════
+  DSP Pipeline Smoke Test
+═══════════════════════════════════════════════════════
+
+───────────────────────────────────────────────────────
+  Step 1 — API health check
+───────────────────────────────────────────────────────
+  ✓  API is up (http://localhost:8000)
+
+  ...
+
+  ✅  All checks passed  (74.3s)
+```
+
+### Configuration
+
+All values default to the `.env` defaults. Override with environment variables if needed:
+
+| Variable           | Default                  | Description                              |
+|--------------------|--------------------------|------------------------------------------|
+| `API_URL`          | `http://localhost:8000`  | FastAPI base URL                         |
+| `DB_HOST`          | `localhost`              | Postgres host                            |
+| `DB_PORT`          | `5432`                   | Postgres port                            |
+| `DB_NAME`          | `predictions_db`         | Database name                            |
+| `DB_USER`          | `postgres`               | Database user                            |
+| `DB_PASSWORD`      | `postgres`               | Database password                        |
+| `RAW_DATA_DIR`     | `api/data/raw_data`      | Path to raw_data folder (host-side)      |
+| `INGESTION_TIMEOUT`| `120`                    | Max seconds to wait for ingestion_dag    |
+
+
+
 ## Common Commands Reference
 
 ```bash
