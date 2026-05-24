@@ -192,6 +192,7 @@ services:
       - "3000:3000"
     environment:
       GF_SECURITY_ADMIN_PASSWORD: admin
+      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
       - grafana_data:/var/lib/grafana
