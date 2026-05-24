@@ -6,7 +6,7 @@
   "links": [],
   "panels": [
     {
-      "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+      "datasource": "PostgreSQL",
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -38,7 +38,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+          "datasource": "PostgreSQL",
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
@@ -50,7 +50,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+      "datasource": "PostgreSQL",
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -82,7 +82,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+          "datasource": "PostgreSQL",
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
@@ -94,7 +94,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+      "datasource": "PostgreSQL",
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -129,7 +129,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+          "datasource": "PostgreSQL",
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
@@ -141,7 +141,7 @@
       "type": "state-timeline"
     },
     {
-      "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+      "datasource": "PostgreSQL",
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "palette-classic" },
@@ -172,7 +172,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+          "datasource": "PostgreSQL",
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
@@ -184,7 +184,7 @@
       "type": "barchart"
     },
     {
-      "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+      "datasource": "PostgreSQL",
       "fieldConfig": {
         "defaults": {
           "color": { "mode": "thresholds" },
@@ -219,7 +219,7 @@
       },
       "targets": [
         {
-          "datasource": { "type": "postgres", "uid": "dsp-postgres" },
+          "datasource": "PostgreSQL",
           "editorMode": "code",
           "format": "time_series",
           "rawQuery": true,
