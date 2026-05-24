@@ -32,6 +32,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      data-init:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
@@ -66,12 +68,16 @@ services:
     depends_on:
       database:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     command: >
       bash -c "airflow db migrate"
     networks:
@@ -87,17 +93,28 @@ services:
         condition: service_completed_successfully
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
+      AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN: admin123
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./api/data:/opt/airflow/data
+      - ./airflow/gx:/opt/airflow/gx
     command: airflow api-server
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)\" 2>/dev/null || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
     networks:
       - app_network
 
@@ -109,15 +126,23 @@ services:
     depends_on:
       airflow-init:
         condition: service_completed_successfully
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
+      AIRFLOW__CORE__INTERNAL_API_URL: http://airflow-webserver:8080
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-webserver:8080/execution/
+      AIRFLOW__LOGGING__WORKER_LOG_SERVER_HOST: airflow-scheduler
+      AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./api/data:/opt/airflow/data
+      - ./airflow/gx:/opt/airflow/gx
     command: airflow scheduler
     networks:
       - app_network
@@ -130,15 +155,20 @@ services:
     depends_on:
       airflow-init:
         condition: service_completed_successfully
+    env_file:
+      - .env
     environment:
       AIRFLOW_HOME: /opt/airflow
       AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-      TEAMS_WEBHOOK_URL: ${TEAMS_WEBHOOK_URL}
+      AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
+      - ./api/data:/opt/airflow/data
+      - ./airflow/gx:/opt/airflow/gx
     command: airflow dag-processor
     networks:
       - app_network
@@ -171,6 +201,81 @@ services:
     networks:
       - app_network
     restart: unless-stopped
+  # ── Airflow: DAG Setup ────────────────────────────────────────────────────────
+  # One-time container — waits until the DAGs are registered in the metadata DB,
+  # then unpauses ingestion_dag and prediction_dag so they start running immediately.
+  # Credentials: admin / admin123  (set via AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN)
+  airflow-setup:
+    build:
+      context: ./airflow
+      dockerfile: Dockerfile
+    container_name: airflow_setup
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__API__SECRET_KEY: ${AIRFLOW__API__SECRET_KEY}
+      AIRFLOW_CONN_POSTGRES_DEFAULT: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+    command: >
+      bash -c "
+        echo '⏳ Waiting for DAGs to be registered by dag-processor...' &&
+        until airflow dags list 2>/dev/null | grep -q ingestion_dag; do
+          echo '  Not registered yet — retrying in 10s...' && sleep 10
+        done &&
+        airflow dags unpause ingestion_dag &&
+        airflow dags unpause prediction_dag &&
+        echo '✅ ingestion_dag and prediction_dag are now active.'
+      "
+    networks:
+      - app_network
+
+  data-cleanup:
+    image: alpine:3.19
+    container_name: predictions_data_cleanup
+    volumes:
+      - ./api/data:/app/data
+      - ./airflow/gx/gx:/app/gx
+    command: >
+      sh -c "
+        rm -rf /app/data/good_data /app/data/bad_data /app/data/raw_data &&
+        rm -rf /app/data/data_*.csv &&
+        find /app/gx -mindepth 1 ! -name '.gitignore' -exec rm -rf {} + 2>/dev/null;
+        echo 'Cleanup complete'
+      "
+    networks:
+      - app_network
+
+  data-init:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: predictions_data_init
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+    volumes:
+      - ./api/data:/app/data
+      - ./api/raw_data:/app/raw_data
+    depends_on:
+      database:
+        condition: service_healthy
+      data-cleanup:
+        condition: service_completed_successfully
+    command: >
+      sh -c "mkdir -p /app/data/raw_data &&
+             python /app/data/split_data.py --input /app/data/goalscorers.csv --output-dir /app/raw_data &&
+             python /app/data/generate_data_errors.py --input-dir /app/raw_data &&
+             mv /app/raw_data/* /app/data/raw_data/"
+    networks:
+      - app_network
 
 volumes:
   postgres_data:

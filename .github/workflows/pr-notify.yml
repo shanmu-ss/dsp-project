@@ -1,0 +1,286 @@
+# =============================================================================
+# PR Lifecycle Notifications → Teams GitHub Channel
+#
+# Posts Adaptive Cards to TEAMS_GITHUB_WEBHOOK_URL on every meaningful
+# PR state change.  All 9 event types are handled:
+#
+#   opened            → 🔔 Pull Request Opened
+#   synchronize       → 🔄 PR Updated — New Commits Pushed
+#   review_requested  → 👀 Review Requested
+#   ready_for_review  → 👀 PR Ready for Review
+#   closed + merged   → 🎉 Pull Request Merged
+#   closed (no merge) → 🚪 Pull Request Closed
+#   review approved   → ✅ PR Approved
+#   review changes    → 🔁 Changes Requested
+#   review commented  → 💬 Review Comment Submitted
+#
+# Channel: GitHub Events (TEAMS_GITHUB_WEBHOOK_URL)
+# The existing App Alerts channel (TEAMS_WEBHOOK_URL) used by Airflow is
+# not touched here.
+# =============================================================================
+
+name: PR Lifecycle — Teams Notifications
+
+on:
+  pull_request:
+    types:
+      - opened
+      - closed
+      - review_requested
+      - ready_for_review
+      - synchronize
+
+  pull_request_review:
+    types:
+      - submitted
+
+jobs:
+
+  notify-pr-event:
+    name: Notify Teams — PR Event
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Determine event metadata
+        id: meta
+        env:
+          GH_EVENT:       ${{ github.event_name }}
+          PR_ACTION:      ${{ github.event.action }}
+          PR_MERGED:      ${{ github.event.pull_request.merged }}
+          REVIEW_STATE:   ${{ github.event.review.state }}
+          PR_DRAFT:       ${{ github.event.pull_request.draft }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+
+          event      = os.environ["GH_EVENT"]
+          action     = os.environ["PR_ACTION"]
+          merged     = os.environ.get("PR_MERGED", "false").lower() == "true"
+          rev_state  = os.environ.get("REVIEW_STATE", "").lower()
+          is_draft   = os.environ.get("PR_DRAFT", "false").lower() == "true"
+
+          if event == "pull_request_review":
+              if rev_state == "approved":
+                  title, status, color = "✅ PR Approved", "approved", "00C176"
+              elif rev_state == "changes_requested":
+                  title, status, color = "🔁 Changes Requested", "changes_requested", "E81123"
+              else:
+                  title, status, color = "💬 Review Comment Submitted", "started", "0076D7"
+
+          elif action == "opened":
+              if is_draft:
+                  title, status, color = "📝 Draft PR Opened", "started", "797979"
+              else:
+                  title, status, color = "🔔 Pull Request Opened", "started", "0076D7"
+
+          elif action == "synchronize":
+              title, status, color = "🔄 PR Updated — New Commits Pushed", "started", "00B0F0"
+
+          elif action == "review_requested":
+              title, status, color = "👀 Code Review Requested", "review", "FF8C00"
+
+          elif action == "ready_for_review":
+              title, status, color = "👀 PR Ready for Review", "review", "FF8C00"
+
+          elif action == "closed" and merged:
+              title, status, color = "🎉 Pull Request Merged", "merged", "6F42C1"
+
+          elif action == "closed" and not merged:
+              title, status, color = "🚪 Pull Request Closed (Not Merged)", "closed", "797979"
+
+          else:
+              title, status, color = f"ℹ️ PR Event: {action}", "started", "0076D7"
+
+          out = f"card_title={title}\nstatus={status}\ncard_color={color}\n"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(out)
+          print(f"Event routing: title='{title}' status='{status}' color='{color}'")
+          PYEOF
+
+      - name: Send PR Notification to Teams GitHub Channel
+        env:
+          WEBHOOK_URL:          ${{ secrets.TEAMS_GITHUB_WEBHOOK_URL }}
+          CARD_TITLE:           ${{ steps.meta.outputs.card_title }}
+          STATUS:               ${{ steps.meta.outputs.status }}
+          # Branch context
+          BRANCH:               ${{ github.event.pull_request.head.ref || github.head_ref }}
+          TARGET_BRANCH:        ${{ github.event.pull_request.base.ref || github.base_ref }}
+          # Actor — differentiate between PR author and reviewer
+          ACTOR:                ${{ github.actor }}
+          PR_AUTHOR:            ${{ github.event.pull_request.user.login }}
+          REVIEWER:             ${{ github.event.review.user.login }}
+          # PR metadata
+          REPO:                 ${{ github.repository }}
+          PR_NUMBER:            ${{ github.event.pull_request.number }}
+          PR_TITLE:             ${{ github.event.pull_request.title }}
+          PR_URL:               ${{ github.event.pull_request.html_url }}
+          PR_BODY:              ${{ github.event.pull_request.body }}
+          PR_DRAFT:             ${{ github.event.pull_request.draft }}
+          PR_MERGED:            ${{ github.event.pull_request.merged }}
+          MERGE_COMMIT_SHA:     ${{ github.event.pull_request.merge_commit_sha }}
+          MERGED_BY:            ${{ github.event.pull_request.merged_by.login }}
+          COMMITS_COUNT:        ${{ github.event.pull_request.commits }}
+          CHANGED_FILES:        ${{ github.event.pull_request.changed_files }}
+          ADDITIONS:            ${{ github.event.pull_request.additions }}
+          DELETIONS:            ${{ github.event.pull_request.deletions }}
+          # Reviewer requested (for review_requested event)
+          REVIEWER_REQUESTED:   ${{ github.event.requested_reviewer.login }}
+          # Review state (for pull_request_review event)
+          REVIEW_STATE:         ${{ github.event.review.state }}
+          REVIEW_BODY:          ${{ github.event.review.body }}
+          # Commit SHA
+          HEAD_SHA:             ${{ github.event.pull_request.head.sha }}
+          RUN_URL: >-
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 << 'PYEOF'
+          import json, os, sys, urllib.request
+
+          # ── Read env ────────────────────────────────────────────────────
+          webhook         = os.environ["WEBHOOK_URL"]
+          title           = os.environ["CARD_TITLE"]
+          status          = os.environ["STATUS"]
+          branch          = os.environ.get("BRANCH", "")
+          target          = os.environ.get("TARGET_BRANCH", "")
+          actor           = os.environ.get("ACTOR", "")
+          pr_author       = os.environ.get("PR_AUTHOR", actor)
+          reviewer        = os.environ.get("REVIEWER", "").strip()
+          rev_requested   = os.environ.get("REVIEWER_REQUESTED", "").strip()
+          repo            = os.environ["REPO"]
+          pr_num          = os.environ.get("PR_NUMBER", "")
+          pr_title        = os.environ.get("PR_TITLE", "")
+          pr_url          = os.environ.get("PR_URL", "")
+          pr_draft        = os.environ.get("PR_DRAFT", "false").lower() == "true"
+          pr_merged       = os.environ.get("PR_MERGED", "false").lower() == "true"
+          merge_sha       = (os.environ.get("MERGE_COMMIT_SHA") or "")[:7]
+          merged_by       = os.environ.get("MERGED_BY", "").strip()
+          commits_count   = os.environ.get("COMMITS_COUNT", "")
+          changed_files   = os.environ.get("CHANGED_FILES", "")
+          additions       = os.environ.get("ADDITIONS", "")
+          deletions       = os.environ.get("DELETIONS", "")
+          review_state    = os.environ.get("REVIEW_STATE", "").strip()
+          review_body     = (os.environ.get("REVIEW_BODY") or "").strip()[:200]
+          head_sha        = (os.environ.get("HEAD_SHA") or "")[:7]
+          run_url         = os.environ.get("RUN_URL", "").strip()
+
+          # ── Status display ────────────────────────────────────────────────
+          STATUS_MAP = {
+              "started":            ("🔵 IN PROGRESS",       "accent"),
+              "approved":           ("✅ APPROVED",           "good"),
+              "changes_requested":  ("🔁 CHANGES REQUESTED", "attention"),
+              "merged":             ("🎉 MERGED",             "accent"),
+              "closed":             ("🚪 CLOSED",             "warning"),
+              "review":             ("👀 REVIEW REQUESTED",  "warning"),
+          }
+          status_text, text_color = STATUS_MAP.get(status, (status.upper(), "default"))
+
+          # ── Build fact rows ───────────────────────────────────────────────
+          branch_display = f"{branch} → {target}" if target else branch
+
+          facts = [
+              {"title": "📁 Repository",      "value": repo},
+              {"title": "🌿 Branch",           "value": branch_display},
+              {"title": "🔀 Pull Request",     "value": f"#{pr_num}  —  {pr_title}"},
+              {"title": "✍️  Author",           "value": pr_author},
+          ]
+
+          if reviewer:
+              facts.append({"title": "🔍 Reviewer",       "value": reviewer})
+          if rev_requested:
+              facts.append({"title": "👤 Review requested from", "value": rev_requested})
+
+          if head_sha:
+              facts.append({"title": "🔖 Head commit",     "value": head_sha})
+
+          # PR stats (shown when available)
+          if commits_count:
+              facts.append({"title": "📝 Commits",         "value": commits_count})
+          if changed_files:
+              facts.append({"title": "📂 Files changed",   "value": changed_files})
+          if additions or deletions:
+              diff_str = f"+{additions} / -{deletions}" if additions else f"-{deletions}"
+              facts.append({"title": "➕➖ Diff",           "value": diff_str})
+
+          # Merge-specific info
+          if pr_merged and merge_sha:
+              facts.append({"title": "🔗 Merge commit",    "value": merge_sha})
+          if merged_by:
+              facts.append({"title": "🤝 Merged by",       "value": merged_by})
+
+          # Draft status
+          if pr_draft:
+              facts.append({"title": "📝 Status",          "value": "Draft PR"})
+
+          # Review comment (truncated)
+          if review_body and review_state:
+              facts.append({"title": f"💬 Review ({review_state})", "value": review_body})
+
+          # ── Action buttons ────────────────────────────────────────────────
+          actions = []
+          if pr_url:
+              actions.append({"type": "Action.OpenUrl", "title": "🔗 View Pull Request", "url": pr_url})
+          if run_url:
+              actions.append({"type": "Action.OpenUrl", "title": "📋 View Run",           "url": run_url})
+
+          # ── Adaptive Card ─────────────────────────────────────────────────
+          card = {
+              "type": "message",
+              "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "contentUrl": None,
+                  "content": {
+                      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                      "type": "AdaptiveCard",
+                      "version": "1.5",
+                      "body": [
+                          {
+                              "type": "Container",
+                              "style": "emphasis",
+                              "bleed": True,
+                              "items": [{
+                                  "type": "ColumnSet",
+                                  "columns": [{
+                                      "type": "Column",
+                                      "width": "stretch",
+                                      "items": [
+                                          {
+                                              "type": "TextBlock",
+                                              "text": title,
+                                              "weight": "Bolder",
+                                              "size": "Large",
+                                              "wrap": True,
+                                          },
+                                          {
+                                              "type": "TextBlock",
+                                              "text": status_text,
+                                              "weight": "Bolder",
+                                              "color": text_color,
+                                              "spacing": "None",
+                                          },
+                                      ],
+                                  }],
+                              }],
+                          },
+                          {"type": "FactSet", "facts": facts, "spacing": "Medium"},
+                      ],
+                      "actions": actions,
+                  },
+              }],
+          }
+
+          # ── POST ──────────────────────────────────────────────────────────
+          data = json.dumps(card).encode("utf-8")
+          req  = urllib.request.Request(
+              webhook, data=data,
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
+          except urllib.error.HTTPError as e:
+              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
+              sys.exit(1)
+          except Exception as e:
+              print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          PYEOF
