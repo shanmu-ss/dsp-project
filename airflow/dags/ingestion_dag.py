@@ -263,7 +263,7 @@ def ingestion_dag():
                 f"**Rules checked:** {validation_result['total_expectations']}\n"
                 f"**Rules failed:** {validation_result['failed_expectations']}\n"
                 f"**Success rate:** {validation_result['success_percent']}%\n\n"
-                f"**GX Validation Report:** `{data_docs_path}`"
+                f"**Data Docs report:** http://localhost:8088/index.html"
             )
         }
 
