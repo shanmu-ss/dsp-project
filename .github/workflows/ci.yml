@@ -223,71 +223,77 @@ jobs:
           PYEOF
 
 
-  # ── Commented-out jobs (restore when tests are added) ─────────────────────
+  # ── 4. Lint ───────────────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install flake8
+        run: pip install flake8
+      - name: Lint api/
+        run: flake8 api/ --count --statistics
+      - name: Lint streamlit/
+        run: flake8 streamlit/ --count --statistics
 
-  # lint:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4.2.2
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5.4.0
-  #       with:
-  #         python-version: "3.12"
-  #         cache: "pip"
-  #     - name: Install flake8
-  #       run: pip install flake8
-  #     - name: Lint api/
-  #       run: flake8 api/ --count --statistics
-  #     - name: Lint streamlit/
-  #       run: flake8 streamlit/ --count --statistics
 
-  # test-api:
-  #   runs-on: ubuntu-latest
-  #   needs: lint
-  #   services:
-  #     database:
-  #       image: postgres:15-alpine
-  #       env:
-  #         POSTGRES_DB: ${{ secrets.DB_NAME }}
-  #         POSTGRES_USER: ${{ secrets.DB_USER }}
-  #         POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
-  #       ports:
-  #         - 5432:5432
-  #       options: >-
-  #         --health-cmd "pg_isready"
-  #         --health-interval 5s
-  #         --health-timeout 5s
-  #         --health-retries 10
-  #   steps:
-  #     - uses: actions/checkout@v4.2.2
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5.4.0
-  #       with:
-  #         python-version: "3.12"
-  #         cache: "pip"
-  #     - name: Install API dependencies
-  #       run: pip install -r api/requirements.txt pytest httpx
-  #     - name: Run API unit tests
-  #       working-directory: api
-  #       env:
-  #         DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
-  #       run: pytest tests/ -v
+  # ── 5. Test API ───────────────────────────────────────────────────────────
+  test-api:
+    name: Test API
+    runs-on: ubuntu-latest
+    needs: lint
+    services:
+      database:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ${{ secrets.DB_NAME }}
+          POSTGRES_USER: ${{ secrets.DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install API dependencies
+        run: pip install -r api/requirements.txt pytest httpx
+      - name: Run API unit tests
+        working-directory: api
+        env:
+          DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
+        run: pytest tests/ -v
 
-  # test-streamlit:
-  #   runs-on: ubuntu-latest
-  #   needs: lint
-  #   steps:
-  #     - uses: actions/checkout@v4.2.2
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5.4.0
-  #       with:
-  #         python-version: "3.12"
-  #         cache: "pip"
-  #     - name: Install Streamlit dependencies
-  #       run: pip install -r streamlit/requirements.txt pytest
-  #     - name: Run Streamlit unit tests
-  #       working-directory: streamlit
-  #       run: pytest tests/ -v
+
+  # ── 6. Test Streamlit ─────────────────────────────────────────────────────
+  test-streamlit:
+    name: Test Streamlit
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install Streamlit dependencies
+        run: pip install -r streamlit/requirements.txt pytest
+      - name: Run Streamlit unit tests
+        working-directory: streamlit
+        run: pytest tests/ -v
 
   # smoke-test:
   #   runs-on: ubuntu-latest
