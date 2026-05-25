@@ -15,8 +15,7 @@ MODEL_NAME          = "goal-scorer-rf"
 
 MIN_NEW_ROWS = 50
 
-# Airflow Variable key that persists which good_data files have already
-# been consumed by a training run (avoids training on the same data twice).
+# airflow variable key for persisting the list of good_data files already consumed by training runs
 TRAINING_USED_FILES_KEY = "training_used_files"
 
 
