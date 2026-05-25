@@ -1,36 +1,3 @@
-"""
-training_dag.py  -  Goal Scorer Model Training Pipeline
-========================================================
-Retrains the RandomForest minute-bucket classifier whenever enough
-new data has accumulated in good_data/ since the last training run.
-
-Full pipeline (all tasks wired; stubs filled in per sprint story):
-
-    load_data
-        |
-        +---> train_model
-                  |
-                  +---> save_training_stats   (parallel)
-                  |
-                  +---> evaluate_candidate
-                              |
-                          promote_to_champion
-                              |
-                      +-------+-------+
-               notify_api_reload   archive_data   (parallel)
-
-Task ownership (Defense 2 sprint plan)
----------------------------------------
-  Story 1.3  (this file): DAG scaffold + load_data        <- Yomi
-  Story 1.4             : train_model                     <- Yomi
-  Story 2.3             : evaluate_candidate              <- Yomi
-  Story 2.4             : promote_to_champion +
-                          notify_api_reload +
-                          archive_data                    <- Yomi
-  Story 2.5             : save_training_stats body        <- Sangeetha
-                          (to be integrated into this DAG)
-"""
-
 from airflow.sdk import dag, task
 from airflow.models import Variable
 from datetime import datetime
@@ -39,7 +6,6 @@ import os
 import pandas as pd
 
 
-# ── Constants ──────────────────────────────────────────────────────────────────
 
 GOOD_DATA_DIR       = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR    = "/opt/airflow/data/archived_data"
@@ -47,9 +13,6 @@ API_URL             = os.getenv("API_URL", "http://api:8000")
 MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000")
 MODEL_NAME          = "goal-scorer-rf"
 
-# Minimum number of new rows required before training is triggered.
-# Each file produced by split_data.py contains exactly 10 rows,
-# so 50 rows = 5 new files since the last training run.
 MIN_NEW_ROWS = 50
 
 # Airflow Variable key that persists which good_data files have already
@@ -57,12 +20,10 @@ MIN_NEW_ROWS = 50
 TRAINING_USED_FILES_KEY = "training_used_files"
 
 
-# ── DAG ────────────────────────────────────────────────────────────────────────
+# DAG
 
 @dag(
     dag_id="training_dag",
-    # Run every 10 minutes so the demo can show retraining within a session.
-    # With ingestion every 1 minute, MIN_NEW_ROWS (50) accumulates in ~5 min.
     schedule="*/10 * * * *",
     start_date=datetime(2026, 1, 1),
     catchup=False,
@@ -72,7 +33,7 @@ TRAINING_USED_FILES_KEY = "training_used_files"
 )
 def training_dag():
 
-    # ── Task 1: load_data ──────────────────────────────────────────────────────
+    # load_data
 
     @task.short_circuit
     def load_data():
@@ -145,7 +106,7 @@ def training_dag():
             "total_rows": total_rows,
         }
 
-    # ── Task 2: train_model ────────────────────────────────────────────────────
+    # train_model
 
     @task
     def train_model(loaded_data: dict) -> dict:
@@ -162,7 +123,7 @@ def training_dag():
         """
         raise NotImplementedError("train_model will be implemented in Story 1.4")
 
-    # ── Task 3: save_training_stats ────────────────────────────────────────────
+    # save_training_stats
 
     @task
     def save_training_stats(train_result: dict, loaded_data: dict) -> None:
@@ -181,7 +142,7 @@ def training_dag():
             "save_training_stats will be implemented in Story 2.5 (Sangeetha)"
         )
 
-    # ── Task 4: evaluate_candidate ─────────────────────────────────────────────
+    # evaluate_candidate
 
     @task
     def evaluate_candidate(train_result: dict) -> dict:
@@ -200,7 +161,7 @@ def training_dag():
             "evaluate_candidate will be implemented in Story 2.3"
         )
 
-    # ── Task 5: promote_to_champion ────────────────────────────────────────────
+    # promote_to_champion
 
     @task
     def promote_to_champion(eval_result: dict) -> dict:
@@ -218,7 +179,7 @@ def training_dag():
             "promote_to_champion will be implemented in Story 2.4"
         )
 
-    # ── Task 6: notify_api_reload ──────────────────────────────────────────────
+    # notify_api_reload
 
     @task
     def notify_api_reload(promo_result: dict) -> None:
@@ -232,7 +193,7 @@ def training_dag():
             "notify_api_reload will be implemented in Story 2.4"
         )
 
-    # ── Task 7: archive_data ───────────────────────────────────────────────────
+    # archive_data
 
     @task
     def archive_data(promo_result: dict, loaded_data: dict) -> None:
@@ -251,23 +212,16 @@ def training_dag():
             "archive_data will be implemented in Story 2.4"
         )
 
-    # ── DAG wiring ─────────────────────────────────────────────────────────────
-    #
-    # load_data short-circuits the entire DAG when there is not enough data.
-    # save_training_stats and evaluate_candidate run in parallel after train_model.
-    # notify_api_reload and archive_data run in parallel after promote_to_champion.
-    # archive_data receives promo_result to enforce the dependency ordering
-    # (files must only be archived after a confirmed promotion).
-
+    # dag execution flow
     loaded    = load_data()
     trained   = train_model(loaded)
 
-    save_training_stats(trained, loaded)    # parallel branch 1
+    save_training_stats(trained, loaded)    # branch 1
 
-    evaluated = evaluate_candidate(trained) # parallel branch 2
+    evaluated = evaluate_candidate(trained) # branch 2
     promoted  = promote_to_champion(evaluated)
-    notify_api_reload(promoted)             # parallel branch 1
-    archive_data(promoted, loaded)          # parallel branch 2
+    notify_api_reload(promoted)             # branch 1
+    archive_data(promoted, loaded)          # branch 2
 
 
 training_dag()
