@@ -232,7 +232,8 @@ services:
         done &&
         airflow dags unpause ingestion_dag &&
         airflow dags unpause prediction_dag &&
-        echo '✅ ingestion_dag and prediction_dag are now active.'
+        airflow dags unpause training_dag &&
+        echo '✅ ingestion_dag, prediction_dag and training_dag are now active.'
       "
     networks:
       - app_network
