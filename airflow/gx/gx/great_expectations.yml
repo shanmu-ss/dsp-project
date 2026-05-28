@@ -83,231 +83,23 @@ data_docs_sites:
 fluent_datasources:
   ingestion_source:
     type: pandas
-    id: 5cc8ff4e-589f-4ebf-9751-7e22a296a9b9
+    id: 9aee4b00-6ed9-4c6d-85c5-0bcd6145345e
     assets:
-      asset_data_16:
+      asset_data_6:
         type: dataframe
-        id: ff2ad21f-1ea0-49ed-8705-7a0b0e111e3c
+        id: 76b9411d-a4bb-49d9-a196-233489270384
         batch_metadata: {}
         batch_definitions:
           batch:
-            id: 4d3cf4cd-0c28-4503-bafd-18ff2e8a9bf3
-            partitioner:
-      asset_data_8:
-        type: dataframe
-        id: 17233aca-24a3-4bef-9cae-dddad0b31505
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: f75fa6d6-a6aa-48bb-b0ad-ad79ccab7c81
+            id: 861a6a48-0678-44bf-b3ea-08d8e1368dd2
             partitioner:
       asset_data_10:
         type: dataframe
-        id: 3fb73b5c-a438-4047-bcfd-d390e122b290
+        id: 6e77311d-47de-46c0-9350-faacf30ebd6d
         batch_metadata: {}
         batch_definitions:
           batch:
-            id: df164233-8fa5-4aa0-992e-08af8daeb5f3
-            partitioner:
-      asset_data_24:
-        type: dataframe
-        id: 25be1a5d-e016-4e02-8771-11e1aba4433d
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 69e0673b-b94f-4bff-868c-5b927778c10e
-            partitioner:
-      asset_data_27:
-        type: dataframe
-        id: 9b9598c9-d798-4064-885e-52b90fe1ed42
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 9c207030-cc82-418b-aef4-f02e52541db9
-            partitioner:
-      asset_data_14:
-        type: dataframe
-        id: e8022323-12a9-4a28-9ae0-83b3bd48709f
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: b808dc11-b2b5-489e-a263-a21d78ac4b9e
-            partitioner:
-      asset_data_26:
-        type: dataframe
-        id: 70ff20f7-1d45-4f2a-b553-7096e5907973
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 44c8365b-5e0e-4ece-88ec-cb51f2d1044e
-            partitioner:
-      asset_data_22:
-        type: dataframe
-        id: 58fe1340-6f69-4279-88c1-3f952a98245d
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 519d1530-d396-44e1-b365-e5c3a15ebd2e
-            partitioner:
-      asset_data_20:
-        type: dataframe
-        id: 23788d1e-6d06-4200-8b6f-1649c0ab4fe7
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 13adb5fa-d84a-495b-8325-53b1a2afe77d
-            partitioner:
-      asset_data_13:
-        type: dataframe
-        id: 41711fa3-bfe4-4eab-a899-c3978ac8950b
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 7de86a34-1723-406d-aa0c-ada21add7f60
-            partitioner:
-      asset_data_3:
-        type: dataframe
-        id: 4c6bbc6a-e636-45fb-b58f-bb6cc057f935
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 26523ecc-392f-4b78-858d-277d1bbfbd5b
-            partitioner:
-      asset_data_5:
-        type: dataframe
-        id: eccf7c85-db3c-4731-aa36-588f6071f2b0
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 418427e0-9ad6-4374-a2b3-240a459fe01c
-            partitioner:
-      asset_data_15:
-        type: dataframe
-        id: cb138ef8-12e5-4061-84f7-1d7681ded9f4
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: e3a54aa7-7857-492b-8bf1-fa301d3a2503
-            partitioner:
-      asset_data_6:
-        type: dataframe
-        id: f78fbbf3-7643-4fc8-b7d8-ccf63069da3e
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: bbeb5a2b-2af7-4005-a185-482cee57572f
-            partitioner:
-      asset_data_12:
-        type: dataframe
-        id: 891fb6e7-c9ec-426d-bb71-6755d943b514
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: c603519e-6345-4164-91e4-d3f11f36cfca
-            partitioner:
-      asset_data_11:
-        type: dataframe
-        id: 7e5d8a2c-5c34-458d-80df-ad2ad22fe3c5
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 248fbf52-5fdc-418b-af67-a1fb4b395780
-            partitioner:
-      asset_data_0:
-        type: dataframe
-        id: 9980c03d-4954-4a36-b3d3-04c849a9f43b
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 07cdaa68-2f2f-4422-8a2a-7eab3ee58a26
-            partitioner:
-      asset_data_1:
-        type: dataframe
-        id: 3f57fd8d-c073-4e5a-9da2-9033db7299b6
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 2512d667-c0dd-4708-888e-443f7d56f74d
-            partitioner:
-      asset_data_2:
-        type: dataframe
-        id: 8173a443-f7f5-44ee-b0bd-d9b1dce08305
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: cf047027-1a31-4ada-87dc-a8691efa271d
-            partitioner:
-      asset_data_7:
-        type: dataframe
-        id: b125d0d2-d58b-4c4f-9f0d-4521baa95424
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 8abac5a1-3704-4be0-b37d-166c67cc4f46
-            partitioner:
-      asset_data_4:
-        type: dataframe
-        id: 7c806332-01a1-48e0-bd04-8730e405c34b
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: a38c9d94-d2ec-4da3-8a00-60595769e2d9
-            partitioner:
-      asset_data_19:
-        type: dataframe
-        id: 5768f0cc-35ca-4976-aebf-6c8736f29b81
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: c8a00d6a-c0ad-4aa7-998c-6532b4145161
-            partitioner:
-      asset_data_21:
-        type: dataframe
-        id: ece40b16-aad2-422b-949c-611b1b5c4218
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 0b7a0cd0-b84b-4f72-ae42-2d53cd8d6843
-            partitioner:
-      asset_data_23:
-        type: dataframe
-        id: 4db0c431-ac42-4492-8c45-fa6e0cb32cab
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: b6790b01-5134-45f4-a861-c2e567c29e35
-            partitioner:
-      asset_data_9:
-        type: dataframe
-        id: 62cc8ef9-ceee-4909-906e-d441bc1ce16d
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 7d5176dc-56c3-4e90-a215-8f59aaf63ede
-            partitioner:
-      asset_data_25:
-        type: dataframe
-        id: 9a8f0bc3-a41a-4f01-a2d6-f90a276036f3
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 77007090-a447-4f48-a9ac-eac356b7d786
-            partitioner:
-      asset_data_29:
-        type: dataframe
-        id: 15ca1ad1-0e69-4fd0-9581-8dbe5d368d44
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 011ae9f9-6853-44f4-a3df-ad4ff63b39b5
-            partitioner:
-      asset_data_18:
-        type: dataframe
-        id: 1afd8438-3ab8-414c-a9f5-2f77fceb3f75
-        batch_metadata: {}
-        batch_definitions:
-          batch:
-            id: 40fc9cac-2c74-4c6b-8834-e9f3e297741c
+            id: fa35f327-0821-4548-a3d0-ac9484354ab9
             partitioner:
 analytics_enabled:
-data_context_id: 9a33f7fc-9287-4a73-98a5-6b343f04a487
+data_context_id: b0cb21fd-3a62-4ab9-a96c-63633e0a6bc4

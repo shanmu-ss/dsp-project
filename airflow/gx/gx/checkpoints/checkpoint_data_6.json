@@ -1,11 +1,11 @@
 {
   "actions": [],
-  "id": "8571e48f-ccce-486d-a2d3-8ff664f12dbb",
+  "id": "39e5bf59-b77e-4458-9ceb-a4e57d253602",
   "name": "checkpoint_data_6",
   "result_format": "SUMMARY",
   "validation_definitions": [
     {
-      "id": "c9fc8383-b025-4cf0-9049-a7793f98bdb5",
+      "id": "f17bb91e-4f7f-4df3-9434-2f0a0f2ee3e2",
       "name": "validation_data_6"
     }
   ]
