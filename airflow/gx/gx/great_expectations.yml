@@ -101,5 +101,53 @@ fluent_datasources:
           batch:
             id: fa35f327-0821-4548-a3d0-ac9484354ab9
             partitioner:
+      asset_data_22:
+        type: dataframe
+        id: 3a644750-9190-488b-9285-7a0cb05b20bc
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 8b9d2814-58d0-48d0-a5cb-24af703cb82a
+            partitioner:
+      asset_data_19:
+        type: dataframe
+        id: 9fa6efb2-bf23-4357-ac55-4c3603673b05
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 55ce8889-4284-4baf-a987-7e3eb6a13a25
+            partitioner:
+      asset_data_1:
+        type: dataframe
+        id: a2cea914-5c5f-4518-b89f-9d71cec3b823
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: e2c1abbf-9f6f-4050-a271-58c5a290fa34
+            partitioner:
+      asset_data_16:
+        type: dataframe
+        id: ec052b4e-5ef5-40e9-afba-d11f1e464292
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 01bc21b8-353a-4635-b731-79629c520468
+            partitioner:
+      asset_data_13:
+        type: dataframe
+        id: b901a401-8303-4bbd-89c9-95f5014fe32f
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: e124e712-ca57-4740-ad49-d4f2c385dcbb
+            partitioner:
+      asset_data_21:
+        type: dataframe
+        id: 062c2837-5c58-46b2-aa2b-07202bf11c0a
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 67c21814-9de4-438b-919b-487ab6463074
+            partitioner:
 analytics_enabled:
 data_context_id: b0cb21fd-3a62-4ab9-a96c-63633e0a6bc4
