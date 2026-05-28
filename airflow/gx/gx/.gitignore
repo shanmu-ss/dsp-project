@@ -1,12 +1,2 @@
 
 uncommitted/
-# Great Expectations runtime artifacts
-# Keep: great_expectations.yml, expectations/*.json (suite definitions), plugins/
-# Ignore everything else (auto-generated per run)
-uncommitted/
-validation_definitions/
-checkpoints/
-**/.ge_store_backend_id
-expectations/
-plugins/
-great_expectations.yml
