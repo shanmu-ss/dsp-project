@@ -1,0 +1,245 @@
+# =============================================================================
+# CD Release — Automated GitHub Release on merge to main
+#
+# Triggers on every push to main.
+#
+# Job flow:
+#   compute-version  ──►  create-release  ──►  notify-release
+#
+# Versioning rules (conventional commits):
+#   BREAKING CHANGE  →  major bump  (1.0.0 → 2.0.0)
+#   feat:            →  minor bump  (1.0.0 → 1.1.0)
+#   anything else    →  patch bump  (1.0.0 → 1.0.1)
+#
+# Defense 1 baseline tag : v1.0.0
+# Defense 2 milestone tag : v2.0.0
+#
+# Teams channel: CI/CD Pipeline (TEAMS_CICD_WEBHOOK_URL)
+# =============================================================================
+
+name: CD Release
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+
+  # ── 1. Compute next semver tag ─────────────────────────────────────────────
+  compute-version:
+    name: Compute Next Version
+    runs-on: ubuntu-latest
+
+    outputs:
+      new_tag:      ${{ steps.semver.outputs.new_tag }}
+      changelog:    ${{ steps.semver.outputs.changelog }}
+      bump_type:    ${{ steps.semver.outputs.bump_type }}
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Compute semver bump
+        id: semver
+        run: |
+          # ── Get latest tag (default v1.0.0 if none exists) ─────────────
+          LATEST=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+          if [ -z "$LATEST" ]; then
+            LATEST="v1.0.0"
+          fi
+          echo "Latest tag: $LATEST"
+
+          MAJOR=$(echo $LATEST | sed 's/v//' | cut -d. -f1)
+          MINOR=$(echo $LATEST | sed 's/v//' | cut -d. -f2)
+          PATCH=$(echo $LATEST | sed 's/v//' | cut -d. -f3)
+
+          # ── Collect commits since last tag ──────────────────────────────
+          COMMITS=$(git log ${LATEST}..HEAD --pretty=format:"%s" 2>/dev/null || git log --pretty=format:"%s")
+
+          # ── Determine bump type ─────────────────────────────────────────
+          if echo "$COMMITS" | grep -qi "BREAKING CHANGE"; then
+            BUMP="major"
+            MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0
+          elif echo "$COMMITS" | grep -qiE "^feat(\(.+\))?:"; then
+            BUMP="minor"
+            MINOR=$((MINOR + 1)); PATCH=0
+          else
+            BUMP="patch"
+            PATCH=$((PATCH + 1))
+          fi
+
+          NEW_TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          echo "Bump type: $BUMP  →  $LATEST → $NEW_TAG"
+
+          # ── Build changelog from commits since last tag ─────────────────
+          CHANGELOG=$(git log ${LATEST}..HEAD --pretty=format:"- %s (%h)" 2>/dev/null | head -50 || echo "- Initial release")
+          if [ -z "$CHANGELOG" ]; then
+            CHANGELOG="- $(git log -1 --pretty=format:'%s (%h)')"
+          fi
+
+          echo "new_tag=${NEW_TAG}"     >> $GITHUB_OUTPUT
+          echo "bump_type=${BUMP}"      >> $GITHUB_OUTPUT
+
+          # Multi-line output for changelog
+          {
+            echo "changelog<<CHANGELOG_EOF"
+            echo "$CHANGELOG"
+            echo "CHANGELOG_EOF"
+          } >> $GITHUB_OUTPUT
+
+
+  # ── 2. Create GitHub Release ───────────────────────────────────────────────
+  create-release:
+    name: Create GitHub Release
+    needs: compute-version
+    runs-on: ubuntu-latest
+
+    outputs:
+      release_url: ${{ steps.release.outputs.url }}
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Create tag and GitHub Release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_TAG:   ${{ needs.compute-version.outputs.new_tag }}
+          BUMP_TYPE: ${{ needs.compute-version.outputs.bump_type }}
+          CHANGELOG: ${{ needs.compute-version.outputs.changelog }}
+        run: |
+          # Tag the commit
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "$NEW_TAG" -m "Release $NEW_TAG ($BUMP_TYPE bump)"
+          git push origin "$NEW_TAG"
+
+          # Build release body
+          BODY="## What's Changed
+
+          ${CHANGELOG}
+
+          ---
+          **Bump type**: \`${BUMP_TYPE}\`
+          **Tagged commit**: \`${GITHUB_SHA:0:7}\`"
+
+          # Create GitHub Release
+          RELEASE_URL=$(gh release create "$NEW_TAG" \
+            --title "Release $NEW_TAG" \
+            --notes "$BODY" \
+            --target main)
+
+          echo "url=${RELEASE_URL}" >> $GITHUB_OUTPUT
+          echo "Created release: ${RELEASE_URL}"
+
+
+  # ── 3. Notify Teams — Release Result ──────────────────────────────────────
+  notify-release:
+    name: Notify — Release Result
+    needs: [compute-version, create-release]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Release Notification to Teams CI/CD Channel
+        env:
+          WEBHOOK_URL: ${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
+          NEW_TAG:     ${{ needs.compute-version.outputs.new_tag }}
+          BUMP_TYPE:   ${{ needs.compute-version.outputs.bump_type }}
+          CHANGELOG:   ${{ needs.compute-version.outputs.changelog }}
+          RELEASE_URL: ${{ needs.create-release.outputs.release_url }}
+          OVERALL:     ${{ needs.create-release.result }}
+          ACTOR:       ${{ github.actor }}
+          REPO:        ${{ github.repository }}
+          SHA:         ${{ github.sha }}
+          COMMIT_MSG:  ${{ github.event.head_commit.message }}
+          RUN_URL: >-
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 << 'PYEOF'
+          import json, os, sys, urllib.request
+
+          webhook     = os.environ["WEBHOOK_URL"]
+          new_tag     = os.environ["NEW_TAG"]
+          bump_type   = os.environ["BUMP_TYPE"]
+          changelog   = os.environ["CHANGELOG"]
+          release_url = os.environ.get("RELEASE_URL", "")
+          overall     = os.environ["OVERALL"]
+          actor       = os.environ["ACTOR"]
+          repo        = os.environ["REPO"]
+          sha         = os.environ["SHA"][:7]
+          commit_msg  = os.environ["COMMIT_MSG"].split("\n")[0][:120]
+          run_url     = os.environ["RUN_URL"].strip()
+
+          success   = overall == "success"
+          title     = f"✅ Released {new_tag}" if success else f"❌ Release Failed ({new_tag})"
+          st_text   = f"✅ {new_tag} PUBLISHED" if success else "❌ RELEASE FAILED"
+          st_color  = "good" if success else "attention"
+
+          facts = [
+              {"title": "📁 Repository",     "value": repo},
+              {"title": "👤 Released by",    "value": actor},
+              {"title": "🔖 Tag",            "value": new_tag},
+              {"title": "📈 Bump type",      "value": bump_type.upper()},
+              {"title": "🔗 Commit",         "value": f"{sha}  —  {commit_msg}"},
+              {"title": "📋 Changes",        "value": changelog[:500] if changelog else "—"},
+          ]
+
+          actions = [{"type": "Action.OpenUrl", "title": "📋 View Run", "url": run_url}]
+          if release_url:
+              actions.append({"type": "Action.OpenUrl", "title": "🏷️ View Release", "url": release_url})
+
+          card = {
+              "type": "message",
+              "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "contentUrl": None,
+                  "content": {
+                      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                      "type": "AdaptiveCard",
+                      "version": "1.5",
+                      "body": [
+                          {
+                              "type": "Container",
+                              "style": "emphasis",
+                              "bleed": True,
+                              "items": [{
+                                  "type": "ColumnSet",
+                                  "columns": [{
+                                      "type": "Column",
+                                      "width": "stretch",
+                                      "items": [
+                                          {"type": "TextBlock", "text": title,
+                                           "weight": "Bolder", "size": "Large", "wrap": True},
+                                          {"type": "TextBlock", "text": st_text,
+                                           "weight": "Bolder", "color": st_color,
+                                           "spacing": "None"},
+                                      ],
+                                  }],
+                              }],
+                          },
+                          {"type": "FactSet", "facts": facts, "spacing": "Medium"},
+                      ],
+                      "actions": actions,
+                  },
+              }],
+          }
+
+          data = json.dumps(card).encode("utf-8")
+          req  = urllib.request.Request(
+              webhook, data=data,
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
+          except urllib.error.HTTPError as e:
+              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
+              sys.exit(1)
+          except Exception as e:
+              print(f"ERROR: {e}", file=sys.stderr)
+              sys.exit(1)
+          PYEOF

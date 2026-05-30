@@ -227,6 +227,40 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     )
 
 
+def call_prediction_api(features: list) -> Optional[dict]:
+    """
+    Calls POST /predict for each feature dict in the list.
+    Returns {"predictions": [...]} or None on failure.
+    """
+    try:
+        predictions = []
+        for feature in features:
+            response = requests.post(f"{API_URL}/predict", json=feature, timeout=10)
+            if response.status_code == 200:
+                predictions.append(response.json())
+            else:
+                try:
+                    error_detail = response.json()
+                    message = error_detail.get("detail", response.text)
+                except Exception:
+                    message = response.text
+                st.error(
+                    f"Prediction failed for scorer "
+                    f"'{feature.get('scorer', '?')}' "
+                    f"({response.status_code}): {message}"
+                )
+                return None
+        return {"predictions": predictions}
+    except requests.ConnectionError:
+        st.error("Unable to connect to prediction service. Is the API running?")
+        return None
+    except requests.Timeout:
+        st.error("Request timed out. The prediction service took too long to respond.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
 
 with st.sidebar:
     st.markdown("## Goal Scorer Prediction")
