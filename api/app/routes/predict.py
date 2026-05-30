@@ -2,6 +2,7 @@
 Prediction endpoints.
 
 POST /predict              – predict goal minute bucket for a scorer
+POST /reload-model         – reload champion model from MLflow registry
 GET  /predict/history      – retrieve past predictions
 GET  /model/info           – model metadata
 GET  /players              – list known player names
@@ -22,9 +23,10 @@ from app.schemas import (
     TeamStatsResponse,
     BatchPredictionResponse,
     ErrorResponse,
+    ReloadModelResponse,
     RowError,
 )
-from app.model_loader import model_manager, ModelManager
+from app.model_loader import MLFLOW_REGISTERED_MODEL_NAME, model_manager, ModelManager
 from app.database.models import Prediction, PlayerStat, TeamStat
 from app.dependencies import get_db, get_model
 import csv
@@ -295,6 +297,42 @@ def get_history(
         )
         for r in records
     ]
+
+
+# ─────────────────────────────────────────────────────────────
+# POST /reload-model
+# ─────────────────────────────────────────────────────────────
+@router.post(
+    "/reload-model",
+    response_model=ReloadModelResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        503: {
+            "model": ErrorResponse,
+            "description": "MLflow champion unavailable or reload failed",
+        },
+    },
+    summary="Reload production model from MLflow @champion alias",
+    description=(
+        "Loads models:/GoalScorerModel@champion from the MLflow registry and "
+        "refreshes in-memory artifacts. Returns 503 until a champion is registered "
+        "and loading is available."
+    ),
+)
+def reload_model():
+    try:
+        model_manager.load_from_mlflow()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        )
+
+    return ReloadModelResponse(
+        status="reloaded",
+        model_version=model_manager.model_version,
+        model_name=MLFLOW_REGISTERED_MODEL_NAME,
+    )
 
 
 # ─────────────────────────────────────────────────────────────

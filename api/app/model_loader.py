@@ -11,6 +11,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 ML_DIR   = BASE_DIR / "ml"
+MLFLOW_REGISTERED_MODEL_NAME = "GoalScorerModel"
 
 
 class ModelManager:
@@ -44,6 +45,20 @@ class ModelManager:
 
         self.model_version = "1.0.0"
         print(f"[ModelManager] Model '{self.model_name}' v{self.model_version} loaded.")
+
+    # ------------------------------------------------------------------
+    def load_from_mlflow(self) -> None:
+        """
+        Load the production model from MLflow model registry (@champion alias).
+        Full implementation ships in F4; skeleton raises until champion loading exists.
+        """
+        if not os.getenv("MLFLOW_TRACKING_URI"):
+            raise RuntimeError(
+                "MLflow champion not available: MLFLOW_TRACKING_URI is not set."
+            )
+        raise RuntimeError(
+            "MLflow champion not available: champion model loading is not implemented yet."
+        )
 
     # ------------------------------------------------------------------
     def _encode_label(self, encoder, value: str) -> int:
