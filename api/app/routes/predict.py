@@ -315,8 +315,8 @@ def get_history(
     summary="Reload production model from MLflow @champion alias",
     description=(
         "Loads models:/GoalScorerModel@champion from the MLflow registry and "
-        "refreshes in-memory artifacts. Returns 503 until a champion is registered "
-        "and loading is available."
+        "refreshes in-memory artifacts. Returns 503 if MLflow is unavailable or "
+        "no @champion model is registered."
     ),
 )
 def reload_model():
