@@ -228,6 +228,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4.2.2
+      - name: Guard — block destructive commands in deploy workflows
+        run: |
+          # Blocks PRs that introduce volume-deleting commands.
+          # Allow-list these false positives by adding inline comments.
+          PATTERNS='docker volume rm|docker volume prune|docker compose [a-z\-]*down\s+[-]*v|docker-compose [a-z\-]*down\s+[-]*v'
+          FOUND=$(grep -rEn "$PATTERNS" .github/workflows/ docker-compose-prod.yml scripts/ 2>/dev/null | grep -v "NEVER use" | grep -v "# NEVER" || true)
+          if [ -n "$FOUND" ]; then
+            echo "❌ Destructive volume command detected:"
+            echo "$FOUND"
+            echo ""
+            echo "These commands DELETE persistent data (predictions, MLflow artifacts,"
+            echo "Grafana dashboards). If you really need them, run manually on the droplet."
+            exit 1
+          fi
+          echo "✅ No destructive volume commands found in deploy paths."
+      - uses: actions/checkout@v4.2.2
       - name: Set up Python
         uses: actions/setup-python@v5.4.0
         with:
