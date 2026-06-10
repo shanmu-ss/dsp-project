@@ -29,6 +29,12 @@ on:
     branches: [develop]
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      sync_env_only:
+        description: "Skip image build — only sync .env from GitHub Secrets and restart containers"
+        type: boolean
+        default: false
 
 env:
   REGISTRY: ghcr.io
@@ -40,6 +46,8 @@ jobs:
   build-and-push:
     name: Build & Push Images
     runs-on: ubuntu-latest
+    # Skip build when manually dispatched for env-only sync
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.sync_env_only == true) }}
 
     permissions:
       contents: read
@@ -112,12 +120,81 @@ jobs:
   deploy-staging:
     name: Deploy to DigitalOcean
     needs: build-and-push
+    if: ${{ always() && (needs.build-and-push.result == 'success' || needs.build-and-push.result == 'skipped') }}
     runs-on: ubuntu-latest
 
     outputs:
       deploy_result: ${{ steps.deploy.outcome }}
 
     steps:
+      # ── 2a. Sync .env on droplet from GitHub Secrets ──────────────────────
+      - name: Sync .env on droplet from GitHub Secrets
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host:     ${{ secrets.DO_HOST }}
+          username: ${{ secrets.DO_USER }}
+          key:      ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          timeout:  60s
+          script: |
+            APP_DIR="${{ secrets.DO_APP_DIR }}"
+            ENV_FILE="${APP_DIR}/.env"
+
+            # Atomic write: build into .env.new first, then swap
+            cat > "${ENV_FILE}.new" << 'ENVEOF'
+            # =============================================================================
+            # MANAGED BY GITHUB ACTIONS — DO NOT EDIT MANUALLY
+            # Source of truth: GitHub repo → Settings → Secrets → Actions
+            # Rotate any value by updating the GitHub Secret and re-running this workflow.
+            # =============================================================================
+
+            # ── Database ─────────────────────────────────────────────────────
+            DB_HOST=database
+            DB_NAME=predictions_db
+            DB_USER=postgres
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            DB_PORT=5432
+
+            # ── Service ports ────────────────────────────────────────────────
+            API_PORT=8000
+            STREAMLIT_PORT=8501
+            MLFLOW_PORT=5001
+            AIRFLOW_PORT=8080
+            GRAFANA_PORT=3000
+            NGINX_PORT=8088
+
+            # ── MLflow ───────────────────────────────────────────────────────
+            MLFLOW_TRACKING_URI=http://mlflow:5001
+            MLFLOW_ADMIN_USERNAME=${{ secrets.MLFLOW_ADMIN_USERNAME }}
+            MLFLOW_ADMIN_PASSWORD=${{ secrets.MLFLOW_ADMIN_PASSWORD }}
+
+            # ── Airflow ──────────────────────────────────────────────────────
+            AIRFLOW__API__SECRET_KEY=${{ secrets.AIRFLOW_API_SECRET_KEY }}
+            AIRFLOW_ADMIN_PASSWORD=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
+
+            # ── Grafana ──────────────────────────────────────────────────────
+            GRAFANA_ADMIN_USER=admin
+            GRAFANA_ADMIN_PASSWORD=${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+            GRAFANA_SECRET_KEY=${{ secrets.GRAFANA_SECRET_KEY }}
+
+            # ── Teams webhooks ───────────────────────────────────────────────
+            TEAMS_WEBHOOK_URL=${{ secrets.TEAMS_WEBHOOK_URL }}
+            TEAMS_CICD_WEBHOOK_URL=${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
+
+            # ── GHCR ─────────────────────────────────────────────────────────
+            GHCR_REGISTRY=ghcr.io/${{ github.repository_owner }}/dsp-project
+
+            # ── App version (managed by CD pipeline) ─────────────────────────
+            APP_VERSION=${{ needs.build-and-push.outputs.version || 'latest' }}
+
+            # ── Server ───────────────────────────────────────────────────────
+            DO_HOST=${{ secrets.DO_HOST }}
+            ENVEOF
+
+            chmod 600 "${ENV_FILE}.new"
+            mv "${ENV_FILE}.new" "${ENV_FILE}"
+            echo "==> .env synced from GitHub Secrets"
+
+      # ── 2b. Deploy / restart containers ────────────────────────────────────
       - name: Deploy via SSH
         id: deploy
         uses: appleboy/ssh-action@v1.2.0
@@ -159,12 +236,7 @@ jobs:
                          "${IMAGE_BASE}/${SVC}:rollback" 2>/dev/null || true
             done
 
-            # ── Set APP_VERSION in the server .env ────────────────────────
-            if grep -q "^APP_VERSION=" .env; then
-              sed -i "s|^APP_VERSION=.*|APP_VERSION=${VERSION}|" .env
-            else
-              echo "APP_VERSION=${VERSION}" >> .env
-            fi
+            # .env is already managed by the previous Sync step — do not touch it here
 
             # ── Pull new images ────────────────────────────────────────────
             echo "==> Pulling images for $VERSION..."
