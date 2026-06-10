@@ -344,6 +344,18 @@ services:
     restart: unless-stopped
 
 
+# =============================================================================
+# Persistent volumes — preserved across all deployments
+# =============================================================================
+# postgres_data    — predictions DB, training_stats, ingestion_statistics
+# mlflow_artifacts — model artifacts, encoders, lookup tables
+# grafana_data     — dashboards, users, admin password (after first boot)
+# caddy_data       — Let's Encrypt TLS certificates
+# caddy_config     — Caddy runtime state
+#
+# NEVER use `docker compose down -v` or `docker volume rm` on this stack —
+# those commands DELETE the named volumes below.
+# Standard CD flow is `docker compose up -d` which only restarts containers.
 volumes:
   postgres_data:
   caddy_data:

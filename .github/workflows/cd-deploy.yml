@@ -229,6 +229,16 @@ jobs:
             git checkout "$BRANCH"
             git pull origin "$BRANCH" --quiet
 
+            # ── Fix file modes that Windows clients strip ────────────────
+            # Git on Windows doesn't preserve +x, so shell scripts may
+            # arrive non-executable. Restore the bit and strip CRLF.
+            for f in nginx/generate-htpasswd.sh scripts/server-setup.sh; do
+              if [ -f "$f" ]; then
+                sed -i 's/\r$//' "$f"
+                chmod +x "$f"
+              fi
+            done
+
             # ── Log in to GHCR on the server ─────────────────────────────
             echo "${{ secrets.GITHUB_TOKEN }}" | \
               docker login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -241,14 +251,47 @@ jobs:
 
             # .env is already managed by the previous Sync step — do not touch it here
 
+            # ── DATA SAFETY GUARD ─────────────────────────────────────────
+            # NEVER use these in this script — they destroy persistent data:
+            #   docker compose down -v          (removes named volumes)
+            #   docker volume rm <name>         (deletes the actual data)
+            #   docker volume prune             (same effect)
+            # Named volumes preserved across deploys:
+            #   postgres_data    — predictions DB, training_stats, ingestion_statistics
+            #   mlflow_artifacts — model artifacts, encoders, lookups
+            #   grafana_data     — dashboards, users, admin password
+            #   caddy_data       — Let's Encrypt certs
+
             # ── Pull new images ────────────────────────────────────────────
             echo "==> Pulling images for $VERSION..."
             docker compose -f docker-compose-prod.yml pull \
               api streamlit airflow-webserver airflow-scheduler airflow-dag-processor
 
-            # ── Rolling deploy ─────────────────────────────────────────────
+            # ── Rolling deploy (volumes preserved) ────────────────────────
             echo "==> Starting containers..."
             docker compose -f docker-compose-prod.yml up -d --remove-orphans
+
+            # ── Post-deploy: sync passwords that containers cache on first boot ──
+            # Grafana caches the admin password in grafana_data on FIRST boot only.
+            # If .env changed afterwards, Grafana would still accept the old one.
+            # Reset it explicitly to whatever's in the synced .env.
+            sleep 15
+            GRAFANA_PASS=$(grep '^GRAFANA_ADMIN_PASSWORD=' .env | cut -d= -f2-)
+            if [ -n "$GRAFANA_PASS" ] && docker ps -q -f name=grafana > /dev/null; then
+              docker exec grafana grafana cli admin reset-admin-password "$GRAFANA_PASS" \
+                > /dev/null 2>&1 && echo "==> Grafana admin password synced from .env" \
+                || echo "==> Grafana password sync skipped (container not ready)"
+            fi
+
+            # nginx regenerates .htpasswd from env vars on startup, but only
+            # if it was recreated. Force recreate if MLflow password changed.
+            docker compose -f docker-compose-prod.yml up -d --force-recreate --no-deps nginx \
+              > /dev/null 2>&1 || true
+
+            # Airflow SimpleAuthManager caches password on first boot — restart
+            # ensures it re-reads AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN.
+            docker compose -f docker-compose-prod.yml restart airflow-webserver \
+              > /dev/null 2>&1 || true
 
             # ── Health check with 12 retries (2 minutes total) ────────────
             echo "==> Waiting for API health..."
