@@ -145,13 +145,18 @@ ufw default deny incoming
 ufw default allow outgoing
 
 ufw allow 22/tcp    comment 'SSH'
+ufw allow 80/tcp    comment 'HTTP (Caddy → redirects to HTTPS)'
+ufw allow 443/tcp   comment 'HTTPS (Caddy public reverse proxy)'
+ufw allow 443/udp   comment 'HTTP/3 QUIC'
+# Internal-only ports (now proxied through Caddy via *.shanmu.me)
+# Keep open during initial setup so you can test directly. Close later.
 ufw allow 8000/tcp  comment 'FastAPI API'
 ufw allow 8501/tcp  comment 'Streamlit UI'
-ufw allow 3000/tcp  comment 'Grafana (password protected)'
-ufw allow 5001/tcp  comment 'MLflow (basic-auth protected)'
-ufw allow 8080/tcp  comment 'Airflow (simple-auth protected)'
-ufw allow 8088/tcp  comment 'nginx GX Data Docs'
-ufw allow 5432/tcp  comment 'PostgreSQL (strong password required)'
+ufw allow 3000/tcp  comment 'Grafana'
+ufw allow 5001/tcp  comment 'MLflow (nginx basic-auth)'
+ufw allow 8080/tcp  comment 'Airflow'
+ufw allow 8088/tcp  comment 'GX Data Docs'
+ufw allow 5432/tcp  comment 'PostgreSQL'
 
 ufw --force enable
 echo "    Firewall configured."

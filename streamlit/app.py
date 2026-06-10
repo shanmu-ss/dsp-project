@@ -21,7 +21,39 @@ st.markdown(
     border-radius: 8px;
     height: 3em;
 }
+
+/* ── Floating Admin button (top-right) ──────────────────────────────── */
+.admin-btn {
+    position: fixed;
+    top: 0.75rem;
+    right: 1rem;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.1rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transition: all 0.2s ease;
+}
+.admin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    color: white !important;
+    text-decoration: none !important;
+}
+.admin-btn::before {
+    content: "⚙️";
+    font-size: 1rem;
+}
 </style>
+
+<a href="/admin" class="admin-btn">Admin</a>
 """,
     unsafe_allow_html=True,
 )
