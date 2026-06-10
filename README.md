@@ -1,4 +1,4 @@
-# DSP Project — Goal Scorer Prediction Platform
+# DSP Project — Goal Scorer Prediction Platform.
 
 A containerised, production-grade Data Science Platform built with **FastAPI**, **Streamlit**, and **Apache Airflow**, orchestrated with **Docker Compose** and automated through a full **GitHub Actions CI/CD pipeline** with **Microsoft Teams** notifications.
 
