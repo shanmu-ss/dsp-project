@@ -320,9 +320,34 @@ services:
       - app_network
     restart: unless-stopped
 
+  # ── Caddy — HTTPS reverse proxy for *.shanmu.me ──────────────────────────
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy_proxy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./admin:/srv/admin:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - streamlit
+      - api
+      - nginx
+      - grafana
+      - airflow-webserver
+    networks:
+      - app_network
+    restart: unless-stopped
+
 
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
   grafana_data:
   mlflow_artifacts:
 
