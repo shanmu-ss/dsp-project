@@ -131,10 +131,11 @@ jobs:
       - name: Sync .env on droplet from GitHub Secrets
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host:     ${{ secrets.DO_HOST }}
-          username: ${{ secrets.DO_USER }}
-          key:      ${{ secrets.DO_SSH_PRIVATE_KEY }}
-          timeout:  60s
+          host:       ${{ secrets.DO_HOST }}
+          username:   ${{ secrets.DO_USER }}
+          key:        ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.DO_SSH_PASSPHRASE }}
+          timeout:    60s
           script: |
             APP_DIR="${{ secrets.DO_APP_DIR }}"
             ENV_FILE="${APP_DIR}/.env"
@@ -202,6 +203,7 @@ jobs:
           host:        ${{ secrets.DO_HOST }}
           username:    ${{ secrets.DO_USER }}
           key:         ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          passphrase:  ${{ secrets.DO_SSH_PASSPHRASE }}
           timeout:     300s
           script_stop: true
           envs: |
@@ -220,8 +222,9 @@ jobs:
             echo "==> Branch:            $BRANCH"
             echo "==> App directory:     $APP_DIR"
 
-            # ── Pull latest code ──────────────────────────────────────────
+            # ── Pull latest code (auth via GITHUB_TOKEN) ──────────────────
             cd "$APP_DIR"
+            git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
             git fetch --all --tags --quiet
             git checkout "$BRANCH"
             git pull origin "$BRANCH" --quiet
