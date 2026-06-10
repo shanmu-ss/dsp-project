@@ -222,12 +222,15 @@ jobs:
             echo "==> Branch:            $BRANCH"
             echo "==> App directory:     $APP_DIR"
 
-            # ── Pull latest code (auth via GITHUB_TOKEN) ──────────────────
+            # ── Sync code to remote state (always wins over local edits) ──
+            # The droplet is a deploy target, not a dev environment. Any local
+            # edits (hotfixes, partial files) are discarded — the remote branch
+            # is the source of truth.
             cd "$APP_DIR"
             git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
             git fetch --all --tags --quiet
-            git checkout "$BRANCH"
-            git pull origin "$BRANCH" --quiet
+            git checkout -f "$BRANCH"
+            git reset --hard "origin/$BRANCH"
 
             # ── Fix file modes that Windows clients strip ────────────────
             # Git on Windows doesn't preserve +x, so shell scripts may
