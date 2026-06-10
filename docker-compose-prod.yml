@@ -171,9 +171,13 @@ services:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
       - ./airflow/gx:/opt/airflow/gx
-    command: airflow api-server
+    command: >
+      bash -c "
+        python3 -c \"import json,os; json.dump({'admin': os.environ['AIRFLOW_ADMIN_PASSWORD']}, open('/opt/airflow/simple_auth_manager_passwords.json.generated','w'))\" &&
+        exec airflow api-server
+      "
     healthcheck:
-      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=5)\" 2>/dev/null || exit 1"]
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v2/monitor/health', timeout=5)\" 2>/dev/null || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 12
@@ -202,11 +206,16 @@ services:
       AIRFLOW__LOGGING__WORKER_LOG_SERVER_HOST: airflow-scheduler
       AIRFLOW__API__SECRET_KEY:                ${AIRFLOW__API__SECRET_KEY}
       AIRFLOW_CONN_POSTGRES_DEFAULT:           postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      AIRFLOW_ADMIN_PASSWORD:                  ${AIRFLOW_ADMIN_PASSWORD}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
       - ./airflow/gx:/opt/airflow/gx
-    command: airflow scheduler
+    command: >
+      bash -c "
+        python3 -c \"import json,os; json.dump({'admin': os.environ['AIRFLOW_ADMIN_PASSWORD']}, open('/opt/airflow/simple_auth_manager_passwords.json.generated','w'))\" &&
+        exec airflow scheduler
+      "
     networks:
       - app_network
     restart: unless-stopped
@@ -228,11 +237,16 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES:        "false"
       AIRFLOW__API__SECRET_KEY:            ${AIRFLOW__API__SECRET_KEY}
       AIRFLOW_CONN_POSTGRES_DEFAULT:       postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
+      AIRFLOW_ADMIN_PASSWORD:              ${AIRFLOW_ADMIN_PASSWORD}
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./api/data:/opt/airflow/data
       - ./airflow/gx:/opt/airflow/gx
-    command: airflow dag-processor
+    command: >
+      bash -c "
+        python3 -c \"import json,os; json.dump({'admin': os.environ['AIRFLOW_ADMIN_PASSWORD']}, open('/opt/airflow/simple_auth_manager_passwords.json.generated','w'))\" &&
+        exec airflow dag-processor
+      "
     networks:
       - app_network
     restart: unless-stopped

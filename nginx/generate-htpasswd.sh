@@ -18,6 +18,8 @@ fi
 
 # -bcB: read password from arg, create file, use bcrypt
 htpasswd -bcB /etc/nginx/.htpasswd "$USER" "$PASS"
-chmod 600 /etc/nginx/.htpasswd
+# Owner root rw, nginx group r — bcrypt hashes are safe to expose to the worker
+chown root:nginx /etc/nginx/.htpasswd 2>/dev/null || chmod 644 /etc/nginx/.htpasswd
+chmod 640 /etc/nginx/.htpasswd 2>/dev/null || true
 
 echo "==> htpasswd generated for user: ${USER}"
