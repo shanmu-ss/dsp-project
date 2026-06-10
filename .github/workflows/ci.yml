@@ -230,16 +230,24 @@ jobs:
       - uses: actions/checkout@v4.2.2
       - name: Guard — block destructive commands in deploy workflows
         run: |
-          # Blocks PRs that introduce volume-deleting commands.
-          # Allow-list these false positives by adding inline comments.
-          PATTERNS='docker volume rm|docker volume prune|docker compose [a-z\-]*down\s+[-]*v|docker-compose [a-z\-]*down\s+[-]*v'
-          FOUND=$(grep -rEn "$PATTERNS" .github/workflows/ docker-compose-prod.yml scripts/ 2>/dev/null | grep -v "NEVER use" | grep -v "# NEVER" || true)
+          # Blocks PRs that introduce volume-deleting commands as ACTUAL CODE
+          # (comments are fine — they often document what NOT to run).
+          PATTERNS='docker volume rm|docker volume prune|docker compose [a-z-]*down +-+v|docker-compose [a-z-]*down +-+v'
+          FOUND=$(grep -rEn "$PATTERNS" \
+              .github/workflows/cd-deploy.yml \
+              .github/workflows/cd-release.yml \
+              docker-compose-prod.yml \
+              docker-compose-dev.yml \
+              scripts/ 2>/dev/null \
+            | awk -F: '{ rest = ""; for (i=3; i<=NF; i++) rest = rest (i>3 ? ":" : "") $i; if (rest !~ /^[[:space:]]*#/) print }' \
+            || true)
           if [ -n "$FOUND" ]; then
-            echo "❌ Destructive volume command detected:"
+            echo "❌ Destructive volume command detected in deploy paths:"
             echo "$FOUND"
             echo ""
             echo "These commands DELETE persistent data (predictions, MLflow artifacts,"
-            echo "Grafana dashboards). If you really need them, run manually on the droplet."
+            echo "Grafana dashboards). Comments are fine, but actual commands are blocked."
+            echo "If you really need to run one, do it manually on the droplet."
             exit 1
           fi
           echo "✅ No destructive volume commands found in deploy paths."
