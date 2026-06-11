@@ -63,6 +63,14 @@ class ModelInfoResponse(BaseModel):
     known_teams_count:   int
 
 
+class ReloadModelResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
+    status:        str
+    model_version: str
+    model_name:    str
+
+
 class HealthResponse(BaseModel):
     model_config = ConfigDict(protected_namespaces=())
 

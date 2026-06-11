@@ -11,6 +11,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 ML_DIR   = BASE_DIR / "ml"
+MLFLOW_REGISTERED_MODEL_NAME = "GoalScorerModel"
+FILE_MODEL_VERSION = "file-local"
 
 
 class ModelManager:
@@ -42,8 +44,28 @@ class ModelManager:
         with open(ml_dir / "meta.json") as f:
             self.meta = json.load(f)
 
-        self.model_version = "1.0.0"
+        self.model_version = str(self.meta.get("model_version", FILE_MODEL_VERSION))
         print(f"[ModelManager] Model '{self.model_name}' v{self.model_version} loaded.")
+
+    # ------------------------------------------------------------------
+    def load_from_mlflow(self) -> None:
+        """
+        Load the production model from MLflow model registry (@champion alias).
+        Full implementation ships in F4; skeleton raises until champion loading exists.
+        """
+        if not os.getenv("MLFLOW_TRACKING_URI"):
+            raise RuntimeError(
+                "MLflow champion not available: MLFLOW_TRACKING_URI is not set."
+            )
+        raise RuntimeError(
+            "MLflow champion not available: champion model loading is not implemented yet."
+        )
+
+    # ------------------------------------------------------------------
+    def _features_dict(self, feature_vector: list) -> dict:
+        """Map engineered feature values to column names for DB / Grafana drift panels."""
+        cols = self.meta.get("feature_cols", [])
+        return {col: feature_vector[i] for i, col in enumerate(cols)}
 
     # ------------------------------------------------------------------
     def _encode_label(self, encoder, value: str) -> int:
@@ -101,6 +123,7 @@ class ModelManager:
             "confidence":       confidence,
             "probabilities":    probabilities,
             "feature_vector":   feature_vector,
+            "features_json":    self._features_dict(feature_vector),
         }
 
     # ------------------------------------------------------------------
