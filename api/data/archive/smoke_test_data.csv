@@ -1,0 +1,4 @@
+date,home_team,away_team,team,scorer,minute,own_goal,penalty
+2020-01-01,Portugal,Spain,Portugal,Cristiano Ronaldo,45,False,False
+2020-01-01,Brazil,Argentina,Brazil,Pelé,30,False,False
+2020-01-01,France,Germany,France,Thierry Henry,60,False,False
