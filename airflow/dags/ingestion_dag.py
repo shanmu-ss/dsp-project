@@ -130,7 +130,7 @@ def ingestion_dag():
 
         # ── Build GX Data Docs ──────────────────────────────────────
         context.build_data_docs()
-        data_docs_path = f"{GX_DIR}/gx/uncommitted/data_docs/local_site/index.html"
+        data_docs_path = f"{GX_DIR}/uncommitted/data_docs/local_site/index.html"
         print(f"[GX] Data Docs generated at: {data_docs_path}")
 
         result_detail = list(results.run_results.values())[0]
@@ -167,7 +167,7 @@ def ingestion_dag():
 
         if failed == 0:
             criticality = "none"
-        elif invalid_percent > 50:
+        elif schema_error or invalid_percent > 50:
             criticality = "high"
         elif invalid_percent >= 10:
             criticality = "medium"
@@ -263,7 +263,7 @@ def ingestion_dag():
                 f"**Rules checked:** {validation_result['total_expectations']}\n"
                 f"**Rules failed:** {validation_result['failed_expectations']}\n"
                 f"**Success rate:** {validation_result['success_percent']}%\n\n"
-                f"**GX Validation Report:** `{data_docs_path}`"
+                f"**Data Docs report:** http://localhost:8088/index.html"
             )
         }
 

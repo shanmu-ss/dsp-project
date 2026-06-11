@@ -105,6 +105,7 @@ jobs:
 
     steps:
       - name: Send Build Result to Teams CI/CD Channel
+        continue-on-error: true
         env:
           WEBHOOK_URL:       ${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
           OVERALL:           ${{ needs.build-docker.result }}
@@ -215,79 +216,107 @@ jobs:
               with urllib.request.urlopen(req, timeout=15) as resp:
                   print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
           except urllib.error.HTTPError as e:
-              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook HTTP {e.code} — {e.read().decode()[:200]}", file=sys.stderr)
           except Exception as e:
-              print(f"ERROR: {e}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook error — {e}", file=sys.stderr)
           PYEOF
 
 
-  # ── Commented-out jobs (restore when tests are added) ─────────────────────
+  # ── 4. Lint ───────────────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Guard — block destructive commands in deploy workflows
+        run: |
+          # Blocks PRs that introduce volume-deleting commands as ACTUAL CODE
+          # (comments are fine — they often document what NOT to run).
+          PATTERNS='docker volume rm|docker volume prune|docker compose [a-z-]*down +-+v|docker-compose [a-z-]*down +-+v'
+          FOUND=$(grep -rEn "$PATTERNS" \
+              .github/workflows/cd-deploy.yml \
+              .github/workflows/cd-release.yml \
+              docker-compose-prod.yml \
+              docker-compose-dev.yml \
+              scripts/ 2>/dev/null \
+            | awk -F: '{ rest = ""; for (i=3; i<=NF; i++) rest = rest (i>3 ? ":" : "") $i; if (rest !~ /^[[:space:]]*#/) print }' \
+            || true)
+          if [ -n "$FOUND" ]; then
+            echo "❌ Destructive volume command detected in deploy paths:"
+            echo "$FOUND"
+            echo ""
+            echo "These commands DELETE persistent data (predictions, MLflow artifacts,"
+            echo "Grafana dashboards). Comments are fine, but actual commands are blocked."
+            echo "If you really need to run one, do it manually on the droplet."
+            exit 1
+          fi
+          echo "✅ No destructive volume commands found in deploy paths."
+      - uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install flake8
+        run: pip install flake8
+      - name: Lint api/
+        run: flake8 api/ --count --statistics
+      - name: Lint streamlit/
+        run: flake8 streamlit/ --count --statistics
 
-  # lint:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4.2.2
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5.4.0
-  #       with:
-  #         python-version: "3.12"
-  #         cache: "pip"
-  #     - name: Install flake8
-  #       run: pip install flake8
-  #     - name: Lint api/
-  #       run: flake8 api/ --count --statistics
-  #     - name: Lint streamlit/
-  #       run: flake8 streamlit/ --count --statistics
 
-  # test-api:
-  #   runs-on: ubuntu-latest
-  #   needs: lint
-  #   services:
-  #     database:
-  #       image: postgres:15-alpine
-  #       env:
-  #         POSTGRES_DB: ${{ secrets.DB_NAME }}
-  #         POSTGRES_USER: ${{ secrets.DB_USER }}
-  #         POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
-  #       ports:
-  #         - 5432:5432
-  #       options: >-
-  #         --health-cmd "pg_isready"
-  #         --health-interval 5s
-  #         --health-timeout 5s
-  #         --health-retries 10
-  #   steps:
-  #     - uses: actions/checkout@v4.2.2
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5.4.0
-  #       with:
-  #         python-version: "3.12"
-  #         cache: "pip"
-  #     - name: Install API dependencies
-  #       run: pip install -r api/requirements.txt pytest httpx
-  #     - name: Run API unit tests
-  #       working-directory: api
-  #       env:
-  #         DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
-  #       run: pytest tests/ -v
+  # ── 5. Test API ───────────────────────────────────────────────────────────
+  test-api:
+    name: Test API
+    runs-on: ubuntu-latest
+    needs: lint
+    services:
+      database:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ${{ secrets.DB_NAME }}
+          POSTGRES_USER: ${{ secrets.DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install API dependencies
+        run: pip install -r api/requirements.txt pytest httpx
+      - name: Run API unit tests
+        working-directory: api
+        env:
+          DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
+        run: pytest tests/ -v
 
-  # test-streamlit:
-  #   runs-on: ubuntu-latest
-  #   needs: lint
-  #   steps:
-  #     - uses: actions/checkout@v4.2.2
-  #     - name: Set up Python
-  #       uses: actions/setup-python@v5.4.0
-  #       with:
-  #         python-version: "3.12"
-  #         cache: "pip"
-  #     - name: Install Streamlit dependencies
-  #       run: pip install -r streamlit/requirements.txt pytest
-  #     - name: Run Streamlit unit tests
-  #       working-directory: streamlit
-  #       run: pytest tests/ -v
+
+  # ── 6. Test Streamlit ─────────────────────────────────────────────────────
+  test-streamlit:
+    name: Test Streamlit
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install Streamlit dependencies
+        run: pip install -r streamlit/requirements.txt pytest
+      - name: Run Streamlit unit tests
+        working-directory: streamlit
+        run: pytest tests/ -v
 
   # smoke-test:
   #   runs-on: ubuntu-latest

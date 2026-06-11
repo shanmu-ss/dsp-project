@@ -1,0 +1,432 @@
+# =============================================================================
+# CD Deploy — Build, Push & Deploy to DigitalOcean
+#
+# Triggers:
+#   push to develop  →  staging deploy  (image tag: develop)
+#   release published (from cd-release.yml on main) → production deploy (semver tag)
+#
+# Job flow:
+#   build-and-push  ──►  deploy-staging  ──►  notify-deploy
+#
+# Registry : GitHub Container Registry (GHCR) — uses GITHUB_TOKEN, no extra secret
+# Images   : ghcr.io/<owner>/dsp-project/api:<tag>
+#            ghcr.io/<owner>/dsp-project/streamlit:<tag>
+#            ghcr.io/<owner>/dsp-project/airflow:<tag>
+#
+# Required GitHub Secrets:
+#   DO_HOST            DigitalOcean droplet IP address
+#   DO_USER            SSH username on the droplet (e.g. "deploy")
+#   DO_SSH_PRIVATE_KEY ed25519 private key (full PEM content)
+#   DO_APP_DIR         App directory on server (e.g. /opt/app/dsp-project)
+#   DO_API_PORT        Port the API is exposed on (e.g. 8000)
+#   TEAMS_CICD_WEBHOOK_URL  Teams channel webhook
+# =============================================================================
+
+name: CD Deploy
+
+on:
+  push:
+    branches: [develop]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      sync_env_only:
+        description: "Skip image build — only sync .env from GitHub Secrets and restart containers"
+        type: boolean
+        default: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_BASE: ghcr.io/${{ github.repository_owner }}/dsp-project
+
+jobs:
+
+  # ── 1. Build Docker Images & Push to GHCR ─────────────────────────────────
+  build-and-push:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    # Skip build when manually dispatched for env-only sync
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.sync_env_only == true) }}
+
+    permissions:
+      contents: read
+      packages: write
+
+    outputs:
+      version: ${{ steps.resolve-version.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Resolve image version tag
+        id: resolve-version
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "version=${{ github.event.release.tag_name }}" >> $GITHUB_OUTPUT
+          else
+            SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+            echo "version=develop-${SHORT_SHA}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # ── API image ──────────────────────────────────────────────────────────
+      - name: Build & Push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./api
+          push: true
+          tags: |
+            ${{ env.IMAGE_BASE }}/api:${{ steps.resolve-version.outputs.version }}
+            ${{ env.IMAGE_BASE }}/api:latest
+          cache-from: type=gha,scope=api
+          cache-to:   type=gha,scope=api,mode=max
+
+      # ── Streamlit image ───────────────────────────────────────────────────
+      - name: Build & Push Streamlit image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./streamlit
+          push: true
+          tags: |
+            ${{ env.IMAGE_BASE }}/streamlit:${{ steps.resolve-version.outputs.version }}
+            ${{ env.IMAGE_BASE }}/streamlit:latest
+          cache-from: type=gha,scope=streamlit
+          cache-to:   type=gha,scope=streamlit,mode=max
+
+      # ── Airflow image ─────────────────────────────────────────────────────
+      - name: Build & Push Airflow image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./airflow
+          push: true
+          tags: |
+            ${{ env.IMAGE_BASE }}/airflow:${{ steps.resolve-version.outputs.version }}
+            ${{ env.IMAGE_BASE }}/airflow:latest
+          cache-from: type=gha,scope=airflow
+          cache-to:   type=gha,scope=airflow,mode=max
+
+
+  # ── 2. Deploy to DigitalOcean via SSH ────────────────────────────────────
+  deploy-staging:
+    name: Deploy to DigitalOcean
+    needs: build-and-push
+    if: ${{ always() && (needs.build-and-push.result == 'success' || needs.build-and-push.result == 'skipped') }}
+    runs-on: ubuntu-latest
+
+    outputs:
+      deploy_result: ${{ steps.deploy.outcome }}
+
+    steps:
+      # ── 2a. Sync .env on droplet from GitHub Secrets ──────────────────────
+      - name: Sync .env on droplet from GitHub Secrets
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host:       ${{ secrets.DO_HOST }}
+          username:   ${{ secrets.DO_USER }}
+          key:        ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.DO_SSH_PASSPHRASE }}
+          timeout:    60s
+          script: |
+            APP_DIR="${{ secrets.DO_APP_DIR }}"
+            ENV_FILE="${APP_DIR}/.env"
+
+            # Atomic write: build into .env.new first, then swap
+            cat > "${ENV_FILE}.new" << 'ENVEOF'
+            # =============================================================================
+            # MANAGED BY GITHUB ACTIONS — DO NOT EDIT MANUALLY
+            # Source of truth: GitHub repo → Settings → Secrets → Actions
+            # Rotate any value by updating the GitHub Secret and re-running this workflow.
+            # =============================================================================
+
+            # ── Database ─────────────────────────────────────────────────────
+            DB_HOST=database
+            DB_NAME=predictions_db
+            DB_USER=postgres
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            DB_PORT=5432
+
+            # ── Service ports ────────────────────────────────────────────────
+            API_PORT=8000
+            STREAMLIT_PORT=8501
+            MLFLOW_PORT=5001
+            AIRFLOW_PORT=8080
+            GRAFANA_PORT=3000
+            NGINX_PORT=8088
+
+            # ── MLflow ───────────────────────────────────────────────────────
+            MLFLOW_TRACKING_URI=http://mlflow:5001
+            MLFLOW_ADMIN_USERNAME=${{ secrets.MLFLOW_ADMIN_USERNAME }}
+            MLFLOW_ADMIN_PASSWORD=${{ secrets.MLFLOW_ADMIN_PASSWORD }}
+
+            # ── Airflow ──────────────────────────────────────────────────────
+            AIRFLOW__API__SECRET_KEY=${{ secrets.AIRFLOW_API_SECRET_KEY }}
+            AIRFLOW_ADMIN_PASSWORD=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
+
+            # ── Grafana ──────────────────────────────────────────────────────
+            GRAFANA_ADMIN_USER=admin
+            GRAFANA_ADMIN_PASSWORD=${{ secrets.GRAFANA_ADMIN_PASSWORD }}
+            GRAFANA_SECRET_KEY=${{ secrets.GRAFANA_SECRET_KEY }}
+
+            # ── Teams webhooks ───────────────────────────────────────────────
+            TEAMS_WEBHOOK_URL=${{ secrets.TEAMS_WEBHOOK_URL }}
+            TEAMS_CICD_WEBHOOK_URL=${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
+
+            # ── GHCR ─────────────────────────────────────────────────────────
+            GHCR_REGISTRY=ghcr.io/${{ github.repository_owner }}/dsp-project
+
+            # ── App version (managed by CD pipeline) ─────────────────────────
+            APP_VERSION=${{ needs.build-and-push.outputs.version || 'latest' }}
+
+            # ── Server ───────────────────────────────────────────────────────
+            DO_HOST=${{ secrets.DO_HOST }}
+            ENVEOF
+
+            chmod 600 "${ENV_FILE}.new"
+            mv "${ENV_FILE}.new" "${ENV_FILE}"
+            echo "==> .env synced from GitHub Secrets"
+
+      # ── 2b. Deploy / restart containers ────────────────────────────────────
+      - name: Deploy via SSH
+        id: deploy
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host:        ${{ secrets.DO_HOST }}
+          username:    ${{ secrets.DO_USER }}
+          key:         ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          passphrase:  ${{ secrets.DO_SSH_PASSPHRASE }}
+          timeout:     300s
+          script_stop: true
+          envs: |
+            APP_VERSION,REGISTRY,IMAGE_BASE,GHCR_USER,GHCR_TOKEN,API_PORT
+          script: |
+            set -euo pipefail
+
+            APP_DIR="${{ secrets.DO_APP_DIR }}"
+            VERSION="${{ needs.build-and-push.outputs.version }}"
+            BRANCH="${{ github.event_name == 'release' && 'main' || 'develop' }}"
+            REGISTRY="ghcr.io"
+            IMAGE_BASE="${REGISTRY}/${{ github.repository_owner }}/dsp-project"
+            API_PORT="${{ secrets.DO_API_PORT }}"
+
+            echo "==> Deploying version: $VERSION"
+            echo "==> Branch:            $BRANCH"
+            echo "==> App directory:     $APP_DIR"
+
+            # ── Sync code to remote state (always wins over local edits) ──
+            # The droplet is a deploy target, not a dev environment. Any local
+            # edits (hotfixes, partial files) are discarded — the remote branch
+            # is the source of truth.
+            cd "$APP_DIR"
+            git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+            git fetch --all --tags --quiet
+            git checkout -f "$BRANCH"
+            git reset --hard "origin/$BRANCH"
+
+            # ── Fix file modes that Windows clients strip ────────────────
+            # Git on Windows doesn't preserve +x, so shell scripts may
+            # arrive non-executable. Restore the bit and strip CRLF.
+            for f in nginx/generate-htpasswd.sh scripts/server-setup.sh; do
+              if [ -f "$f" ]; then
+                sed -i 's/\r$//' "$f"
+                chmod +x "$f"
+              fi
+            done
+
+            # ── Log in to GHCR on the server ─────────────────────────────
+            echo "${{ secrets.GITHUB_TOKEN }}" | \
+              docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+            # ── Tag current images as rollback BEFORE pulling ─────────────
+            for SVC in api streamlit airflow; do
+              docker tag "${IMAGE_BASE}/${SVC}:latest" \
+                         "${IMAGE_BASE}/${SVC}:rollback" 2>/dev/null || true
+            done
+
+            # .env is already managed by the previous Sync step — do not touch it here
+
+            # ── DATA SAFETY GUARD ─────────────────────────────────────────
+            # NEVER use these in this script — they destroy persistent data:
+            #   docker compose down -v          (removes named volumes)
+            #   docker volume rm <name>         (deletes the actual data)
+            #   docker volume prune             (same effect)
+            # Named volumes preserved across deploys:
+            #   postgres_data    — predictions DB, training_stats, ingestion_statistics
+            #   mlflow_artifacts — model artifacts, encoders, lookups
+            #   grafana_data     — dashboards, users, admin password
+            #   caddy_data       — Let's Encrypt certs
+
+            # ── Pull new images ────────────────────────────────────────────
+            echo "==> Pulling images for $VERSION..."
+            docker compose -f docker-compose-prod.yml pull \
+              api streamlit airflow-webserver airflow-scheduler airflow-dag-processor
+
+            # ── Rolling deploy (volumes preserved) ────────────────────────
+            echo "==> Starting containers..."
+            docker compose -f docker-compose-prod.yml up -d --remove-orphans
+
+            # ── Post-deploy: sync passwords that containers cache on first boot ──
+            # Grafana caches the admin password in grafana_data on FIRST boot only.
+            # If .env changed afterwards, Grafana would still accept the old one.
+            # Reset it explicitly to whatever's in the synced .env.
+            sleep 15
+            GRAFANA_PASS=$(grep '^GRAFANA_ADMIN_PASSWORD=' .env | cut -d= -f2-)
+            if [ -n "$GRAFANA_PASS" ] && docker ps -q -f name=grafana > /dev/null; then
+              docker exec grafana grafana cli admin reset-admin-password "$GRAFANA_PASS" \
+                > /dev/null 2>&1 && echo "==> Grafana admin password synced from .env" \
+                || echo "==> Grafana password sync skipped (container not ready)"
+            fi
+
+            # nginx regenerates .htpasswd from env vars on startup, but only
+            # if it was recreated. Force recreate if MLflow password changed.
+            docker compose -f docker-compose-prod.yml up -d --force-recreate --no-deps nginx \
+              > /dev/null 2>&1 || true
+
+            # Airflow SimpleAuthManager caches password on first boot — restart
+            # ensures it re-reads AIRFLOW__SIMPLE_AUTH_MANAGER__PASSWORDS__ADMIN.
+            docker compose -f docker-compose-prod.yml restart airflow-webserver \
+              > /dev/null 2>&1 || true
+
+            # ── Health check with 12 retries (2 minutes total) ────────────
+            echo "==> Waiting for API health..."
+            SUCCESS=false
+            for i in $(seq 1 12); do
+              if curl -sf --max-time 5 "http://localhost:${API_PORT:-8000}/health" > /dev/null; then
+                echo "    Health check passed on attempt ${i}"
+                SUCCESS=true
+                break
+              fi
+              echo "    Attempt ${i}/12 — retrying in 10s..."
+              sleep 10
+            done
+
+            # ── Rollback on failure ────────────────────────────────────────
+            if [ "$SUCCESS" = "false" ]; then
+              echo "==> Health check FAILED — rolling back to previous images"
+              for SVC in api streamlit airflow; do
+                docker tag "${IMAGE_BASE}/${SVC}:rollback" \
+                           "${IMAGE_BASE}/${SVC}:latest" 2>/dev/null || true
+              done
+              sed -i "s|^APP_VERSION=.*|APP_VERSION=rollback|" .env
+              docker compose -f docker-compose-prod.yml up -d
+              echo "==> Rollback complete. Exiting with failure."
+              exit 1
+            fi
+
+            # ── Cleanup dangling images ────────────────────────────────────
+            docker image prune -f --filter "until=24h"
+
+            echo "==> Deployment of $VERSION complete"
+
+
+  # ── 3. Notify Teams — Deploy Result ───────────────────────────────────────
+  notify-deploy:
+    name: Notify — Deploy Result
+    needs: [build-and-push, deploy-staging]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send Deploy Notification to Teams
+        continue-on-error: true
+        env:
+          WEBHOOK_URL:    ${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
+          OVERALL:        ${{ needs.deploy-staging.result }}
+          VERSION:        ${{ github.event.release.tag_name }}
+          ACTOR:          ${{ github.actor }}
+          REPO:           ${{ github.repository }}
+          SHA:            ${{ github.sha }}
+          RELEASE_URL:    ${{ github.event.release.html_url }}
+          DO_HOST:        ${{ secrets.DO_HOST }}
+          RUN_URL: >-
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 << 'PYEOF'
+          import json, os, sys, urllib.request
+
+          webhook     = os.environ["WEBHOOK_URL"]
+          overall     = os.environ["OVERALL"]
+          version     = os.environ["VERSION"]
+          actor       = os.environ["ACTOR"]
+          repo        = os.environ["REPO"]
+          sha         = os.environ["SHA"][:7]
+          release_url = os.environ.get("RELEASE_URL", "")
+          do_host     = os.environ.get("DO_HOST", "server")
+          run_url     = os.environ["RUN_URL"].strip()
+
+          success   = overall == "success"
+          title     = f"🚀 Deployed {version} to Staging" if success else f"❌ Deploy Failed — {version}"
+          st_text   = "✅ DEPLOYED"  if success else "❌ DEPLOY FAILED — ROLLED BACK"
+          st_color  = "good"         if success else "attention"
+
+          facts = [
+              {"title": "📁 Repository",   "value": repo},
+              {"title": "👤 Triggered by", "value": actor},
+              {"title": "🏷️  Version",     "value": version},
+              {"title": "🔖 Commit",       "value": sha},
+              {"title": "🌐 Server",       "value": do_host},
+              {"title": "📊 Result",       "value": overall.upper()},
+          ]
+
+          actions = [{"type": "Action.OpenUrl", "title": "📋 View Run", "url": run_url}]
+          if release_url:
+              actions.append({"type": "Action.OpenUrl", "title": "🏷️ View Release", "url": release_url})
+
+          card = {
+              "type": "message",
+              "attachments": [{
+                  "contentType": "application/vnd.microsoft.card.adaptive",
+                  "contentUrl": None,
+                  "content": {
+                      "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                      "type": "AdaptiveCard",
+                      "version": "1.5",
+                      "body": [
+                          {
+                              "type": "Container",
+                              "style": "emphasis",
+                              "bleed": True,
+                              "items": [{
+                                  "type": "ColumnSet",
+                                  "columns": [{
+                                      "type": "Column",
+                                      "width": "stretch",
+                                      "items": [
+                                          {"type": "TextBlock", "text": title,
+                                           "weight": "Bolder", "size": "Large", "wrap": True},
+                                          {"type": "TextBlock", "text": st_text,
+                                           "weight": "Bolder", "color": st_color,
+                                           "spacing": "None"},
+                                      ],
+                                  }],
+                              }],
+                          },
+                          {"type": "FactSet", "facts": facts, "spacing": "Medium"},
+                      ],
+                      "actions": actions,
+                  },
+              }],
+          }
+
+          data = json.dumps(card).encode("utf-8")
+          req  = urllib.request.Request(
+              webhook, data=data,
+              headers={"Content-Type": "application/json"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
+          except urllib.error.HTTPError as e:
+              print(f"WARN: Teams webhook HTTP {e.code} — {e.read().decode()[:200]}", file=sys.stderr)
+          except Exception as e:
+              print(f"WARN: Teams webhook error — {e}", file=sys.stderr)
+          PYEOF

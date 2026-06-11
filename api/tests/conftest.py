@@ -26,6 +26,14 @@ def mock_model():
             "Extra Time (90+)": 0.15,
         },
         "feature_vector": [1, 2, 10, 0.1, 65.0, 50],
+        "features_json": {
+            "scorer_enc": 1,
+            "team_enc": 2,
+            "total_goals": 10,
+            "penalty_rate": 0.1,
+            "avg_minute": 65.0,
+            "team_total_goals": 50,
+        },
     }
     manager.known_scorers.return_value = ["Cristiano Ronaldo", "Pelé"]
     manager.known_teams.return_value = ["Portugal", "Brazil"]
@@ -55,6 +63,7 @@ def client(mock_model, mock_db):
 
     with patch("app.main.Base.metadata.create_all"), \
          patch("app.data_split.bootstrap_if_needed"), \
+         patch("app.model_loader.model_manager.load_from_mlflow"), \
          patch("app.model_loader.model_manager.load_from_file"):
         from starlette.testclient import TestClient
         with TestClient(app) as c:

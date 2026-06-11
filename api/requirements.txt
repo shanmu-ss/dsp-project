@@ -8,3 +8,6 @@ pandas==2.3.3
 numpy==2.3.4
 python-dotenv==1.0.1
 python-multipart==0.0.9
+
+# Defense 2 — MLflow registry (app.ml.train + /reload-model F4)
+mlflow-skinny>=3.0.0,<4.0.0

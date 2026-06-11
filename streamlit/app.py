@@ -21,6 +21,36 @@ st.markdown(
     border-radius: 8px;
     height: 3em;
 }
+
+/* ── Admin button inside sidebar ─────────────────────────────────────── */
+.admin-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.admin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    color: white !important;
+    text-decoration: none !important;
+}
+.admin-btn::before {
+    content: "⚙️";
+    font-size: 1rem;
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -227,8 +257,43 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     )
 
 
+def call_prediction_api(features: list) -> Optional[dict]:
+    """
+    Calls POST /predict for each feature dict in the list.
+    Returns {"predictions": [...]} or None on failure.
+    """
+    try:
+        predictions = []
+        for feature in features:
+            response = requests.post(f"{API_URL}/predict", json=feature, timeout=10)
+            if response.status_code == 200:
+                predictions.append(response.json())
+            else:
+                try:
+                    error_detail = response.json()
+                    message = error_detail.get("detail", response.text)
+                except Exception:
+                    message = response.text
+                st.error(
+                    f"Prediction failed for scorer "
+                    f"'{feature.get('scorer', '?')}' "
+                    f"({response.status_code}): {message}"
+                )
+                return None
+        return {"predictions": predictions}
+    except requests.ConnectionError:
+        st.error("Unable to connect to prediction service. Is the API running?")
+        return None
+    except requests.Timeout:
+        st.error("Request timed out. The prediction service took too long to respond.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
 
 with st.sidebar:
+    st.markdown('<a href="/admin" class="admin-btn">Admin</a>', unsafe_allow_html=True)
     st.markdown("## Goal Scorer Prediction")
     page = st.radio("Go to", ["📊 Make Prediction", "📜 Past Predictions"])
 

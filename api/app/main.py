@@ -9,6 +9,7 @@ Startup sequence:
 Run locally:
     uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 """
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,7 +33,14 @@ async def lifespan(app: FastAPI):
     bootstrap_if_needed()
 
     print("[Startup] Loading ML model ...")
-    model_manager.load_from_file()
+    if os.getenv("MLFLOW_TRACKING_URI"):
+        try:
+            model_manager.load_from_mlflow()
+        except Exception as exc:
+            print(f"[Startup] MLflow load failed ({exc}), falling back to file ...")
+            model_manager.load_from_file()
+    else:
+        model_manager.load_from_file()
 
     print("[Startup] Service ready.")
     yield

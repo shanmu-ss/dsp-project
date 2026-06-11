@@ -1,0 +1,153 @@
+# Welcome to Great Expectations! Always know what to expect from your data.
+#
+# Here you can define datasources, batch kwargs generators, integrations and
+# more. This file is intended to be committed to your repo. For help with
+# configuration please:
+#   - Read our docs: https://docs.greatexpectations.io/docs/guides/connecting_to_your_data/connect_to_data_overview/#2-configure-your-datasource
+#   - Join our slack channel: http://greatexpectations.io/slack
+
+# config_version refers to the syntactic version of this config file, and is used in maintaining backwards compatibility
+# It is auto-generated and usually does not need to be changed.
+config_version: 4.0
+
+# This config file supports variable substitution which enables: 1) keeping
+# secrets out of source control & 2) environment-based configuration changes
+# such as staging vs prod.
+#
+# When GX encounters substitution syntax (like `my_key: ${my_value}` or
+# `my_key: $my_value`) in the great_expectations.yml file, it will attempt
+# to replace the value of `my_key` with the value from an environment
+# variable `my_value` or a corresponding key read from this config file,
+# which is defined through the `config_variables_file_path`.
+# Environment variables take precedence over variables defined here.
+#
+# Substitution values defined here can be a simple (non-nested) value,
+# nested value such as a dictionary, or an environment variable (i.e. ${ENV_VAR})
+#
+#
+# https://docs.greatexpectations.io/docs/guides/setup/configuring_data_contexts/how_to_configure_credentials
+
+
+config_variables_file_path: uncommitted/config_variables.yml
+
+# The plugins_directory will be added to your python path for custom modules
+# used to override and extend Great Expectations.
+plugins_directory: plugins/
+
+stores:
+# Stores are configurable places to store things like Expectations, Validations
+# Data Docs, and more. These are for advanced users only - most users can simply
+# leave this section alone.
+  expectations_store:
+    class_name: ExpectationsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: expectations/
+
+  validation_results_store:
+    class_name: ValidationResultsStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/validations/
+
+  checkpoint_store:
+    class_name: CheckpointStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      suppress_store_backend_id: true
+      base_directory: checkpoints/
+
+  validation_definition_store:
+    class_name: ValidationDefinitionStore
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: validation_definitions/
+
+expectations_store_name: expectations_store
+validation_results_store_name: validation_results_store
+checkpoint_store_name: checkpoint_store
+
+data_docs_sites:
+  # Data Docs make it simple to visualize data quality in your project. These
+  # include Expectations, Validations & Profiles. The are built for all
+  # Datasources from JSON artifacts in the local repo including validations &
+  # profiles from the uncommitted directory. Read more at https://docs.greatexpectations.io/docs/terms/data_docs
+  local_site:
+    class_name: SiteBuilder
+    show_how_to_buttons: true
+    store_backend:
+      class_name: TupleFilesystemStoreBackend
+      base_directory: uncommitted/data_docs/local_site/
+    site_index_builder:
+      class_name: DefaultSiteIndexBuilder
+fluent_datasources:
+  ingestion_source:
+    type: pandas
+    id: 9aee4b00-6ed9-4c6d-85c5-0bcd6145345e
+    assets:
+      asset_data_6:
+        type: dataframe
+        id: 76b9411d-a4bb-49d9-a196-233489270384
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 861a6a48-0678-44bf-b3ea-08d8e1368dd2
+            partitioner:
+      asset_data_10:
+        type: dataframe
+        id: 6e77311d-47de-46c0-9350-faacf30ebd6d
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: fa35f327-0821-4548-a3d0-ac9484354ab9
+            partitioner:
+      asset_data_22:
+        type: dataframe
+        id: 3a644750-9190-488b-9285-7a0cb05b20bc
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 8b9d2814-58d0-48d0-a5cb-24af703cb82a
+            partitioner:
+      asset_data_19:
+        type: dataframe
+        id: 9fa6efb2-bf23-4357-ac55-4c3603673b05
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 55ce8889-4284-4baf-a987-7e3eb6a13a25
+            partitioner:
+      asset_data_1:
+        type: dataframe
+        id: a2cea914-5c5f-4518-b89f-9d71cec3b823
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: e2c1abbf-9f6f-4050-a271-58c5a290fa34
+            partitioner:
+      asset_data_16:
+        type: dataframe
+        id: ec052b4e-5ef5-40e9-afba-d11f1e464292
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 01bc21b8-353a-4635-b731-79629c520468
+            partitioner:
+      asset_data_13:
+        type: dataframe
+        id: b901a401-8303-4bbd-89c9-95f5014fe32f
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: e124e712-ca57-4740-ad49-d4f2c385dcbb
+            partitioner:
+      asset_data_21:
+        type: dataframe
+        id: 062c2837-5c58-46b2-aa2b-07202bf11c0a
+        batch_metadata: {}
+        batch_definitions:
+          batch:
+            id: 67c21814-9de4-438b-919b-487ab6463074
+            partitioner:
+analytics_enabled:
+data_context_id: b0cb21fd-3a62-4ab9-a96c-63633e0a6bc4
