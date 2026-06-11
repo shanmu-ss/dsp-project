@@ -1,6 +1,6 @@
 from airflow.sdk import dag, task
 from airflow.providers.postgres.hooks.postgres import PostgresHook
-from datetime import datetime
+from datetime import datetime, timedelta
 import requests
 import os
 import random
@@ -11,11 +11,25 @@ from io import StringIO
 from sentry_setup import sentry_on_failure
 
 
+# ---------------------------------------------------------------------------
+# Default task-level args
+#   - retries with exponential backoff (1 → 2 → 4 → 10 min cap)
+#   - on_failure_callback ships exceptions to Sentry
+# ---------------------------------------------------------------------------
+_DEFAULT_ARGS = {
+    "retries": 3,
+    "retry_delay": timedelta(minutes=1),
+    "retry_exponential_backoff": True,
+    "max_retry_delay": timedelta(minutes=10),
+    "on_failure_callback": sentry_on_failure,
+}
+
+
 @dag(
     schedule="*/1 * * * *",
     start_date=datetime(2026, 1, 1),
     catchup=False,
-    default_args={"on_failure_callback": sentry_on_failure},
+    default_args=_DEFAULT_ARGS,
 )
 def ingestion_dag():
 
