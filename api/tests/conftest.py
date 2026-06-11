@@ -63,6 +63,7 @@ def client(mock_model, mock_db):
 
     with patch("app.main.Base.metadata.create_all"), \
          patch("app.data_split.bootstrap_if_needed"), \
+         patch("app.model_loader.model_manager.load_from_mlflow"), \
          patch("app.model_loader.model_manager.load_from_file"):
         from starlette.testclient import TestClient
         with TestClient(app) as c:
