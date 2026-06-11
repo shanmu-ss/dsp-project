@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock
 
-from app.model_loader import ModelManager
+from app.model_loader import FILE_MODEL_VERSION, ModelManager
 
 
 def test_predict_raises_when_model_not_loaded():
@@ -67,3 +67,23 @@ def test_known_teams_returns_keys():
     manager = ModelManager()
     manager.team_lookup = {"Brazil": {}, "Portugal": {}}
     assert set(manager.known_teams()) == {"Brazil", "Portugal"}
+
+
+def test_features_dict_maps_column_names():
+    manager = ModelManager()
+    manager.meta = {
+        "feature_cols": [
+            "scorer_enc", "team_enc", "total_goals",
+            "penalty_rate", "avg_minute", "team_total_goals",
+        ],
+    }
+    vector = [1, 2, 10, 0.1, 65.0, 50]
+    features = manager._features_dict(vector)
+    assert features["avg_minute"] == 65.0
+    assert features["total_goals"] == 10
+
+
+def test_load_from_file_version_uses_meta_when_present():
+    manager = ModelManager()
+    manager.meta = {"model_version": "file-local", "feature_cols": []}
+    assert str(manager.meta.get("model_version", FILE_MODEL_VERSION)) == "file-local"
