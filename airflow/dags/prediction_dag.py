@@ -7,6 +7,8 @@ import io
 import requests
 import pandas as pd
 
+from sentry_setup import sentry_on_failure
+
 
 GOOD_DATA_FOLDER = "/opt/airflow/data/good_data"
 API_URL = os.getenv("API_URL", "http://api:8000")
@@ -75,6 +77,7 @@ def _prepare_csv_for_batch(fpath):
     catchup=False,
     max_active_runs=1,
     tags=["prediction", "scheduled"],
+    default_args={"on_failure_callback": sentry_on_failure},
 )
 def prediction_dag():
 

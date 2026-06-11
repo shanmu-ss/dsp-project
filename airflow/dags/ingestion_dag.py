@@ -8,11 +8,14 @@ import great_expectations as gx
 import pandas as pd
 from io import StringIO
 
+from sentry_setup import sentry_on_failure
+
 
 @dag(
     schedule="*/1 * * * *",
     start_date=datetime(2026, 1, 1),
     catchup=False,
+    default_args={"on_failure_callback": sentry_on_failure},
 )
 def ingestion_dag():
 

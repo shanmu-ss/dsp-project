@@ -9,3 +9,4 @@ numpy==2.3.4
 python-dotenv==1.0.1
 python-multipart==0.0.9
 mlflow>=3.0
+sentry-sdk[fastapi]==2.18.0

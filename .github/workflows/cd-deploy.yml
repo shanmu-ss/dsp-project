@@ -186,6 +186,11 @@ jobs:
 
             # ── App version (managed by CD pipeline) ─────────────────────────
             APP_VERSION=${{ needs.build-and-push.outputs.version || 'latest' }}
+            APP_ENV=staging
+
+            # ── Sentry error tracking ────────────────────────────────────────
+            SENTRY_DSN=${{ secrets.SENTRY_DSN }}
+            SENTRY_TRACES_SAMPLE_RATE=0.1
 
             # ── Server ───────────────────────────────────────────────────────
             DO_HOST=${{ secrets.DO_HOST }}
