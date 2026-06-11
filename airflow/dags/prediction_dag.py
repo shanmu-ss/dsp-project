@@ -8,6 +8,22 @@ import shutil
 import requests
 import pandas as pd
 
+from sentry_setup import sentry_on_failure
+
+
+# ---------------------------------------------------------------------------
+# Default task-level args
+#   - retries with exponential backoff (1 → 2 → 4 → 10 min cap)
+#   - on_failure_callback ships exceptions to Sentry
+# ---------------------------------------------------------------------------
+_DEFAULT_ARGS = {
+    "retries": 3,
+    "retry_delay": timedelta(minutes=1),
+    "retry_exponential_backoff": True,
+    "max_retry_delay": timedelta(minutes=10),
+    "on_failure_callback": sentry_on_failure,
+}
+
 
 GOOD_DATA_FOLDER = "/opt/airflow/data/good_data"
 ARCHIVE_FOLDER = "/opt/airflow/data/archive"
@@ -105,17 +121,6 @@ def _prepare_csv_for_batch(fpath: str):
     ]
 
     return batch_df, len(df)
-
-
-# ---------------------------------------------------------------------------
-# Default task-level retry settings (satisfy: "errors trigger retry with backoff")
-# ---------------------------------------------------------------------------
-_DEFAULT_ARGS = {
-    "retries": 3,
-    "retry_delay": timedelta(minutes=1),
-    "retry_exponential_backoff": True,   # doubles delay each attempt: 1 → 2 → 4 min
-    "max_retry_delay": timedelta(minutes=10),
-}
 
 
 @task.short_circuit
