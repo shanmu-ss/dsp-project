@@ -10,8 +10,6 @@ import pandas as pd
 
 from sentry_setup import sentry_on_failure
 
-from datetime import datetime, timedelta        # ← timedelta must be here
-from sentry_setup import sentry_on_failure       # ← needed for callback
 
 # ---------------------------------------------------------------------------
 # Default task-level args
@@ -124,25 +122,6 @@ def _prepare_csv_for_batch(fpath: str):
 
     return batch_df, len(df)
 
-
-@dag(
-    schedule="*/2 * * * *",
-    start_date=datetime(2026, 1, 1),
-    catchup=False,
-    max_active_runs=1,
-    tags=["prediction", "scheduled"],
-    default_args=_DEFAULT_ARGS,
-)
-def prediction_dag():
-# ---------------------------------------------------------------------------
-# Default task-level retry settings (satisfy: "errors trigger retry with backoff")
-# ---------------------------------------------------------------------------
-_DEFAULT_ARGS = {
-    "retries": 3,
-    "retry_delay": timedelta(minutes=1),
-    "retry_exponential_backoff": True,   # doubles delay each attempt: 1 → 2 → 4 min
-    "max_retry_delay": timedelta(minutes=10),
-}
 
 @task.short_circuit
 def check_for_new_data():
