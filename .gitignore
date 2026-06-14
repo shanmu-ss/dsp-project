@@ -238,3 +238,5 @@ api/raw_data/
 # GX runtime outputs (generated per ingestion run)
 airflow/gx/gx/checkpoints/checkpoint_*.json
 airflow/gx/gx/validation_definitions/validation_*.json
+.claude/*
+.claude*

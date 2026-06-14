@@ -6,20 +6,25 @@ import os
 import pandas as pd
 
 
-
 GOOD_DATA_DIR       = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR    = "/opt/airflow/data/archived_data"
 API_URL             = os.getenv("API_URL", "http://api:8000")
-MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000")
-MODEL_NAME          = "goal-scorer-rf"
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5001")
+REGISTERED_MODEL    = "GoalScorerModel"
 
 MIN_NEW_ROWS = 50
 
 # airflow variable key for persisting the list of good_data files already consumed by training runs
 TRAINING_USED_FILES_KEY = "training_used_files"
 
+FEATURE_COLS = ["scorer_enc", "team_enc", "total_goals", "penalty_rate", "avg_minute", "team_total_goals"]
+LABEL_MAP    = {
+    "0": "Early (1-30 min)",
+    "1": "Mid (31-60 min)",
+    "2": "Late (61-90 min)",
+    "3": "Extra Time (90+ min)",
+}
 
-# DAG
 
 @dag(
     dag_id="training_dag",
@@ -28,23 +33,16 @@ TRAINING_USED_FILES_KEY = "training_used_files"
     catchup=False,
     max_active_runs=1,
     tags=["training", "mlflow", "scheduled"],
-    doc_md=__doc__,
 )
 def training_dag():
 
-    # load_data
+    # ── load_data ──────────────────────────────────────────────────────────────
+    # Story 1.3 (Yomi): scan good_data/ for files not yet used in training.
+    # Short-circuits the DAG when fewer than MIN_NEW_ROWS new rows are available.
+    # Otherwise concatenates all new files and passes them downstream via XCom.
 
     @task.short_circuit
     def load_data():
-        """
-        Scan good_data/ for CSV files not yet used in a training run.
-
-        Returns False (short-circuits the DAG) when fewer than MIN_NEW_ROWS
-        new rows are available, marking the run as skipped.
-        Otherwise returns a dict with the concatenated dataset and the list
-        of file names consumed, passed downstream via XCom.
-        """
-        # Load the set of files already used in previous training runs
         try:
             used_files = set(
                 json.loads(Variable.get(TRAINING_USED_FILES_KEY, default_var="[]"))
@@ -52,17 +50,12 @@ def training_dag():
         except (json.JSONDecodeError, ValueError):
             used_files = set()
 
-        # Scan good_data/ for CSVs not yet consumed by training
         if not os.path.isdir(GOOD_DATA_DIR):
             print(f"good_data directory not found: {GOOD_DATA_DIR} — skipping.")
             return False
 
-        all_csvs = sorted(
-            f for f in os.listdir(GOOD_DATA_DIR) if f.endswith(".csv")
-        )
+        all_csvs = sorted(f for f in os.listdir(GOOD_DATA_DIR) if f.endswith(".csv"))
         new_files = [f for f in all_csvs if f not in used_files]
-
-        # Each file has exactly 10 rows (enforced by split_data.py)
         estimated_rows = len(new_files) * 10
 
         print(f"Total CSVs in good_data/  : {len(all_csvs)}")
@@ -71,16 +64,11 @@ def training_dag():
         print(f"Estimated new rows        : {estimated_rows} (need >= {MIN_NEW_ROWS})")
 
         if estimated_rows < MIN_NEW_ROWS:
-            print(
-                f"Not enough new data ({estimated_rows} rows < {MIN_NEW_ROWS}). "
-                "Skipping training run."
-            )
+            print(f"Not enough new data ({estimated_rows} rows < {MIN_NEW_ROWS}). Skipping.")
             return False
 
-        # Read and concatenate all new files
         dfs = []
         files_loaded = []
-
         for fname in new_files:
             fpath = os.path.join(GOOD_DATA_DIR, fname)
             try:
@@ -96,131 +84,214 @@ def training_dag():
             return False
 
         combined = pd.concat(dfs, ignore_index=True)
-        total_rows = len(combined)
-        print(f"\nCombined dataset: {total_rows} rows from {len(files_loaded)} files")
+        print(f"\nCombined dataset: {len(combined)} rows from {len(files_loaded)} files")
 
         return {
             "data": combined.to_json(orient="records"),
             "files_used": files_loaded,
-            "total_rows": total_rows,
+            "total_rows": len(combined),
         }
 
-    # train_model
+    # ── train_model ────────────────────────────────────────────────────────────
+    # Story 1.4 (Yomi): run feature engineering, train RandomForestClassifier,
+    # log params/metrics/artifacts to MLflow, register as GoalScorerModel.
+    # Holds out 20% test set and returns it via XCom for evaluate_candidate.
 
     @task
     def train_model(loaded_data: dict) -> dict:
-        """
-        TODO (Story 1.4 - Yomi):
-          - Run feature engineering on loaded_data["data"]
-            (same logic as api/train_model.py: engineer_features, encode_and_build)
-          - Train RandomForestClassifier
-          - Log params, metrics, and model artifact to MLflow
-          - Register the model as MODEL_NAME in the MLflow registry
-          - Hold out a 20% test set and pass it forward via XCom so that
-            evaluate_candidate uses the same split for a fair comparison
-          - Return: run_id, X_test (JSON), y_test (list)
-        """
-        raise NotImplementedError("train_model will be implemented in Story 1.4")
+        import pickle
+        import tempfile
+        import mlflow
+        import mlflow.sklearn
+        import numpy as np
+        from sklearn.ensemble import RandomForestClassifier
+        from sklearn.metrics import accuracy_score, f1_score
+        from sklearn.model_selection import train_test_split
+        from sklearn.preprocessing import LabelEncoder
 
-    # save_training_stats
+        df = pd.read_json(loaded_data["data"], orient="records")
 
+        # normalise team column — ingestion files may use home_team instead of team
+        if "team" not in df.columns and "home_team" in df.columns:
+            df["team"] = df["home_team"]
+
+        df = df.dropna(subset=["scorer", "team", "minute"])
+        df["minute"] = pd.to_numeric(df["minute"], errors="coerce")
+        df["own_goal"] = df["own_goal"].map(
+            {True: 1, False: 0, "True": 1, "False": 0}
+        ).fillna(0).astype(int)
+        df["penalty"] = df["penalty"].map(
+            {True: 1, False: 0, "True": 1, "False": 0}
+        ).fillna(0).astype(int)
+        df = df.dropna(subset=["minute"])
+
+        # feature engineering
+        player_agg = (
+            df.groupby("scorer")
+            .agg(total_goals=("scorer", "count"), penalty_goals=("penalty", "sum"), avg_minute=("minute", "mean"))
+            .reset_index()
+        )
+        player_agg["penalty_rate"] = player_agg["penalty_goals"] / player_agg["total_goals"]
+
+        team_agg = (
+            df.groupby("team")
+            .agg(team_total_goals=("scorer", "count"))
+            .reset_index()
+        )
+
+        df = df.merge(player_agg[["scorer", "total_goals", "penalty_rate", "avg_minute"]], on="scorer", how="left")
+        df = df.merge(team_agg, on="team", how="left")
+
+        df["minute_bucket"] = pd.cut(df["minute"], bins=[0, 30, 60, 90, 200], labels=[0, 1, 2, 3])
+        df = df.dropna(subset=["minute_bucket", "avg_minute"])
+        df["minute_bucket"] = df["minute_bucket"].astype(int)
+
+        le_scorer = LabelEncoder()
+        le_team   = LabelEncoder()
+        df["scorer_enc"] = le_scorer.fit_transform(df["scorer"])
+        df["team_enc"]   = le_team.fit_transform(df["team"])
+
+        X = df[FEATURE_COLS]
+        y = df["minute_bucket"].values
+
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=0.2, random_state=42, stratify=y
+        )
+
+        player_lookup = {
+            row["scorer"]: {
+                "total_goals":  int(row["total_goals"]),
+                "penalty_rate": round(float(row["penalty_rate"]), 6),
+                "avg_minute":   round(float(row["avg_minute"]), 2),
+            }
+            for _, row in player_agg.iterrows()
+        }
+        team_lookup = {
+            row["team"]: {"team_total_goals": int(row["team_total_goals"])}
+            for _, row in team_agg.iterrows()
+        }
+
+        params = {"n_estimators": 200, "max_depth": 20, "min_samples_split": 5, "random_state": 42}
+
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+        mlflow.set_experiment("goal-scorer-training")
+
+        with mlflow.start_run() as run:
+            model = RandomForestClassifier(**params, n_jobs=-1)
+            model.fit(X_train, y_train)
+
+            y_pred_train = model.predict(X_train)
+            y_pred_test  = model.predict(X_test)
+            train_acc    = accuracy_score(y_train, y_pred_train)
+            test_acc     = accuracy_score(y_test,  y_pred_test)
+            f1           = f1_score(y_test, y_pred_test, average="macro")
+
+            mlflow.log_params(params)
+            mlflow.log_metric("train_accuracy", train_acc)
+            mlflow.log_metric("test_accuracy",  test_acc)
+            mlflow.log_metric("f1_macro",        f1)
+            mlflow.log_metric("train_rows",      len(X_train))
+
+            # log model and register in MLflow registry
+            mlflow.sklearn.log_model(
+                model, "model",
+                registered_model_name=REGISTERED_MODEL,
+            )
+
+            # log artifacts that load_from_mlflow downloads at reload time
+            with tempfile.TemporaryDirectory() as tmp:
+                with open(os.path.join(tmp, "le_scorer.pkl"), "wb") as f:
+                    pickle.dump(le_scorer, f)
+                with open(os.path.join(tmp, "le_team.pkl"), "wb") as f:
+                    pickle.dump(le_team, f)
+                with open(os.path.join(tmp, "player_lookup.json"), "w") as f:
+                    json.dump(player_lookup, f, ensure_ascii=False)
+                with open(os.path.join(tmp, "team_lookup.json"), "w") as f:
+                    json.dump(team_lookup, f, ensure_ascii=False)
+                with open(os.path.join(tmp, "meta.json"), "w") as f:
+                    json.dump({"feature_cols": FEATURE_COLS, "label_map": LABEL_MAP}, f)
+                mlflow.log_artifacts(tmp)
+
+            run_id = run.info.run_id
+
+        y_train_s = pd.Series(y_train)
+        total     = len(y_train_s)
+
+        print(f"Training complete — run_id: {run_id}")
+        print(f"  train_acc={train_acc:.4f}  test_acc={test_acc:.4f}  f1={f1:.4f}")
+
+        return {
+            "run_id":           run_id,
+            "X_test":           X_test.to_json(orient="records"),
+            "y_test":           y_test.tolist(),
+            # passed to save_training_stats (Sangeetha / Story 2.5)
+            "train_rows":       len(X_train),
+            "test_accuracy":    test_acc,
+            "f1_macro":         f1,
+            "avg_minute_mean":  float(df["avg_minute"].mean()),
+            "avg_minute_std":   float(df["avg_minute"].std()),
+            "total_goals_mean": float(df["total_goals"].mean()),
+            "total_goals_std":  float(df["total_goals"].std()),
+            "penalty_rate_mean":float(df["penalty_rate"].mean()),
+            "label_early_pct":  float((y_train_s == 0).sum() / total),
+            "label_mid_pct":    float((y_train_s == 1).sum() / total),
+            "label_late_pct":   float((y_train_s == 2).sum() / total),
+            "label_extra_pct":  float((y_train_s == 3).sum() / total),
+        }
+
+    # ── save_training_stats ────────────────────────────────────────────────────
+    # TODO (Story 2.5 - Sangeetha): compute feature/prediction distribution stats
+    # from train_result and loaded_data, INSERT one row into training_stats with
+    # promoted=False. The promoted flag is flipped inside promote_to_champion.
     @task
     def save_training_stats(train_result: dict, loaded_data: dict) -> None:
-        """
-        TODO (Story 2.5 - Sangeetha):
-          - Compute feature statistics from the training data:
-              avg_minute  -> mean, std, min, max   (numerical drift baseline)
-              team        -> top-10 value counts    (categorical drift baseline)
-          - Compute class distribution from training labels
-          - INSERT one row into training_stats with is_champion=False
-            (the flag is flipped to True inside promote_to_champion after
-            the model is confirmed as the new champion)
-          - Body to be provided by Sangeetha and integrated here
-        """
-        raise NotImplementedError(
-            "save_training_stats will be implemented in Story 2.5 (Sangeetha)"
-        )
+        pass
 
-    # evaluate_candidate
-
+    # ── evaluate_candidate ─────────────────────────────────────────────────────
+    # TODO (Story 2.3 - Yomi): load candidate from run_id, load current champion
+    # from models:/GoalScorerModel@champion (handle first run with no champion),
+    # compare accuracy on held-out test set, measure inference time on 100 rows
+    # (threshold 500ms), log comparison metrics to MLflow, return train_result
+    # enriched with should_promote (bool), candidate_acc, champion_acc, inference_ms.
     @task
     def evaluate_candidate(train_result: dict) -> dict:
-        """
-        TODO (Story 2.3 - Yomi):
-          - Load the candidate model from MLflow using train_result["run_id"]
-          - Load the current champion from models:/goal-scorer-rf@champion
-            (handle the case where no champion exists yet: first training run)
-          - Evaluate both models on the held-out test set from train_result
-          - Measure candidate inference time on 100 rows (threshold: 500 ms)
-          - Log all comparison metrics back to the same MLflow run
-          - Return train_result enriched with:
-              should_promote (bool), candidate_acc, champion_acc, inference_ms
-        """
-        raise NotImplementedError(
-            "evaluate_candidate will be implemented in Story 2.3"
-        )
+        pass
 
-    # promote_to_champion
-
+    # ── promote_to_champion ────────────────────────────────────────────────────
+    # TODO (Story 2.4 - Yomi): if should_promote is False send alert to ML Alerts
+    # Teams channel and raise AirflowSkipException. Otherwise use MlflowClient to
+    # set @champion alias on the new model version, UPDATE training_stats SET
+    # promoted=True WHERE run_id=..., return eval_result enriched with champion_version.
     @task
     def promote_to_champion(eval_result: dict) -> dict:
-        """
-        TODO (Story 2.4 - Yomi):
-          - If eval_result["should_promote"] is False:
-              POST failure alert to ML Alerts Teams channel with the reason
-              raise AirflowSkipException so downstream tasks are also skipped
-          - Use MlflowClient to find the model version registered in this run
-          - Call client.set_registered_model_alias(MODEL_NAME, "champion", version)
-          - UPDATE training_stats SET is_champion=True WHERE run_id=...
-          - Return eval_result enriched with champion_version
-        """
-        raise NotImplementedError(
-            "promote_to_champion will be implemented in Story 2.4"
-        )
+        pass
 
-    # notify_api_reload
-
+    # ── notify_api_reload ──────────────────────────────────────────────────────
+    # TODO (Story 2.4 - Yomi): POST to {API_URL}/reload-model,
+    # raise an exception if response status is not 200.
     @task
     def notify_api_reload(promo_result: dict) -> None:
-        """
-        TODO (Story 2.4 - Yomi):
-          - POST to {API_URL}/reload-model
-          - Raise an exception if the response status is not 200
-            so the DAG run is marked as failed (not silently swallowed)
-        """
-        raise NotImplementedError(
-            "notify_api_reload will be implemented in Story 2.4"
-        )
+        pass
 
-    # archive_data
-
+    # ── archive_data ───────────────────────────────────────────────────────────
+    # TODO (Story 2.4 - Yomi): create archived_data/ if it does not exist, move
+    # every file in loaded_data["files_used"] from good_data/ to archived_data/,
+    # append file names to TRAINING_USED_FILES_KEY so future load_data calls skip them.
+    # promo_result is passed only to enforce ordering — archive only after promotion.
     @task
     def archive_data(promo_result: dict, loaded_data: dict) -> None:
-        """
-        TODO (Story 2.4 - Yomi):
-          - Create archived_data/ if it does not exist
-          - Move every file in loaded_data["files_used"] from
-            good_data/ to archived_data/
-          - Append the file names to the TRAINING_USED_FILES_KEY
-            Airflow Variable so future load_data calls skip them
-          NOTE: promo_result is passed here only to establish the
-          dependency on promote_to_champion — archive only happens
-          after a successful promotion.
-        """
-        raise NotImplementedError(
-            "archive_data will be implemented in Story 2.4"
-        )
+        pass
 
-    # dag execution flow
+    # ── DAG wiring ─────────────────────────────────────────────────────────────
     loaded    = load_data()
     trained   = train_model(loaded)
 
-    save_training_stats(trained, loaded)    # branch 1
+    save_training_stats(trained, loaded)     # parallel branch 1
 
-    evaluated = evaluate_candidate(trained) # branch 2
+    evaluated = evaluate_candidate(trained)  # parallel branch 2
     promoted  = promote_to_champion(evaluated)
-    notify_api_reload(promoted)             # branch 1
-    archive_data(promoted, loaded)          # branch 2
+    notify_api_reload(promoted)              # parallel branch 1
+    archive_data(promoted, loaded)           # parallel branch 2
 
 
 training_dag()
