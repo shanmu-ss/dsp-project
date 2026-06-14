@@ -14,12 +14,15 @@
 #            ghcr.io/<owner>/dsp-project/airflow:<tag>
 #
 # Required GitHub Secrets:
-#   DO_HOST            DigitalOcean droplet IP address
-#   DO_USER            SSH username on the droplet (e.g. "deploy")
-#   DO_SSH_PRIVATE_KEY ed25519 private key (full PEM content)
-#   DO_APP_DIR         App directory on server (e.g. /opt/app/dsp-project)
-#   DO_API_PORT        Port the API is exposed on (e.g. 8000)
-#   TEAMS_CICD_WEBHOOK_URL  Teams channel webhook
+#   DO_HOST                     DigitalOcean droplet IP address
+#   DO_USER                     SSH username on the droplet (e.g. "deploy")
+#   DO_SSH_PRIVATE_KEY          ed25519 private key (full PEM content)
+#   DO_APP_DIR                  App directory on server (e.g. /opt/app/dsp-project)
+#   DO_API_PORT                 Port the API is exposed on (e.g. 8000)
+#   DROPTLET_PACKAGE_PULL_CRED  GitHub PAT with read:packages scope — used by the
+#                               droplet to authenticate `docker pull` against GHCR.
+#                               Persists in ~/.docker/config.json across runs.
+#   TEAMS_CICD_WEBHOOK_URL      Teams channel webhook
 # =============================================================================
 
 name: CD Deploy
@@ -127,7 +130,42 @@ jobs:
       deploy_result: ${{ steps.deploy.outcome }}
 
     steps:
-      # ── 2a. Sync .env on droplet from GitHub Secrets ──────────────────────
+      # ── 2a. Authenticate droplet's Docker to GHCR (persistent login) ───────
+      # Uses a long-lived PAT (DROPTLET_PACKAGE_PULL_CRED) stored as a GitHub
+      # Secret. The login persists in /root/.docker/config.json (or the deploy
+      # user's home), so subsequent `docker pull` calls in this run AND from
+      # manual SSH sessions later both succeed without re-authenticating.
+      - name: Authenticate Docker to GHCR on droplet
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host:       ${{ secrets.DO_HOST }}
+          username:   ${{ secrets.DO_USER }}
+          key:        ${{ secrets.DO_SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.DO_SSH_PASSPHRASE }}
+          timeout:    60s
+          script: |
+            set -euo pipefail
+
+            if [ -z "${{ secrets.DROPTLET_PACKAGE_PULL_CRED }}" ]; then
+              echo "ERROR: DROPTLET_PACKAGE_PULL_CRED secret is empty — cannot log in to GHCR"
+              exit 1
+            fi
+
+            echo "==> Logging in to ghcr.io as ${{ github.repository_owner }}"
+            echo "${{ secrets.DROPTLET_PACKAGE_PULL_CRED }}" | \
+              docker login ghcr.io \
+                --username "${{ github.repository_owner }}" \
+                --password-stdin
+
+            # Verify the login state was persisted to disk
+            CONFIG="${HOME}/.docker/config.json"
+            if [ -s "${CONFIG}" ] && grep -q '"ghcr.io"' "${CONFIG}"; then
+              echo "==> docker login persisted to ${CONFIG}"
+            else
+              echo "WARN: ${CONFIG} does not contain ghcr.io auth — pulls may fail"
+            fi
+
+      # ── 2b. Sync .env on droplet from GitHub Secrets ──────────────────────
       - name: Sync .env on droplet from GitHub Secrets
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -200,7 +238,7 @@ jobs:
             mv "${ENV_FILE}.new" "${ENV_FILE}"
             echo "==> .env synced from GitHub Secrets"
 
-      # ── 2b. Deploy / restart containers ────────────────────────────────────
+      # ── 2c. Deploy / restart containers ────────────────────────────────────
       - name: Deploy via SSH
         id: deploy
         uses: appleboy/ssh-action@v1.2.0
