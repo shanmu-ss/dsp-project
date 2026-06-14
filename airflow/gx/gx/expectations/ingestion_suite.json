@@ -1,0 +1,85 @@
+{
+  "expectations": [
+    {
+      "id": "656d711a-aa4e-4968-b293-575ad3177cf6",
+      "kwargs": {
+        "column": "date"
+      },
+      "meta": {},
+      "type": "expect_column_to_exist"
+    },
+    {
+      "id": "f7e2b2b3-832e-4741-bd8b-f1c5fc02b283",
+      "kwargs": {
+        "column": "scorer"
+      },
+      "meta": {},
+      "type": "expect_column_to_exist"
+    },
+    {
+      "id": "b10e1bb5-f6c1-4d57-a0c9-d3a48467b8a8",
+      "kwargs": {
+        "column": "date"
+      },
+      "meta": {},
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "d4199a31-e260-4e1b-ae77-9b4c1f2d9804",
+      "kwargs": {
+        "column": "home_team"
+      },
+      "meta": {},
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "94e8b499-9929-4423-89d2-238269c194f2",
+      "kwargs": {
+        "column": "own_goal",
+        "value_set": [
+          true,
+          false
+        ]
+      },
+      "meta": {},
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "d4f1ac68-ad40-46b4-96b1-86b9969bef34",
+      "kwargs": {
+        "column": "penalty",
+        "value_set": [
+          true,
+          false
+        ]
+      },
+      "meta": {},
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "295ab6ac-680e-4b73-aeca-f9586b28aeba",
+      "kwargs": {
+        "column": "minute",
+        "max_value": 120.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "403dc2a4-d03e-4b8a-a8ba-941abdfee05e",
+      "kwargs": {
+        "column": "scorer",
+        "regex": "^[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff\u0100-\u017e\u1e00-\u1eff\\s\\.\\-\\'\\,]+$"
+      },
+      "meta": {},
+      "type": "expect_column_values_to_match_regex"
+    }
+  ],
+  "id": "5a2ea3ea-608c-4ea4-99f9-025c6c0326b5",
+  "meta": {
+    "great_expectations_version": "1.3.0"
+  },
+  "name": "ingestion_suite",
+  "notes": null
+}

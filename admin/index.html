@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSP — Admin Portal</title>
+  <style>
+    :root {
+      --bg-1:   #0f172a;
+      --bg-2:   #1e293b;
+      --card:   #ffffff;
+      --text:   #0f172a;
+      --muted:  #64748b;
+      --accent: #6366f1;
+      --accent-2: #8b5cf6;
+      --border: #e2e8f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+      color: white;
+    }
+
+    .header .logo {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 1rem;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+    }
+
+    .header h1 {
+      font-size: 2.25rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.05rem;
+    }
+
+    .back-link {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.75rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.25s ease;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -5px rgba(99, 102, 241, 0.3);
+      border-color: var(--accent);
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    }
+
+    .card-icon.mlflow   { background: linear-gradient(135deg, #0194e2, #0073b8); color: white; }
+    .card-icon.grafana  { background: linear-gradient(135deg, #f46800, #d35400); color: white; }
+    .card-icon.airflow  { background: linear-gradient(135deg, #017cee, #0157c2); color: white; }
+    .card-icon.datadocs { background: linear-gradient(135deg, #10b981, #047857); color: white; }
+    .card-icon.api      { background: linear-gradient(135deg, #6366f1, #4338ca); color: white; }
+    .card-icon.streamlit{ background: linear-gradient(135deg, #ff4b4b, #cc0000); color: white; }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .card-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .card-action::after {
+      content: "→";
+      transition: transform 0.2s;
+    }
+
+    .card:hover .card-action::after {
+      transform: translateX(4px);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .back-link { position: static; margin-bottom: 1rem; display: inline-flex; }
+      .header h1 { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <a href="/" class="back-link">← Back to App</a>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo">⚙️</div>
+      <h1>Admin Portal</h1>
+      <p>Infrastructure and monitoring services for the DSP platform</p>
+    </div>
+
+    <div class="grid">
+      <a href="https://mlflow.shanmu.me" class="card" target="_blank">
+        <div class="card-icon mlflow">🧪</div>
+        <h3>MLflow</h3>
+        <p>Model experiments, training runs, and registry. Manage @champion model versions.</p>
+        <span class="card-action">Open MLflow</span>
+      </a>
+
+      <a href="https://grafana.shanmu.me" class="card" target="_blank">
+        <div class="card-icon grafana">📊</div>
+        <h3>Grafana</h3>
+        <p>Real-time dashboards for data quality, prediction monitoring, and system health.</p>
+        <span class="card-action">Open Grafana</span>
+      </a>
+
+      <a href="https://airflow.shanmu.me" class="card" target="_blank">
+        <div class="card-icon airflow">🌬️</div>
+        <h3>Airflow</h3>
+        <p>Orchestration UI for ingestion, prediction, and training DAGs. View logs and trigger runs.</p>
+        <span class="card-action">Open Airflow</span>
+      </a>
+
+      <a href="https://datadocs.shanmu.me" class="card" target="_blank">
+        <div class="card-icon datadocs">📋</div>
+        <h3>Data Docs</h3>
+        <p>Great Expectations validation reports for every ingestion batch.</p>
+        <span class="card-action">Open Data Docs</span>
+      </a>
+
+      <a href="https://dsp.shanmu.me/docs" class="card" target="_blank">
+        <div class="card-icon api">🔌</div>
+        <h3>API Docs</h3>
+        <p>FastAPI Swagger UI — explore prediction endpoints and try requests directly.</p>
+        <span class="card-action">Open API Docs</span>
+      </a>
+
+      <a href="/" class="card">
+        <div class="card-icon streamlit">🔮</div>
+        <h3>Prediction App</h3>
+        <p>Back to the main Streamlit prediction interface for end users.</p>
+        <span class="card-action">Open App</span>
+      </a>
+    </div>
+
+    <div class="footer">
+      DSP Platform · Defense 2 · staging environment
+    </div>
+  </div>
+</body>
+</html>

@@ -4,6 +4,17 @@ import pandas as pd
 import streamlit as st
 from typing import Optional
 
+# ── Sentry error tracking ─────────────────────────────────────────
+if os.environ.get("SENTRY_DSN"):
+    import sentry_sdk
+    sentry_sdk.init(
+        dsn=os.environ["SENTRY_DSN"],
+        environment=os.environ.get("APP_ENV", "staging"),
+        release=os.environ.get("APP_VERSION", "unknown"),
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.1")),
+        send_default_pii=False,
+    )
+
 # Configuration
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
@@ -20,6 +31,36 @@ st.markdown(
 .stButton>button {
     border-radius: 8px;
     height: 3em;
+}
+
+/* ── Admin button inside sidebar ─────────────────────────────────────── */
+.admin-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.admin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    color: white !important;
+    text-decoration: none !important;
+}
+.admin-btn::before {
+    content: "⚙️";
+    font-size: 1rem;
 }
 </style>
 """,
@@ -263,6 +304,7 @@ def call_prediction_api(features: list) -> Optional[dict]:
 
 
 with st.sidebar:
+    st.markdown('<a href="/admin" class="admin-btn">Admin</a>', unsafe_allow_html=True)
     st.markdown("## Goal Scorer Prediction")
     page = st.radio("Go to", ["📊 Make Prediction", "📜 Past Predictions"])
 

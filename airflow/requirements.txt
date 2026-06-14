@@ -5,3 +5,4 @@ asyncpg
 apache-airflow-providers-postgres
 pandas
 requests
+sentry-sdk==2.18.0

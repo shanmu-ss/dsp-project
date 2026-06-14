@@ -11,6 +11,16 @@ def test_predict_success(client):
     assert "prediction_id" in data
 
 
+def test_predict_persists_model_version(client, mock_model):
+    mock_model.model_version = "file-local"
+    response = client.post(
+        "/predict",
+        json={"scorer": "Cristiano Ronaldo", "team": "Portugal"},
+    )
+    assert response.status_code == 200
+    assert response.json()["model_version"] == "file-local"
+
+
 def test_predict_blank_scorer_returns_400(client):
     payload = {"scorer": "   ", "team": "Portugal"}
     response = client.post("/predict", json=payload)
@@ -43,6 +53,21 @@ def test_predict_default_source_is_webapp(client):
     payload = {"scorer": "Cristiano Ronaldo", "team": "Portugal"}
     response = client.post("/predict", json=payload)
     assert response.status_code == 200
+
+
+def test_batch_predict_persists_model_version(client, mock_model):
+    import io
+
+    mock_model.model_version = "3"
+    csv_content = "scorer,team,opponent\nCristiano Ronaldo,Portugal,Spain\n"
+    response = client.post(
+        "/batch_predict",
+        files={"file": ("batch.csv", io.BytesIO(csv_content.encode()), "text/csv")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["successful"] == 1
+    assert data["predictions"][0]["model_version"] == "3"
 
 
 def test_model_info_endpoint(client):

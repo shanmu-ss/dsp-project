@@ -105,6 +105,7 @@ jobs:
 
     steps:
       - name: Send Build Result to Teams CI/CD Channel
+        continue-on-error: true
         env:
           WEBHOOK_URL:       ${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
           OVERALL:           ${{ needs.build-docker.result }}
@@ -215,11 +216,9 @@ jobs:
               with urllib.request.urlopen(req, timeout=15) as resp:
                   print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
           except urllib.error.HTTPError as e:
-              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook HTTP {e.code} — {e.read().decode()[:200]}", file=sys.stderr)
           except Exception as e:
-              print(f"ERROR: {e}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook error — {e}", file=sys.stderr)
           PYEOF
 
 
@@ -228,6 +227,30 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Guard — block destructive commands in deploy workflows
+        run: |
+          # Blocks PRs that introduce volume-deleting commands as ACTUAL CODE
+          # (comments are fine — they often document what NOT to run).
+          PATTERNS='docker volume rm|docker volume prune|docker compose [a-z-]*down +-+v|docker-compose [a-z-]*down +-+v'
+          FOUND=$(grep -rEn "$PATTERNS" \
+              .github/workflows/cd-deploy.yml \
+              .github/workflows/cd-release.yml \
+              docker-compose-prod.yml \
+              docker-compose-dev.yml \
+              scripts/ 2>/dev/null \
+            | awk -F: '{ rest = ""; for (i=3; i<=NF; i++) rest = rest (i>3 ? ":" : "") $i; if (rest !~ /^[[:space:]]*#/) print }' \
+            || true)
+          if [ -n "$FOUND" ]; then
+            echo "❌ Destructive volume command detected in deploy paths:"
+            echo "$FOUND"
+            echo ""
+            echo "These commands DELETE persistent data (predictions, MLflow artifacts,"
+            echo "Grafana dashboards). Comments are fine, but actual commands are blocked."
+            echo "If you really need to run one, do it manually on the droplet."
+            exit 1
+          fi
+          echo "✅ No destructive volume commands found in deploy paths."
       - uses: actions/checkout@v4.2.2
       - name: Set up Python
         uses: actions/setup-python@v5.4.0
