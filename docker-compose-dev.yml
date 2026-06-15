@@ -227,7 +227,7 @@ services:
       - "8088:8088"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./airflow/gx/uncommitted/data_docs/local_site:/usr/share/nginx/html/data_docs:ro
+      - ./airflow/gx/gx/uncommitted/data_docs/local_site:/usr/share/nginx/html/data_docs:ro
     networks:
       - app_network
     restart: unless-stopped

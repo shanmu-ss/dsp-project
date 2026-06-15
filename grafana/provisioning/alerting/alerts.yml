@@ -17,7 +17,7 @@ policies:
 groups:
   - orgId: 1
     name: Data Quality Alert Rules
-    folder: Data Quality
+    folder: Data Quality Alerts
     interval: 1m
     rules:
       - uid: alert-high-error-rate
