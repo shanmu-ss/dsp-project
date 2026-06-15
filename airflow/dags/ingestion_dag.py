@@ -10,6 +10,11 @@ from io import StringIO
 
 from sentry_setup import sentry_on_failure
 
+# GX project lives under airflow/gx/gx/ (great_expectations.yml), mounted at
+# /opt/airflow/gx/gx inside Airflow and nginx containers.
+GX_PROJECT_ROOT = "/opt/airflow/gx/gx"
+DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/uncommitted/data_docs/local_site/index.html"
+
 
 # ---------------------------------------------------------------------------
 # Default task-level args
@@ -56,10 +61,8 @@ def ingestion_dag():
     def validate_data(data):
         df = pd.read_csv(StringIO(data["content"]))
 
-        GX_DIR = "/opt/airflow/gx"
-
         # File context is required to generate Data Docs
-        context = gx.get_context(mode="file", project_root_dir=GX_DIR)
+        context = gx.get_context(mode="file", project_root_dir=GX_PROJECT_ROOT)
 
         # Unique identifiers per file to avoid conflicts across DAG runs
         file_id = data["file_path"].replace(".csv", "").replace(" ", "_")
@@ -147,7 +150,7 @@ def ingestion_dag():
 
         # ── Build GX Data Docs ──────────────────────────────────────
         context.build_data_docs()
-        data_docs_path = f"{GX_DIR}/uncommitted/data_docs/local_site/index.html"
+        data_docs_path = DATA_DOCS_INDEX
         print(f"[GX] Data Docs generated at: {data_docs_path}")
 
         result_detail = list(results.run_results.values())[0]
