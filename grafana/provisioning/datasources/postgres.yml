@@ -4,10 +4,10 @@ datasources:
   - name: PostgreSQL
     type: postgres
     url: database:5432
-    database: predictions_db
     user: postgres
     secureJsonData:
       password: postgres
     jsonData:
+      database: predictions_db
       sslmode: disable
       postgresVersion: 1500
