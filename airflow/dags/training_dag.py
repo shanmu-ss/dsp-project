@@ -240,12 +240,62 @@ def training_dag():
         }
 
     # ── save_training_stats ────────────────────────────────────────────────────
-    # TODO (Story 2.5 - Sangeetha): compute feature/prediction distribution stats
-    # from train_result and loaded_data, INSERT one row into training_stats with
-    # promoted=False. The promoted flag is flipped inside promote_to_champion.
     @task
     def save_training_stats(train_result: dict, loaded_data: dict) -> None:
-        pass
+        import mlflow
+        from airflow.providers.postgres.hooks.postgres import PostgresHook
+
+        run_id = train_result["run_id"]
+
+        try:
+            client = mlflow.tracking.MlflowClient()
+            versions = client.search_model_versions(f"name='{REGISTERED_MODEL}'")
+            model_version = next(
+                (v.version for v in versions if v.run_id == run_id), "unknown"
+            )
+        except Exception:
+            model_version = "unknown"
+
+        hook = PostgresHook(postgres_conn_id="postgres_default")
+        hook.run(
+            """
+            INSERT INTO training_stats (
+                model_version, run_id, trained_at,
+                train_rows,
+                avg_minute_mean, avg_minute_std,
+                total_goals_mean, total_goals_std,
+                penalty_rate_mean,
+                label_early_pct, label_mid_pct, label_late_pct, label_extra_pct,
+                accuracy, f1_macro,
+                promoted
+            ) VALUES (
+                %s, %s, NOW(),
+                %s,
+                %s, %s,
+                %s, %s,
+                %s,
+                %s, %s, %s, %s,
+                %s, %s,
+                FALSE
+            )
+            """,
+            parameters=(
+                model_version,
+                run_id,
+                train_result["train_rows"],
+                train_result["avg_minute_mean"],
+                train_result["avg_minute_std"],
+                train_result["total_goals_mean"],
+                train_result["total_goals_std"],
+                train_result["penalty_rate_mean"],
+                train_result["label_early_pct"],
+                train_result["label_mid_pct"],
+                train_result["label_late_pct"],
+                train_result["label_extra_pct"],
+                train_result["test_accuracy"],
+                train_result["f1_macro"],
+            ),
+        )
 
     # ── evaluate_candidate ─────────────────────────────────────────────────────
     # TODO (Story 2.3 - Yomi): load candidate from run_id, load current champion
