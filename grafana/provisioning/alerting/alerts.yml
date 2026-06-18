@@ -129,3 +129,127 @@ groups:
           severity: critical
           channel: data-quality
         isPaused: false
+
+      - uid: alert-avg-minute-drift
+        title: "avg_minute Feature Drift Detected"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT
+                  ABS(
+                    AVG((features_json->>'avg_minute')::double precision)
+                    - (SELECT avg_minute_mean FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1)
+                  ) /
+                  NULLIF(
+                    (SELECT avg_minute_std FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1),
+                    0
+                  ) AS drift_zscore
+                FROM predictions
+                WHERE created_at >= NOW() - INTERVAL '5 minutes'
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator:
+                    params: [2]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: "-100"
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "avg_minute feature drift detected"
+          description: "Serving avg_minute has drifted more than 2 standard deviations from the training baseline"
+        labels:
+          severity: warning
+          channel: data-quality
+        isPaused: false
+
+      - uid: alert-total-goals-drift
+        title: "total_goals Feature Drift Detected"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT
+                  ABS(
+                    AVG((features_json->>'total_goals')::double precision)
+                    - (SELECT total_goals_mean FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1)
+                  ) /
+                  NULLIF(
+                    (SELECT total_goals_std FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1),
+                    0
+                  ) AS drift_zscore
+                FROM predictions
+                WHERE created_at >= NOW() - INTERVAL '5 minutes'
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator:
+                    params: [2]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: "-100"
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "total_goals feature drift detected"
+          description: "Serving total_goals has drifted more than 2 standard deviations from the training baseline"
+        labels:
+          severity: warning
+          channel: data-quality
+        isPaused: false

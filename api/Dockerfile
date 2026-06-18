@@ -1,5 +1,5 @@
 # pull the image from docker hub
-FROM python:3.11-slim 
+FROM python:3.12-slim
 
 # Set the current working directory inside the docker
 WORKDIR /app

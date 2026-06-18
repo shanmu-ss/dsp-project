@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database.session import engine
-from app.database.models  import Base
+from app.database.models  import Base, TrainingStat  # noqa: F401 — ensures table is registered with Base.metadata
 from app.model_loader     import model_manager
 from app.routes           import predict, health
 
