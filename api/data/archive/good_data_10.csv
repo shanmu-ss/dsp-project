@@ -1,0 +1,504 @@
+date,home_team,away_team,team,scorer,minute,own_goal,penalty
+1946-01-19,Argentina,Bolivia,Argentina,Norberto Doroteo Méndez,60.0,False,False
+1992-01-12,Cameroon,Morocco,INVALID_TEAM,André Kana-Biyik,23.0,False,False
+1996-10-09,Republic of Ireland,North Macedonia,Republic of Ireland,Tony Cascarino,70.0,False,False
+2021-03-30,Belize,Turks and Caicos Islands,Belize,Jesse August,47.0,False,False
+1965-08-01,Argentina,Paraguay,Argentina,Luis Artime,35.0,False,False
+2003-07-14,United States,Martinique,United States,Brian McBride,39.0,False,False
+1992-06-21,Sweden,Germany,Germany,Karl-Heinz Riedle,59.0,False,False
+2000-11-15,Chile,Argentina,Argentina,Ariel Ortega,27.0,False,False
+2002-06-04,China PR,Costa Rica,Costa Rica,Mauricio Wright,65.0,False,False
+2017-01-24,Togo,DR Congo,DR Congo,Junior Kabananga,29.0,False,False
+2002-09-07,Lithuania,Germany,Germany,Michael Ballack,27.0,False,False
+1995-06-11,Estonia,Slovenia,Slovenia,Džoni Novak,69.0,False,False
+2005-06-18,South Africa,Ghana,Ghana,Michael Essien,91.0,False,False
+2021-03-24,Estonia,Czech Republic,Czech Republic,Tomáš Souček,43.0,False,False
+2014-10-10,Malta,Norway,Norway,Mats Møller Dæhli,22.0,False,False
+1993-04-18,Qatar,North Korea,North Korea,Ryu Song-Gun,49.0,False,False
+1992-06-22,Netherlands,Denmark,Denmark,Henrik Larsen,5.0,False,False
+1969-09-13,Nigeria,Sudan,Sudan,Jadallah Kheirelseid,43.0,False,False
+2016-10-09,Congo,Egypt,Egypt,Mohamed Salah,41.0,False,False
+2004-10-09,Cyprus,Faroe Islands,Cyprus,Ioannis Okkas,81.0,False,False
+2019-11-18,Gibraltar,Switzerland,INVALID_TEAM,Cedric Itten,10.0,False,False
+2006-06-12,United States,Czech Republic,Czech Republic,Tomáš Rosický,76.0,False,False
+2021-09-01,Latvia,Gibraltar,Latvia,Vladislavs Gutkovskis,85.0,False,False
+2017-11-11,Zambia,Cameroon,Cameroon,Banana Yaya,90.0,False,False
+2019-03-21,Northern Ireland,Estonia,Northern Ireland,Niall McGinn,56.0,False,False
+2018-10-14,Faroe Islands,Kosovo,INVALID_TEAM,Milot Rashica,9.0,False,False
+2001-03-28,Cyprus,Estonia,Estonia,Marko Kristal,76.0,False,False
+2008-10-11,Ivory Coast,Madagascar,Ivory Coast,Salomon Kalou,66.0,False,True
+2004-06-02,Ecuador,Colombia,Ecuador,Franklin Salas,66.0,False,False
+2020-09-03,Russia,Serbia,Serbia,Aleksandar Mitrović,78.0,False,False
+2015-10-08,Syria,Japan,Japan,Keisuke Honda,55.0,False,True
+1982-06-24,Algeria,Chile,Algeria,Tedj Bensaoula,35.0,False,False
+1996-01-13,United States,Trinidad and Tobago,Trinidad and Tobago,Arnold Dwarika,6.0,False,False
+2025-10-14,Ivory Coast,Kenya,Ivory Coast,Franck Kessié,7.0,False,False
+2013-06-07,Iceland,Slovenia,Slovenia,Andraž Kirm,11.0,False,False
+2013-03-22,Bosnia and Herzegovina,Greece,INVALID_TEAM,Edin Džeko,53.0,False,False
+1985-03-18,Indonesia,Bangladesh,Indonesia,Dede Sulaiman,57.0,False,False
+1997-04-29,Chile,Venezuela,Chile,Iván Zamorano,27.0,False,False
+2016-11-15,Honduras,Trinidad and Tobago,Honduras,Emilio Izaguirre,19.0,False,False
+1983-11-16,Turkey,Austria,INVALID_TEAM,İlyas Tüfekçi,62.0,False,False
+1997-10-11,Uzbekistan,Japan,Uzbekistan,Bahtiyor Kambaraliev,30.0,False,False
+2020-11-14,Cyprus,Luxembourg,Cyprus,Grigoris Kastanos,34.0,False,True
+1997-09-10,Lithuania,Republic of Ireland,Lithuania,Tomas Žiukas,51.0,False,False
+1993-02-24,Spain,Lithuania,Spain,José Mari Bakero,12.0,False,False
+2023-11-21,Kosovo,Belarus,Belarus,Dmitry Antilevsky,43.0,False,False
+1993-06-22,Ecuador,Uruguay,Ecuador,Álex Aguinaga,87.0,False,False
+2025-06-10,Panama,Nicaragua,Panama,Ismael Díaz,88.0,False,False
+2015-06-14,Antigua and Barbuda,Saint Lucia,Antigua and Barbuda,Josh Parker,72.0,False,False
+2024-06-26,Czech Republic,Turkey,Czech Republic,Tomáš Souček,66.0,False,False
+2021-03-25,Canada,Bermuda,Canada,Cyle Larin,69.0,False,False
+1957-05-01,Northern Ireland,Portugal,Northern Ireland,Tommy Casey,22.0,False,False
+1973-05-16,Israel,Japan,Israel,Moshe Onana,61.0,False,False
+2011-06-03,Romania,Bosnia and Herzegovina,Romania,Adrian Mutu,37.0,False,False
+2020-11-15,Austria,Northern Ireland,INVALID_TEAM,Louis Schaub,81.0,False,False
+1997-10-31,China PR,Qatar,China PR,Fan Zhiyi,80.0,False,False
+2022-06-03,Latvia,Andorra,Latvia,Roberts Uldriķis,77.0,False,False
+2003-11-16,Mozambique,Guinea,Mozambique,Dário Monteiro,89.0,False,False
+2025-11-18,Belgium,Liechtenstein,Belgium,Brandon Mechele,52.0,False,False
+2018-07-15,France,Croatia,France,Paul Pogba,59.0,False,False
+1995-11-15,Germany,Bulgaria,INVALID_TEAM,Hristo Stoichkov,47.0,False,False
+1957-09-15,Bulgaria,Hungary,INVALID_TEAM,Nándor Hidegkuti,34.0,False,False
+1964-06-02,Hong Kong,India,Hong Kong,Cheung Yiu Kwok,39.0,False,False
+2006-01-27,Nigeria,Zimbabwe,Nigeria,Christian Obodo,57.0,False,False
+1997-06-08,Vietnam,Turkmenistan,Turkmenistan,Muslim Agaev,16.0,False,False
+2004-09-05,Guinea,Botswana,Guinea,Fodé Mansaré,82.0,False,False
+2001-06-02,Croatia,San Marino,Croatia,Boško Balaban,29.0,False,False
+2015-10-11,Gibraltar,Scotland,Scotland,Steven Naismith,90.0,False,False
+1997-06-08,South Africa,Zambia,South Africa,Mark Williams,54.0,False,False
+1981-08-16,New Zealand,Fiji,New Zealand,Steve Wooddin,2.0,False,False
+2013-07-20,Panama,Cuba,Panama,Blas Pérez,78.0,False,False
+2024-01-20,Algeria,Burkina Faso,Algeria,Baghdad Bounedjah,90.0,False,False
+1980-09-27,Yugoslavia,Denmark,Denmark,Frank Arnesen,5.0,False,True
+1998-06-23,Italy,Austria,Austria,Andreas Herzog,90.0,False,True
+2021-07-03,Ukraine,England,England,Harry Kane,4.0,False,False
+1934-05-31,Czechoslovakia,Switzerland,Czechoslovakia,Oldřich Nejedlý,82.0,False,False
+1996-12-14,Spain,Serbia,Spain,Raúl,37.0,False,False
+2004-06-12,Cuba,Costa Rica,Cuba,Lester Moré,24.0,False,True
+1990-07-01,Cameroon,England,England,Gary Lineker,83.0,False,True
+1965-11-09,Scotland,Italy,Scotland,John Greig,88.0,False,False
+2020-09-04,Slovakia,Czech Republic,Czech Republic,Michael Krmenčík,86.0,False,False
+2015-09-03,Saudi Arabia,Timor-Leste,Saudi Arabia,Mohammad Al-Sahlawi,71.0,False,False
+1993-05-02,Honduras,Mexico,Mexico,Luis Flores,44.0,False,False
+2011-06-07,United States,Canada,United States,Jozy Altidore,15.0,False,False
+1982-07-04,France,Northern Ireland,France,Alain Giresse,33.0,False,False
+2009-10-14,Liechtenstein,Wales,Wales,David Vaughan,16.0,False,False
+1924-06-08,Sweden,Netherlands,Netherlands,André le Fèvre,77.0,False,False
+1996-04-24,North Macedonia,Liechtenstein,North Macedonia,Boban Babunski,49.0,False,True
+2005-07-21,United States,Honduras,United States,John O'Brien,86.0,False,False
+1982-03-05,Libya,Ghana,Ghana,Opoku Nti,89.0,False,False
+1953-10-28,Republic of Ireland,Luxembourg,Republic of Ireland,Tommy Eglington,59.0,False,False
+1997-04-27,Ghana,Gabon,Ghana,Mohammed Gargo,64.0,False,True
+2021-03-30,Belize,Turks and Caicos Islands,Belize,Deon McCaulay,90.0,False,False
+1996-05-12,Haiti,Grenada,Haiti,Golman Pierre,58.0,False,False
+2015-01-31,Equatorial Guinea,Tunisia,Tunisia,Ahmed Akaïchi,70.0,False,False
+2022-06-14,Netherlands,Wales,Wales,Brennan Johnson,26.0,False,False
+2025-10-10,Gambia,Gabon,Gabon,Pierre-Emerick Aubameyang,20.0,False,False
+1969-05-21,Germany,Cyprus,Germany,Gerd Müller,3.0,False,False
+1991-07-14,Chile,Paraguay,Chile,Iván Zamorano,15.0,False,False
+2022-06-02,Serbia,Norway,INVALID_TEAM,Erling Haaland,26.0,False,False
+2005-07-12,Canada,Cuba,Cuba,Alain Cervantes,90.0,False,False
+2012-06-08,Jamaica,Guatemala,Jamaica,Demar Phillips,40.0,False,False
+2021-10-08,Algeria,Niger,Niger,Daniel Sosah,50.0,False,False
+1961-04-30,Netherlands,Hungary,Hungary,Lajos Tichy,36.0,False,False
+2023-11-17,Zambia,Congo,Zambia,Fashion Sakala,69.0,False,False
+1972-12-10,Turkey,Luxembourg,Turkey,Osman Arpacıoğlu,39.0,False,False
+1985-11-10,Israel,New Zealand,INVALID_TEAM,Zahi Armeli,85.0,False,False
+1982-06-25,England,Kuwait,England,Trevor Francis,27.0,False,False
+2023-11-21,Philippines,Indonesia,Indonesia,Saddil Ramdani,70.0,False,False
+1979-10-17,Scotland,Austria,Scotland,Archie Gemmill,75.0,False,False
+2025-09-09,Costa Rica,Haiti,Costa Rica,Alonso Martínez,35.0,False,False
+2013-03-24,Ghana,Sudan,Ghana,Mubarak Wakaso,38.0,False,False
+1949-04-20,Ecuador,Peru,Peru,Víctor Pedraza,85.0,False,False
+2003-02-12,Serbia,Azerbaijan,Azerbaijan,Gurban Gurbanov,58.0,False,False
+2022-12-17,Croatia,Morocco,Morocco,Achraf Dari,9.0,False,False
+1995-11-15,Cyprus,Belgium,Cyprus,Marios Agathokleous,18.0,False,False
+1938-06-05,Brazil,Poland,Brazil,Leônidas da Silva,18.0,False,False
+2017-03-25,Switzerland,Latvia,Switzerland,Josip Drmić,66.0,False,False
+1989-09-10,Paraguay,Ecuador,INVALID_TEAM,Roberto Cabañas,36.0,False,False
+2019-09-05,Romania,Spain,Spain,Sergio Ramos,29.0,False,True
+1989-05-17,Denmark,Greece,Denmark,Kim Vilfort,79.0,False,False
+1993-06-16,Iraq,Yemen,Iraq,Laith Hussein,80.0,False,False
+1975-04-30,Switzerland,Turkey,Switzerland,İsmail Arca,43.0,True,False
+2011-07-28,Myanmar,Oman,INVALID_TEAM,Ahmed Mubarak Al-Mahaijri,39.0,False,True
+2015-03-26,Turks and Caicos Islands,Saint Kitts and Nevis,Saint Kitts and Nevis,Joash Leader,29.0,False,False
+2001-07-23,Brazil,Honduras,Honduras,Juliano Belletti,57.0,True,False
+2011-06-05,Costa Rica,Cuba,Costa Rica,Marco Ureña,7.0,False,False
+1984-06-23,France,Portugal,Portugal,Rui Jordão,98.0,False,False
+2009-06-14,New Zealand,Spain,Spain,Cesc Fàbregas,24.0,False,False
+1993-05-26,Yemen,Iraq,Iraq,Ahmed Radhi,55.0,False,False
+2009-06-07,Algeria,Egypt,Algeria,Rafik Djebbour,77.0,False,False
+2018-06-14,Russia,Saudi Arabia,INVALID_TEAM,Aleksandr Golovin,90.0,False,False
+2000-10-16,China PR,Indonesia,INVALID_TEAM,Shen Si,7.0,False,True
+1982-06-14,Brazil,Russia,Brazil,Éder Aleixo de Assis,88.0,False,False
+2017-10-09,Finland,Turkey,Turkey,Cenk Tosun,57.0,False,False
+1957-07-03,Mexico,Canada,Mexico,Crescencio Gutiérrez,8.0,False,False
+2007-11-17,Argentina,Bolivia,Argentina,Juan Román Riquelme,56.0,False,False
+2000-03-19,Bermuda,British Virgin Islands,Bermuda,Stephen Astwood,61.0,False,False
+2024-06-06,Nepal,United Arab Emirates,United Arab Emirates,Harib Abdalla,14.0,False,False
+1957-11-10,Hungary,Norway,Hungary,Károly Sándor,12.0,False,False
+1991-02-27,Belgium,Luxembourg,Belgium,Jan Ceulemans,16.0,False,False
+1978-06-11,Iran,Peru,Peru,Teófilo Cubillas,79.0,False,False
+1997-08-20,Romania,North Macedonia,North Macedonia,Miroslav Gjokić,52.0,False,False
+1975-05-01,Luxembourg,Wales,INVALID_TEAM,Leighton James,32.0,False,False
+2016-10-11,Uzbekistan,China PR,Uzbekistan,Otabek Shukurov,85.0,False,False
+1981-05-03,Fiji,New Zealand,New Zealand,Brian Turner,85.0,False,False
+1953-11-11,England,Northern Ireland,Northern Ireland,Eddie McMorran,54.0,False,False
+2019-06-06,Cambodia,Pakistan,Cambodia,Sieng Chanthea,81.0,False,False
+2013-09-06,Germany,Austria,Germany,Thomas Müller,88.0,False,False
+2009-09-05,Slovakia,Czech Republic,Czech Republic,Daniel Pudil,68.0,False,False
+2013-03-24,Lesotho,Zambia,Lesotho,Litsepe Marabe,88.0,False,False
+2002-07-07,New Zealand,Papua New Guinea,Papua New Guinea,Joe Aisa,35.0,False,True
+2011-06-07,Azerbaijan,Germany,Azerbaijan,Murad Hüseynov,89.0,False,False
+1989-02-27,Bangladesh,Iran,INVALID_TEAM,Sheikh Mohammad Aslam,70.0,False,False
+1997-06-04,Kyrgyzstan,Iran,Iran,Farhad Majidi,68.0,False,False
+2004-06-20,Egypt,Ivory Coast,Ivory Coast,Aruna Dindane,22.0,False,False
+2024-06-11,Iraq,Vietnam,Iraq,Hussein Ali,12.0,False,False
+2004-07-31,South Korea,Iran,South Korea,Kim Nam-il,68.0,False,False
+2016-09-06,Sweden,Netherlands,Netherlands,Wesley Sneijder,67.0,False,False
+1963-03-14,Ecuador,Paraguay,INVALID_TEAM,Oppe Quiñónez,82.0,False,False
+2013-10-11,Netherlands,Hungary,Netherlands,Robin van Persie,16.0,False,False
+2008-06-22,Cuba,Antigua and Barbuda,Cuba,Yénier Márquez,69.0,False,False
+1990-06-19,Yugoslavia,United Arab Emirates,United Arab Emirates,Ali Thani Jumaa,22.0,False,False
+1996-06-13,Bulgaria,Romania,INVALID_TEAM,Hristo Stoichkov,3.0,False,False
+2015-10-13,Peru,Chile,INVALID_TEAM,Eduardo Vargas,41.0,False,False
+1917-10-03,Argentina,Brazil,Argentina,Alberto Ohaco,58.0,False,True
+2019-07-10,Nigeria,South Africa,Nigeria,Samuel Chukwueze,27.0,False,False
+2005-06-18,Gabon,Rwanda,INVALID_TEAM,Dieudonné Londo,55.0,False,False
+2001-04-30,Oman,Laos,Oman,Hani Al-Dhabit,45.0,False,False
+1980-10-11,Cyprus,France,France,Michel Platini,23.0,False,False
+2011-11-11,Qatar,Indonesia,Qatar,Sebastián Soria,90.0,False,False
+2002-06-06,Denmark,Senegal,Denmark,Jon Dahl Tomasson,16.0,False,True
+1991-06-30,Jamaica,Honduras,Honduras,Luis Enrique Cálix,27.0,False,False
+1997-10-11,Malta,Serbia,Serbia,Predrag Mijatović,55.0,False,False
+1999-03-31,San Marino,Spain,Spain,Joseba Etxeberria,72.0,False,False
+1997-03-31,Luxembourg,Israel,Israel,Tal Banin,56.0,False,True
+2019-06-20,Nicaragua,Haiti,Haiti,Steeven Saba,22.0,False,False
+1997-09-24,Moldova,Georgia,INVALID_TEAM,Temur Ketsbaia,10.0,False,False
+2025-09-05,Uganda,Mozambique,Uganda,Rogers Mato,84.0,False,False
+2016-11-11,Slovakia,Lithuania,Slovakia,Martin Škrtel,36.0,False,False
+1998-06-17,Italy,Cameroon,Italy,Christian Vieri,75.0,False,False
+2005-06-15,Germany,Australia,Germany,Per Mertesacker,23.0,False,False
+1999-06-05,Latvia,Slovenia,Slovenia,Zlatko Zahovič,27.0,False,False
+2023-09-07,Slovenia,Northern Ireland,Slovenia,Jonny Evans,17.0,True,False
+2010-06-20,Italy,New Zealand,New Zealand,Shane Smeltz,7.0,False,False
+2013-10-12,Burkina Faso,Algeria,Algeria,Carl Medjani,68.0,False,False
+2007-07-08,Argentina,Peru,Argentina,Lionel Messi,61.0,False,False
+2014-06-17,Russia,South Korea,South Korea,Lee Keun-ho,68.0,False,False
+1974-06-15,Poland,Argentina,Argentina,Carlos Babington,66.0,False,False
+1971-11-10,England,Switzerland,INVALID_TEAM,Karl Odermatt,26.0,False,False
+2015-10-11,Poland,Republic of Ireland,INVALID_TEAM,Jonathan Walters,16.0,False,True
+1997-04-02,Bolivia,Argentina,Argentina,Néstor Gorosito,41.0,False,True
+2014-06-19,Colombia,Ivory Coast,Ivory Coast,Gervinho,73.0,False,False
+1997-08-20,Ecuador,Paraguay,Paraguay,Richard Báez,5.0,False,False
+1989-07-06,Chile,Uruguay,INVALID_TEAM,Rubén Sosa,44.0,False,False
+2023-10-12,Myanmar,Macau,Myanmar,Lwin Moe Aung,90.0,False,False
+2016-10-11,Saudi Arabia,United Arab Emirates,Saudi Arabia,Yahya Al-Shehri,90.0,False,False
+2009-03-28,Moldova,Switzerland,Switzerland,Gelson Fernandes,90.0,False,False
+2021-10-12,Israel,Moldova,Israel,Eran Zahavi,28.0,False,False
+1982-06-21,France,Kuwait,France,Didier Six,48.0,False,False
+1976-10-09,Switzerland,Sweden,INVALID_TEAM,Thomas Sjöberg,73.0,False,False
+2023-06-20,Bulgaria,Serbia,Serbia,Darko Lazović,90.0,False,False
+2000-04-09,Libya,Mali,Libya,Ahmed Al Masli,56.0,False,False
+1989-04-12,Hungary,Malta,Malta,Carmel Busuttil,7.0,False,False
+2025-09-07,Lithuania,Netherlands,Lithuania,Gvidas Gineitis,36.0,False,False
+1999-10-09,Latvia,Norway,Norway,Ole Gunnar Solskjær,51.0,False,False
+2010-09-03,Portugal,Cyprus,Portugal,Raul Meireles,29.0,False,False
+2008-02-06,Australia,Qatar,INVALID_TEAM,Tim Cahill,17.0,False,False
+2002-06-05,Germany,Republic of Ireland,Germany,Miroslav Klose,19.0,False,False
+2012-06-17,Denmark,Germany,Germany,Lukas Podolski,19.0,False,False
+2004-10-12,Australia,Solomon Islands,Australia,Archie Thompson,79.0,False,False
+1958-06-29,Sweden,Brazil,Sweden,Agne Simonsson,80.0,False,False
+2008-10-15,Bosnia and Herzegovina,Armenia,Bosnia and Herzegovina,Zlatan Muslimović,89.0,False,False
+2019-06-16,Costa Rica,Nicaragua,Costa Rica,Celso Borges,19.0,False,False
+2004-10-09,Colombia,Paraguay,Colombia,Freddy Grisales,17.0,False,False
+1996-01-14,Ivory Coast,Ghana,Ghana,Tony Yeboah,20.0,False,False
+2023-11-18,Armenia,Wales,Wales,Nair Tiknizyan,45.0,True,False
+2000-10-08,Saint Vincent and the Grenadines,El Salvador,El Salvador,Daniel Velasquez,3.0,False,False
+2023-10-13,Republic of Ireland,Greece,Greece,Giorgos Giakoumakis,20.0,False,False
+1969-09-10,Norway,France,France,Hervé Revelli,48.0,False,False
+1956-09-15,South Korea,Vietnam Republic,Vietnam Republic,Trải Văn Đào,20.0,False,False
+1996-06-11,Italy,Russia,Italy,Pierluigi Casiraghi,52.0,False,False
+1993-10-13,Sweden,Finland,Finland,Jari Litmanen,60.0,False,False
+2020-12-04,Qatar,Bangladesh,Qatar,Almoez Ali,78.0,False,False
+2001-04-09,Australia,Tonga,Australia,Scott Chipperfield,83.0,False,False
+1997-08-24,Uzbekistan,Yemen,Yemen,Mohammed Zughair,30.0,False,False
+2002-06-10,South Korea,United States,INVALID_TEAM,Ahn Jung-hwan,78.0,False,False
+2014-06-23,Netherlands,Chile,Netherlands,Leroy Fer,77.0,False,False
+2005-03-30,Panama,Mexico,Mexico,Ramón Morales,26.0,False,False
+1988-03-23,Algeria,Nigeria,Algeria,Rachid Maâtar,86.0,False,False
+1998-02-11,South Africa,Ivory Coast,Ivory Coast,Ahmed Ouattara,88.0,False,False
+1979-09-05,Iceland,Netherlands,Netherlands,Willy van de Kerkhof,71.0,False,False
+2009-07-11,Honduras,Grenada,Honduras,Melvin Valladares,56.0,False,False
+1994-03-28,Egypt,Gabon,Egypt,Bashir Abdel Samad,55.0,False,False
+2007-03-28,Republic of Ireland,Slovakia,Republic of Ireland,Kevin Doyle,13.0,False,False
+2008-10-11,Morocco,Mauritania,Morocco,Youssef Safri,35.0,False,True
+2024-06-06,Mauritania,Sudan,Sudan,Aly Abeid,29.0,True,False
+2001-05-28,Thailand,Pakistan,Thailand,Kiatisuk Senamuang,10.0,False,False
+2020-09-03,Moldova,Kosovo,Kosovo,Benjamin Kololli,71.0,False,False
+1995-11-15,Greece,Faroe Islands,INVALID_TEAM,Alexis Alexandris,58.0,False,False
+1959-12-13,France,Austria,France,Just Fontaine,18.0,False,False
+2012-06-10,Ethiopia,Central African Republic,Ethiopia,Saladin Said,36.0,False,False
+2023-09-12,Italy,Ukraine,Italy,Davide Frattesi,29.0,False,False
+2024-01-14,United Arab Emirates,Hong Kong,United Arab Emirates,Zayed Sultan,52.0,False,False
+2024-09-05,Argentina,Chile,INVALID_TEAM,Julián Alvarez,84.0,False,False
+2024-06-05,Sierra Leone,Djibouti,Sierra Leone,Augustus Kargbo,51.0,False,False
+1957-08-15,Finland,Russia,Russia,Anatoli Ilyin,60.0,False,False
+2024-11-14,Kazakhstan,Austria,Austria,Michael Gregoritsch,25.0,False,False
+1961-08-23,Norway,Russia,Russia,Slava Metreveli,76.0,False,False
+2021-09-06,Liberia,Central African Republic,Liberia,Kpah Sherman,86.0,False,False
+1979-05-22,Switzerland,Iceland,Switzerland,Herbert Hermann,27.0,False,False
+2011-10-11,Sweden,Netherlands,Netherlands,Dirk Kuyt,50.0,False,False
+2003-03-29,Wales,Azerbaijan,Wales,Gary Speed,40.0,False,False
+2022-06-14,Germany,Italy,Germany,Thomas Müller,51.0,False,False
+2016-11-13,Guinea,DR Congo,DR Congo,Yannick Bolasie,57.0,False,False
+2025-03-24,Liberia,São Tomé and Príncipe,Liberia,Nicholas Andrews,4.0,False,False
+1979-08-08,Venezuela,Chile,Chile,Jorge Peredo,81.0,False,False
+2020-11-14,Sweden,Croatia,Sweden,Marcus Danielson,45.0,False,False
+2025-03-21,Morocco,Niger,Niger,Youssouf Oumarou,47.0,False,False
+1934-04-25,Austria,Bulgaria,Austria,Johann Horvath,33.0,False,False
+2001-05-03,Turkmenistan,Uzbekistan,Turkmenistan,Wladimir Baýramow,42.0,False,False
+2024-10-15,China PR,Indonesia,Indonesia,Thom Haye,86.0,False,False
+2019-11-14,Albania,Andorra,Andorra,Cristian Martínez,18.0,False,False
+1995-09-06,France,Azerbaijan,France,Youri Djorkaeff,17.0,False,False
+2010-09-07,Albania,Luxembourg,Albania,Hamdi Salihi,37.0,False,False
+2013-10-15,Israel,Northern Ireland,Northern Ireland,Steven Davis,72.0,False,False
+2010-06-27,Argentina,Mexico,Argentina,Gonzalo Higuaín,33.0,False,False
+1933-06-11,Sweden,Estonia,Estonia,Leonhard Kass,47.0,False,False
+2023-09-11,Portugal,Luxembourg,Portugal,Gonçalo Ramos,18.0,False,False
+1981-10-31,Hungary,Norway,Norway,Tom Lund,35.0,False,False
+1975-05-01,Luxembourg,Wales,Wales,Gil Reece,24.0,False,False
+2017-09-01,Cape Verde,South Africa,South Africa,Tokelo Rantie,14.0,False,False
+1962-11-01,Spain,Romania,Spain,Ion Nunweiller,81.0,True,False
+2001-03-24,Spain,Liechtenstein,Spain,Fernando Hierro,55.0,False,True
+1999-08-04,Mexico,Brazil,INVALID_TEAM,José Manuel Abundis,28.0,False,False
+2021-09-01,Norway,Netherlands,Netherlands,Davy Klaassen,37.0,False,False
+2006-06-18,France,South Korea,South Korea,Park Ji-sung,81.0,False,False
+1994-07-04,Netherlands,Republic of Ireland,Netherlands,Dennis Bergkamp,11.0,False,False
+2021-06-23,Ecuador,Peru,Peru,Gianluca Lapadula,49.0,False,False
+2015-11-13,Guatemala,Trinidad and Tobago,Guatemala,Carlos Mejía,90.0,False,False
+1960-09-11,Costa Rica,Honduras,Costa Rica,Walter Pearson,85.0,False,False
+2002-01-25,Liberia,Algeria,Liberia,Kelvin Sebwe,72.0,False,False
+1996-12-14,North Macedonia,Romania,Romania,Gheorghe Popescu,36.0,False,False
+1965-10-27,Wales,Russia,Wales,Ivor Allchurch,77.0,False,False
+2021-03-24,Estonia,Czech Republic,INVALID_TEAM,Rauno Sappinen,12.0,False,False
+2009-10-14,France,Austria,France,Thierry Henry,26.0,False,True
+1993-05-09,Canada,Mexico,Mexico,Francisco Javier Cruz,84.0,False,False
+1997-12-13,South Africa,Czech Republic,South Africa,Helman Mkhalele,86.0,False,False
+2000-03-05,Barbados,Grenada,Grenada,Anthony Modeste,77.0,False,False
+1967-03-14,Trinidad and Tobago,Guatemala,Guatemala,Jorge Roldán,35.0,False,False
+2025-09-04,São Tomé and Príncipe,Equatorial Guinea,Equatorial Guinea,Iban Salvador,61.0,False,False
+2005-09-07,Costa Rica,Trinidad and Tobago,Costa Rica,Álvaro Saborío,15.0,False,False
+2021-03-28,Israel,Scotland,Scotland,Ryan Fraser,56.0,False,False
+1959-03-26,Bolivia,Chile,INVALID_TEAM,Leonel Sánchez,89.0,False,False
+1963-03-23,El Salvador,Nicaragua,Nicaragua,Armando Mendieta,89.0,False,False
+1996-09-18,Czech Republic,Malta,Czech Republic,Patrik Berger,63.0,False,True
+1993-07-07,Taiwan,Oman,Oman,Mohammed Abdul Noor,15.0,False,False
+2008-10-15,Bosnia and Herzegovina,Armenia,Armenia,Vahagn Minasyan,85.0,False,False
+1989-07-02,North Korea,Hong Kong,Hong Kong,Tim Bredbury,23.0,False,False
+2008-06-15,Turkey,Czech Republic,Turkey,Arda Turan,75.0,False,False
+2022-01-28,Colombia,Peru,Peru,Edison Flores,85.0,False,False
+2008-09-06,Mauritius,Tanzania,Tanzania,Shadrack Nsajigwa,12.0,False,False
+1997-06-16,Brazil,Mexico,Mexico,Luis Hernández,31.0,False,False
+1997-04-02,Paraguay,Colombia,Paraguay,Hugo Galeano,30.0,True,False
+2001-03-24,Andorra,Netherlands,Netherlands,Pierre van Hooijdonk,70.0,False,False
+2015-01-14,North Korea,Saudi Arabia,Saudi Arabia,Mohammad Al-Sahlawi,52.0,False,False
+1996-11-10,Guinea,Kenya,Guinea,Fodé Camara,34.0,False,False
+2004-06-19,Saint Kitts and Nevis,Barbados,Saint Kitts and Nevis,Darryl Gomez,16.0,False,False
+2004-08-06,Iran,Bahrain,INVALID_TEAM,Javad Nekounam,9.0,False,False
+2024-06-28,Paraguay,Brazil,Brazil,Vinícius Júnior,45.0,False,False
+1989-11-15,Malta,Republic of Ireland,INVALID_TEAM,John Aldridge,31.0,False,False
+2000-06-21,Serbia,Spain,Serbia,Slobodan Komljenović,75.0,False,False
+1994-11-16,Finland,Faroe Islands,Finland,Mixu Paatelainen,85.0,False,False
+1966-07-16,England,Mexico,England,Bobby Charlton,37.0,False,False
+1992-06-07,New Zealand,Fiji,New Zealand,Billy Wright,50.0,False,False
+2001-11-07,Ecuador,Uruguay,Ecuador,Iván Kaviedes,72.0,False,False
+2015-03-29,Cayman Islands,Belize,Cayman Islands,Mark Ebanks,5.0,False,False
+2002-09-07,Cyprus,France,France,Djibril Cissé,39.0,False,False
+2002-07-08,Australia,New Caledonia,Australia,Damian Mori,34.0,False,False
+2017-07-12,Panama,Nicaragua,Panama,Gabriel Torres,57.0,False,False
+2005-03-27,Brazil,Peru,Brazil,Kaká,74.0,False,False
+2012-06-08,Costa Rica,El Salvador,El Salvador,Osael Romero,53.0,False,False
+1995-03-29,Bulgaria,Wales,Wales,Dean Saunders,83.0,False,False
+2022-09-21,Scotland,Ukraine,INVALID_TEAM,Lyndon Dykes,80.0,False,False
+2007-07-10,Uruguay,Brazil,Uruguay,Sebastián Abreu,69.0,False,False
+2016-03-25,Saint Vincent and the Grenadines,Trinidad and Tobago,Saint Vincent and the Grenadines,Shandel Samuel,77.0,False,False
+2022-09-26,England,Germany,Germany,Kai Havertz,87.0,False,False
+2009-06-06,Serbia,Austria,Serbia,Nenad Milijaš,7.0,False,True
+1973-04-29,Hungary,Austria,Hungary,László Bálint,69.0,False,False
+2021-03-30,Japan,Mongolia,Japan,Sho Inagaki,68.0,False,False
+1967-12-23,Italy,Switzerland,Italy,Angelo Domenghini,45.0,False,False
+2006-01-20,Egypt,Libya,Egypt,Mohamed Aboutrika,22.0,False,False
+2008-06-20,Algeria,Gambia,Algeria,Antar Yahia,33.0,False,False
+1967-10-22,Spain,Czechoslovakia,Spain,José Eulogio Gárate,61.0,False,False
+1977-03-05,Thailand,Hong Kong,Hong Kong,Chung Chor Wai,81.0,False,False
+1993-07-25,Venezuela,Uruguay,Uruguay,José Oscar Herrera,59.0,False,False
+1924-05-29,Sweden,Belgium,Sweden,Rudolf Kock,77.0,False,False
+1965-04-06,Costa Rica,Mexico,Mexico,Felipe Ruvalcaba,45.0,False,False
+2013-06-07,Austria,Sweden,Austria,Marc Janko,32.0,False,False
+1991-06-05,Switzerland,San Marino,INVALID_TEAM,Marc Hottiger,13.0,False,False
+2021-09-05,Romania,Liechtenstein,Romania,Cristian Manea,18.0,False,False
+1996-11-01,Australia,Tahiti,Australia,Robbie Hooker,11.0,False,False
+1993-09-08,Finland,France,INVALID_TEAM,Jean-Pierre Papin,55.0,False,True
+1930-07-22,Argentina,Chile,Argentina,Guillermo Stábile,13.0,False,False
+2021-10-07,Mexico,Canada,Canada,Jonathan Osorio,42.0,False,False
+2003-03-29,France,Malta,France,Thierry Henry,54.0,False,False
+1919-05-22,Argentina,Chile,Argentina,Edwin Clarcke,10.0,False,False
+2000-06-17,Haiti,Honduras,Honduras,Julio César de León,87.0,False,False
+2011-09-02,United Arab Emirates,Kuwait,Kuwait,Yousef Nasser,65.0,False,False
+2022-01-18,Ghana,Comoros,Ghana,Alexander Djiku,77.0,False,False
+2002-02-02,United States,Costa Rica,United States,Jeff Agoos,63.0,False,False
+2006-09-02,Romania,Bulgaria,Romania,Laurenţiu Roşu,40.0,False,False
+2021-09-01,Turkey,Montenegro,INVALID_TEAM,Yusuf Yazıcı,31.0,False,False
+1935-08-21,Lithuania,Latvia,Latvia,Iļja Vestermans,75.0,False,False
+2004-06-30,Portugal,Netherlands,INVALID_TEAM,Maniche,58.0,False,False
+2016-11-11,Northern Ireland,Azerbaijan,Northern Ireland,Conor McLaughlin,66.0,False,False
+1959-03-29,Brazil,Paraguay,Paraguay,Silvio Parodi,4.0,False,False
+2025-06-04,Dominica,British Virgin Islands,Dominica,Troy Jules,35.0,False,False
+1938-06-16,Hungary,Sweden,Hungary,Gyula Zsengellér,39.0,False,False
+1991-10-16,Poland,Republic of Ireland,Poland,Jan Urban,86.0,False,False
+2003-03-29,Georgia,Republic of Ireland,Republic of Ireland,Gary Doherty,84.0,False,False
+2004-05-10,Solomon Islands,Tonga,Solomon Islands,Henry Fa'arodo,77.0,False,False
+1970-06-03,Germany,Morocco,Morocco,Houmane Jarir,21.0,False,False
+1965-01-24,Portugal,Turkey,Portugal,Jaime Graça,52.0,False,False
+1949-12-11,France,Yugoslavia,Yugoslavia,Prvoslav Mihajlović,12.0,False,False
+2023-07-04,Costa Rica,Martinique,Martinique,Jonathan Mexique,90.0,False,False
+1982-07-04,France,Northern Ireland,France,Dominique Rocheteau,46.0,False,False
+2025-03-20,Ukraine,Belgium,Ukraine,Illya Zabarnyi,78.0,False,False
+1977-03-07,Thailand,Indonesia,Indonesia,Junaedi Abdillah,70.0,False,False
+1983-08-21,Bolivia,Peru,Peru,Franco Navarro,89.0,False,False
+2019-07-06,Nigeria,Cameroon,Nigeria,Odion Ighalo,63.0,False,False
+1993-04-28,Portugal,Scotland,Portugal,Rui Barros,5.0,False,False
+2008-10-11,Ghana,Lesotho,Ghana,Matthew Amoah,67.0,False,False
+2021-11-13,Turkey,Gibraltar,Turkey,Serdar Dursun,81.0,False,False
+2019-11-14,Kuwait,Taiwan,Kuwait,Yousef Nasser,22.0,False,False
+2008-10-12,Uganda,Benin,Uganda,Geofrey Massa,53.0,False,False
+2001-04-11,Samoa,Fiji,Fiji,Ul Radike Mateiwai,5.0,False,False
+1984-10-17,Poland,Greece,Poland,Włodzimierz Smolarek,62.0,False,False
+2011-07-28,India,United Arab Emirates,India,Jeje Lalpekhlua,74.0,False,False
+2010-10-12,Azerbaijan,Turkey,Azerbaijan,Rashad Sadygov,38.0,False,False
+1961-01-22,Morocco,Tunisia,INVALID_TEAM,Abdallah Azhar,36.0,False,False
+1966-10-22,France,Poland,France,Georges Lech,85.0,False,False
+2009-09-05,Ukraine,Andorra,INVALID_TEAM,Artem Milevskyi,45.0,False,False
+2004-01-24,Tunisia,Rwanda,INVALID_TEAM,João Elias,41.0,False,False
+2007-10-17,Azerbaijan,Serbia,Azerbaijan,Samir Aliyev,26.0,False,False
+1958-06-28,France,Germany,France,Just Fontaine,89.0,False,False
+2019-09-10,Moldova,Turkey,Turkey,Deniz Türüç,57.0,False,False
+1975-10-12,Spain,Denmark,Spain,José Luis Capón,85.0,False,False
+1993-07-18,Venezuela,Bolivia,Bolivia,Luis Ramallo,37.0,False,False
+2001-04-16,Iraq,Kazakhstan,Iraq,Abdul-Wahab Abu Al-Hail,31.0,False,True
+1978-06-11,Netherlands,Scotland,Scotland,Kenny Dalglish,45.0,False,False
+2022-06-11,Ukraine,Armenia,INVALID_TEAM,Ruslan Malinovskyi,61.0,False,False
+2023-10-13,Austria,Belgium,Austria,Konrad Laimer,72.0,False,False
+1971-05-12,Portugal,Denmark,Portugal,Eusébio,42.0,False,False
+2020-10-08,Paraguay,Peru,INVALID_TEAM,André Carrillo,85.0,False,False
+2008-06-14,Chad,Congo,Chad,Hilaire Kédigui,40.0,False,False
+2025-12-27,Nigeria,Tunisia,Nigeria,Victor Osimhen,44.0,False,False
+2004-09-08,Sri Lanka,Indonesia,Sri Lanka,Chandradasa Karunaratne,82.0,False,False
+1961-11-04,Italy,Israel,Italy,Omar Sivori,88.0,False,False
+2001-10-07,Bosnia and Herzegovina,Liechtenstein,Bosnia and Herzegovina,Nermin Šabić,69.0,False,False
+1960-03-27,Austria,France,France,Bernard Rahis,59.0,False,False
+2009-03-28,North Korea,United Arab Emirates,North Korea,Pak Nam-Chol,51.0,False,False
+2006-10-07,Czech Republic,San Marino,Czech Republic,Jan Koller,52.0,False,False
+2001-05-18,Syria,Oman,Oman,Mohammed Khamis Al-Araimi,35.0,False,False
+2019-06-11,Kazakhstan,San Marino,Kazakhstan,Maxim Fedin,62.0,False,False
+2024-06-22,Turkey,Portugal,Portugal,Bruno Fernandes,56.0,False,False
+2008-09-06,Norway,Iceland,Norway,Steffen Iversen,36.0,False,True
+1963-02-27,France,England,France,Maryan Wisniewski,75.0,False,False
+1973-04-29,Hungary,Austria,Austria,Kurt Jara,28.0,False,False
+2021-10-12,Syria,Lebanon,INVALID_TEAM,Omar Al Somah,64.0,False,False
+1968-05-19,Iran,Israel,Iran,Parviz Ghelichkhani,87.0,False,False
+2023-11-18,Israel,Romania,Romania,Ianis Hagi,63.0,False,False
+2022-11-30,Saudi Arabia,Mexico,Mexico,Luis Chávez,52.0,False,False
+2025-03-23,Spain,Netherlands,Netherlands,Xavi Simons,109.0,False,True
+2023-11-21,Hong Kong,Turkmenistan,Turkmenistan,Ruslan Mingazow,36.0,False,False
+2023-11-16,Azerbaijan,Sweden,Azerbaijan,Emin Mahmudov,89.0,False,False
+2024-01-23,Gambia,Cameroon,Cameroon,Christopher Wooh,90.0,False,False
+2009-11-14,Egypt,Algeria,Egypt,Emad Moteab,90.0,False,False
+2002-06-08,Italy,Croatia,INVALID_TEAM,Christian Vieri,55.0,False,False
+2017-08-31,Cyprus,Bosnia and Herzegovina,Cyprus,Demetris Christofi,65.0,False,False
+1941-02-09,Ecuador,Uruguay,Uruguay,Ismael Rivero,9.0,False,False
+2013-10-15,Serbia,North Macedonia,Serbia,Dušan Tadić,54.0,False,False
+2013-07-20,Mexico,Trinidad and Tobago,Mexico,Raúl Jiménez,84.0,False,False
+1972-11-15,Republic of Ireland,France,Republic of Ireland,Terry Conroy,27.0,False,False
+2010-06-27,Argentina,Mexico,Argentina,Carlos Tevez,52.0,False,False
+1982-03-16,Algeria,Ghana,Algeria,Djamel Zidane,29.0,False,False
+2013-10-12,Ivory Coast,Senegal,INVALID_TEAM,Didier Drogba,3.0,False,True
+1972-03-02,Mali,DR Congo,Mali,Fantamady Keita,48.0,False,False
+1997-10-11,Switzerland,Azerbaijan,INVALID_TEAM,Kubilay Türkyilmaz,13.0,False,False
+1922-10-08,Argentina,Uruguay,Uruguay,Felipe Buffoni,43.0,False,False
+1996-11-10,Turkey,San Marino,Turkey,Oktay Derelioğlu,25.0,False,False
+2007-10-17,Brazil,Ecuador,Brazil,Kaká,85.0,False,False
+2022-06-14,Bosnia and Herzegovina,Finland,Finland,Benjamin Källman,18.0,False,False
+2014-06-22,United States,Portugal,United States,Jermaine Jones,64.0,False,False
+2004-05-12,American Samoa,Vanuatu,Vanuatu,Moise Poida,55.0,False,False
+1992-11-02,China PR,Qatar,China PR,Peng Weiguo,58.0,False,False
+2000-11-24,Iran,Guam,Iran,Farhad Majidi,12.0,False,False
+2007-10-28,Tajikistan,Bangladesh,Tajikistan,Numondzhon Khakimov,76.0,False,True
+2009-10-10,Mexico,El Salvador,El Salvador,Julio Enrique Martínez,89.0,False,False
+2007-09-12,Slovakia,Wales,INVALID_TEAM,Freddy Eastwood,22.0,False,False
+2022-06-04,Turkey,Faroe Islands,Turkey,Merih Demiral,85.0,False,False
+2015-09-08,Belize,Canada,Canada,Will Johnson,45.0,False,False
+1949-04-27,Chile,Paraguay,Chile,Ulises Ramos,72.0,False,False
+2006-09-06,Norway,Moldova,Norway,Steffen Iversen,79.0,False,False
+2024-09-05,Northern Ireland,Luxembourg,Northern Ireland,Paddy McNair,11.0,False,False
+1962-01-18,Egypt,Uganda,Uganda,John Bunyenyezi,16.0,False,False
+2012-09-11,Portugal,Azerbaijan,Portugal,Bruno Alves,88.0,False,False
+2011-10-07,Armenia,North Macedonia,North Macedonia,Vanče Šikov,86.0,False,False
+2018-11-20,Scotland,Israel,Israel,Eran Zahavi,75.0,False,False
+1983-09-01,Brazil,Ecuador,Brazil,Renato Gaúcho,12.0,False,False
+1983-09-21,Portugal,Finland,Portugal,Jukka Ikäläinen,47.0,True,False
+2000-06-28,France,Portugal,France,Zinedine Zidane,117.0,False,False
+2001-09-05,Finland,Greece,Finland,Mikael Forssell,14.0,False,False
+1957-10-27,German DR,Czechoslovakia,German DR,Helmut Müller,35.0,False,False
+1993-07-04,Taiwan,Iran,Iran,Hamid Estili,74.0,False,False
+2011-06-29,Vietnam,Macau,INVALID_TEAM,Lê Công Vinh,20.0,False,False
+1995-11-15,Sweden,Turkey,Sweden,Niclas Alexandersson,24.0,False,False
+2015-10-12,Sweden,Moldova,INVALID_TEAM,Erkan Zengin,47.0,False,False
+1999-09-08,Malta,Republic of Ireland,Republic of Ireland,Steve Staunton,72.0,False,False
+2008-09-05,Djibouti,Malawi,Malawi,Moses Chavula,60.0,False,False
+1997-05-16,Yemen,Cambodia,Yemen,Omar Al Ariki,4.0,False,False
+1997-12-17,Uruguay,South Africa,South Africa,Pollen Ndlanya,77.0,False,False
+2025-10-09,Nicaragua,Haiti,INVALID_TEAM,Danley Jean Jacques,35.0,False,False
+2000-09-02,Andorra,Cyprus,Andorra,Ildefons Lima,52.0,False,False
+2015-10-13,Belgium,Israel,Belgium,Kevin De Bruyne,78.0,False,False
+2001-04-27,Uzbekistan,Jordan,Uzbekistan,Nikolay Shirshov,65.0,False,False
+2006-06-26,Italy,Australia,Italy,Francesco Totti,90.0,False,True
+2010-09-07,Italy,Faroe Islands,Italy,Alberto Gilardino,11.0,False,False
+2014-06-16,Germany,Portugal,Germany,Thomas Müller,45.0,False,False
+2019-01-09,Uzbekistan,Oman,Uzbekistan,Eldor Shomurodov,85.0,False,False
+1982-07-11,Italy,Germany,Italy,Paolo Rossi,57.0,False,False
+2009-10-10,Honduras,United States,United States,Conor Casey,66.0,False,False
+2019-03-25,Montenegro,England,England,Harry Kane,71.0,False,False
+2001-04-23,Kazakhstan,Macau,INVALID_TEAM,Igor Avdeyev,51.0,False,False
+2001-04-25,Latvia,San Marino,San Marino,Nicola Albani,59.0,False,False
+2024-06-09,Montserrat,Panama,INVALID_TEAM,Kaleem Simon,49.0,False,False
+2014-07-04,Brazil,Colombia,Colombia,James Rodríguez,80.0,False,True
+2023-11-20,San Marino,Finland,INVALID_TEAM,Filippo Berardi,90.0,False,True
+1976-10-10,Ghana,Guinea,Guinea,Youssuf Camara,52.0,False,False
+2015-03-29,Portugal,Serbia,Portugal,Ricardo Carvalho,10.0,False,False
+1958-11-02,Romania,Turkey,Romania,Nicolae Oaidă,62.0,False,False
+2023-10-13,Austria,Belgium,Austria,Marcel Sabitzer,84.0,False,True
+2008-06-08,Zimbabwe,Namibia,Zimbabwe,Gilbert Mushangazhike,27.0,False,False
+2003-06-23,Brazil,Turkey,Brazil,Adriano,23.0,False,False
+2008-10-12,Venezuela,Brazil,Brazil,Adriano,19.0,False,False
+1965-04-06,Guatemala,Curaçao,INVALID_TEAM,Edwin Loran,26.0,False,False
+2019-10-10,Japan,Mongolia,Japan,Daichi Kamada,82.0,False,False
+2001-02-25,Liberia,Sierra Leone,Liberia,Zizi Roberts,65.0,False,False
+1982-06-21,France,Kuwait,INVALID_TEAM,Michel Platini,43.0,False,False
+1992-06-26,Denmark,Germany,Denmark,Kim Vilfort,78.0,False,False
+2011-11-15,Congo,São Tomé and Príncipe,Congo,Francis N'Ganga,56.0,False,False
+2008-09-06,Moldova,Latvia,INVALID_TEAM,Vitālijs Astafjevs,22.0,False,False
+2022-06-04,Italy,Germany,Italy,Lorenzo Pellegrini,70.0,False,False
+1988-06-11,Denmark,Spain,Spain,Emilio Butragueño,53.0,False,False
+1964-05-24,Netherlands,Albania,Netherlands,Bennie Muller,52.0,False,False
+1993-04-04,Honduras,Canada,Honduras,Richardson Smith,41.0,False,True
+1982-03-10,Ethiopia,Zambia,Zambia,Geofrey Munshya,68.0,False,False
+1996-12-14,Cyprus,Bulgaria,Cyprus,Pambos Pittas,29.0,False,False
+1978-06-10,Mexico,Poland,Poland,Kazimierz Deyna,56.0,False,False
+2019-06-22,United States,Trinidad and Tobago,United States,Paul Arriola,78.0,False,False
+2019-11-19,Belgium,Cyprus,Belgium,Christian Benteke,16.0,False,False
+2013-07-21,United States,El Salvador,El Salvador,Rodolfo Zelaya,39.0,False,True
+2023-03-28,Wales,Latvia,Wales,Kieffer Moore,41.0,False,False
+2001-10-13,Oman,Uzbekistan,Uzbekistan,Nabil Ashoor,27.0,True,False

@@ -1,0 +1,60 @@
+# =============================================================================
+# Caddyfile — Public reverse proxy + auto-HTTPS for dsp.shanmu.me
+#
+# Routes:
+#   dsp.shanmu.me             → Streamlit main app
+#   dsp.shanmu.me/admin       → Admin portal (static cards page)
+#   mlflow.shanmu.me          → MLflow  (basic auth via nginx_proxy)
+#   grafana.shanmu.me         → Grafana (own login)
+#   airflow.shanmu.me         → Airflow (own login)
+#   datadocs.shanmu.me        → GX Data Docs (no auth)
+# =============================================================================
+
+{
+    email shanmugaperumal76@gmail.com
+}
+
+# ── Main app + admin portal ──────────────────────────────────────────────────
+dsp.shanmu.me {
+    encode gzip
+
+    # Static admin portal
+    handle_path /admin* {
+        root * /srv/admin
+        file_server
+    }
+
+    # Streamlit (everything else)
+    handle {
+        reverse_proxy streamlit:8501 {
+            header_up Host {host}
+            header_up X-Real-IP {remote}
+            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}
+
+# ── MLflow — through nginx_proxy which adds basic auth ───────────────────────
+mlflow.shanmu.me {
+    encode gzip
+    reverse_proxy nginx:5001
+}
+
+# ── Grafana — has its own login form ─────────────────────────────────────────
+grafana.shanmu.me {
+    encode gzip
+    reverse_proxy grafana:3000
+}
+
+# ── Airflow — has its own login form ─────────────────────────────────────────
+airflow.shanmu.me {
+    encode gzip
+    reverse_proxy airflow-webserver:8080
+}
+
+# ── GX Data Docs — public read-only ──────────────────────────────────────────
+datadocs.shanmu.me {
+    encode gzip
+    reverse_proxy nginx:8088
+}

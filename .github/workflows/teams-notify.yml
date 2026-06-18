@@ -100,6 +100,7 @@ jobs:
 
     steps:
       - name: Send Adaptive Card
+        continue-on-error: true
         env:
           WEBHOOK_URL:      ${{ secrets.WEBHOOK_URL }}
           CARD_TITLE:       ${{ inputs.card_title }}
@@ -229,9 +230,7 @@ jobs:
                   body = resp.read().decode()
                   print(f"Teams [{resp.status}]: {body[:200]}")
           except urllib.error.HTTPError as e:
-              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook HTTP {e.code} — {e.read().decode()[:200]}", file=sys.stderr)
           except Exception as e:
-              print(f"ERROR: {e}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook error — {e}", file=sys.stderr)
           PYEOF

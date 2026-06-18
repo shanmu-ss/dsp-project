@@ -1,6 +1,6 @@
 from airflow.sdk import dag, task
 from airflow.providers.postgres.hooks.postgres import PostgresHook
-from datetime import datetime
+from datetime import datetime, timedelta
 import requests
 import os
 import random
@@ -8,11 +8,33 @@ import great_expectations as gx
 import pandas as pd
 from io import StringIO
 
+from sentry_setup import sentry_on_failure
+
+# GX project lives under airflow/gx/gx/ (great_expectations.yml), mounted at
+# /opt/airflow/gx/gx inside Airflow and nginx containers.
+GX_PROJECT_ROOT = "/opt/airflow/gx/gx"
+DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/uncommitted/data_docs/local_site/index.html"
+
+
+# ---------------------------------------------------------------------------
+# Default task-level args
+#   - retries with exponential backoff (1 → 2 → 4 → 10 min cap)
+#   - on_failure_callback ships exceptions to Sentry
+# ---------------------------------------------------------------------------
+_DEFAULT_ARGS = {
+    "retries": 3,
+    "retry_delay": timedelta(minutes=1),
+    "retry_exponential_backoff": True,
+    "max_retry_delay": timedelta(minutes=10),
+    "on_failure_callback": sentry_on_failure,
+}
+
 
 @dag(
     schedule="*/1 * * * *",
     start_date=datetime(2026, 1, 1),
     catchup=False,
+    default_args=_DEFAULT_ARGS,
 )
 def ingestion_dag():
 
@@ -39,10 +61,8 @@ def ingestion_dag():
     def validate_data(data):
         df = pd.read_csv(StringIO(data["content"]))
 
-        GX_DIR = "/opt/airflow/gx"
-
         # File context is required to generate Data Docs
-        context = gx.get_context(mode="file", project_root_dir=GX_DIR)
+        context = gx.get_context(mode="file", project_root_dir=GX_PROJECT_ROOT)
 
         # Unique identifiers per file to avoid conflicts across DAG runs
         file_id = data["file_path"].replace(".csv", "").replace(" ", "_")
@@ -130,7 +150,7 @@ def ingestion_dag():
 
         # ── Build GX Data Docs ──────────────────────────────────────
         context.build_data_docs()
-        data_docs_path = f"{GX_DIR}/uncommitted/data_docs/local_site/index.html"
+        data_docs_path = DATA_DOCS_INDEX
         print(f"[GX] Data Docs generated at: {data_docs_path}")
 
         result_detail = list(results.run_results.values())[0]
