@@ -16,3 +16,6 @@ mlflow-skinny>=3.0.0,<4.0.0
 
 # Error tracking — wired in api/app/main.py via SENTRY_DSN env var
 sentry-sdk[fastapi]==2.18.0
+
+# Test coverage
+pytest-cov==6.2.1

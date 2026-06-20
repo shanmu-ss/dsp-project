@@ -292,12 +292,12 @@ jobs:
           python-version: "3.12"
           cache: "pip"
       - name: Install API dependencies
-        run: pip install -r api/requirements.txt pytest httpx
+        run: pip install -r api/requirements.txt pytest httpx pytest-cov
       - name: Run API unit tests
         working-directory: api
         env:
           DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
-        run: pytest tests/ -v
+        run: pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=60
 
 
   # ── 6. Test Streamlit ─────────────────────────────────────────────────────

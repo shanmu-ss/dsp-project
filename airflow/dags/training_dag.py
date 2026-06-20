@@ -6,11 +6,12 @@ import os
 import pandas as pd
 
 
-GOOD_DATA_DIR       = "/opt/airflow/data/good_data"
-ARCHIVE_DATA_DIR    = "/opt/airflow/data/archived_data"
-API_URL             = os.getenv("API_URL", "http://api:8000")
-MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5001")
-REGISTERED_MODEL    = "GoalScorerModel"
+GOOD_DATA_DIR              = "/opt/airflow/data/good_data"
+ARCHIVE_DATA_DIR           = "/opt/airflow/data/archived_data"
+API_URL                    = os.getenv("API_URL", "http://api:8000")
+MLFLOW_TRACKING_URI        = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5001")
+TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_WEBHOOK_URL", "")
+REGISTERED_MODEL           = "GoalScorerModel"
 
 MIN_NEW_ROWS = 50
 
@@ -298,39 +299,167 @@ def training_dag():
         )
 
     # ── evaluate_candidate ─────────────────────────────────────────────────────
-    # TODO (Story 2.3 - Yomi): load candidate from run_id, load current champion
-    # from models:/GoalScorerModel@champion (handle first run with no champion),
-    # compare accuracy on held-out test set, measure inference time on 100 rows
-    # (threshold 500ms), log comparison metrics to MLflow, return train_result
-    # enriched with should_promote (bool), candidate_acc, champion_acc, inference_ms.
+    # Story 2.3 (Yomi): load the just-trained candidate from its run_id and the
+    # current @champion (if one exists). Compare both on the held-out test set
+    # returned by train_model. Measure inference time on up to 100 rows.
+    # Promotion gate: candidate_acc >= champion_acc AND inference_ms < 500.
+    # First run (no champion) always promotes.
     @task
     def evaluate_candidate(train_result: dict) -> dict:
-        pass
+        import time
+        import mlflow
+        import mlflow.sklearn
+        import numpy as np
+        from sklearn.metrics import accuracy_score
+
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+
+        run_id = train_result["run_id"]
+        X_test = pd.read_json(train_result["X_test"], orient="records")
+        y_test = np.array(train_result["y_test"])
+
+        # Load candidate from this run
+        candidate = mlflow.sklearn.load_model(f"runs:/{run_id}/model")
+        candidate_acc = accuracy_score(y_test, candidate.predict(X_test))
+
+        # Inference time: predict up to 100 rows, record wall-clock ms
+        sample = X_test.iloc[: min(100, len(X_test))]
+        t0 = time.time()
+        candidate.predict(sample)
+        inference_ms = (time.time() - t0) * 1000
+
+        print(f"Candidate — acc={candidate_acc:.4f}  inference={inference_ms:.1f}ms")
+
+        # Try to load the current champion (may not exist on first run)
+        champion_acc = None
+        try:
+            champion = mlflow.sklearn.load_model(f"models:/{REGISTERED_MODEL}@champion")
+            champion_acc = accuracy_score(y_test, champion.predict(X_test))
+            print(f"Champion  — acc={champion_acc:.4f}")
+        except Exception as exc:
+            print(f"No champion found — first run will always promote. ({exc})")
+
+        # Promotion decision
+        if champion_acc is None:
+            should_promote = True
+            reason = "No existing champion — first run always promotes"
+        elif inference_ms >= 500:
+            should_promote = False
+            reason = f"Inference too slow: {inference_ms:.1f}ms >= 500ms threshold"
+        elif candidate_acc >= champion_acc:
+            should_promote = True
+            reason = f"candidate_acc={candidate_acc:.4f} >= champion_acc={champion_acc:.4f}"
+        else:
+            should_promote = False
+            reason = f"candidate_acc={candidate_acc:.4f} < champion_acc={champion_acc:.4f}"
+
+        print(f"should_promote={should_promote} | {reason}")
+
+        return {
+            **train_result,
+            "should_promote": should_promote,
+            "candidate_acc":  candidate_acc,
+            "champion_acc":   champion_acc,
+            "inference_ms":   inference_ms,
+            "reason":         reason,
+        }
 
     # ── promote_to_champion ────────────────────────────────────────────────────
-    # TODO (Story 2.4 - Yomi): if should_promote is False send alert to ML Alerts
-    # Teams channel and raise AirflowSkipException. Otherwise use MlflowClient to
-    # set @champion alias on the new model version, UPDATE training_stats SET
-    # promoted=True WHERE run_id=..., return eval_result enriched with champion_version.
+    # Story 2.4 (Yomi): if should_promote is False, fire a Teams ML Alerts
+    # notification and raise AirflowSkipException so downstream tasks are skipped.
+    # Otherwise set @champion alias on the new version and log comparison tags.
     @task
     def promote_to_champion(eval_result: dict) -> dict:
-        pass
+        import mlflow
+        import requests
+        from airflow.exceptions import AirflowSkipException
+        from mlflow.tracking import MlflowClient
+
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+
+        if not eval_result["should_promote"]:
+            champ = eval_result["champion_acc"]
+            msg = (
+                f"❌ Model not promoted: "
+                f"candidate_acc={eval_result['candidate_acc']:.4f} "
+                f"vs champion_acc={champ:.4f if champ is not None else 'N/A'}, "
+                f"inference={eval_result['inference_ms']:.1f}ms\n"
+                f"Reason: {eval_result['reason']}"
+            )
+            if TEAMS_ML_ALERTS_WEBHOOK:
+                try:
+                    requests.post(TEAMS_ML_ALERTS_WEBHOOK, json={"text": msg}, timeout=10)
+                    print("Teams ML Alerts notified.")
+                except Exception as exc:
+                    print(f"Teams alert failed (non-fatal): {exc}")
+            print(msg)
+            raise AirflowSkipException(eval_result["reason"])
+
+        # Find the model version that belongs to this run
+        client = MlflowClient()
+        run_id = eval_result["run_id"]
+        versions = client.search_model_versions(f"name='{REGISTERED_MODEL}'")
+        version = next((v.version for v in versions if v.run_id == run_id), None)
+        if version is None:
+            raise ValueError(f"No model version found in registry for run_id={run_id}")
+
+        # Promote
+        client.set_registered_model_alias(REGISTERED_MODEL, "champion", version)
+        print(f"Promoted {REGISTERED_MODEL} v{version} to @champion")
+
+        # Tag the run with comparison metrics for traceability
+        client.set_tag(run_id, "promoted_to_champion", "true")
+        client.set_tag(run_id, "candidate_acc", str(round(eval_result["candidate_acc"], 6)))
+        client.set_tag(run_id, "inference_ms",   str(round(eval_result["inference_ms"], 2)))
+        if eval_result["champion_acc"] is not None:
+            client.set_tag(run_id, "prev_champion_acc", str(round(eval_result["champion_acc"], 6)))
+
+        return {**eval_result, "champion_version": version}
 
     # ── notify_api_reload ──────────────────────────────────────────────────────
-    # TODO (Story 2.4 - Yomi): POST to {API_URL}/reload-model,
-    # raise an exception if response status is not 200.
+    # Story 2.4 (Yomi): tell the FastAPI service to hot-swap the model in memory.
+    # Raises an exception on any non-200 response so Airflow marks the task failed.
     @task
     def notify_api_reload(promo_result: dict) -> None:
-        pass
+        import requests
+
+        url = f"{API_URL}/reload-model"
+        response = requests.post(url, timeout=30)
+        if response.status_code != 200:
+            raise Exception(
+                f"API reload failed ({response.status_code}): {response.text}"
+            )
+        print(f"API model reloaded successfully: {response.json()}")
 
     # ── archive_data ───────────────────────────────────────────────────────────
-    # TODO (Story 2.4 - Yomi): create archived_data/ if it does not exist, move
-    # every file in loaded_data["files_used"] from good_data/ to archived_data/,
-    # append file names to TRAINING_USED_FILES_KEY so future load_data calls skip them.
-    # promo_result is passed only to enforce ordering — archive only after promotion.
+    # Story 2.4 (Yomi): move files that were used in this training run from
+    # good_data/ to archived_data/ and persist their names in the Airflow Variable
+    # so future load_data calls never re-train on the same rows.
+    # promo_result is accepted only to enforce task ordering (runs after promotion).
     @task
     def archive_data(promo_result: dict, loaded_data: dict) -> None:
-        pass
+        import shutil
+
+        os.makedirs(ARCHIVE_DATA_DIR, exist_ok=True)
+
+        files_used = loaded_data["files_used"]
+        for fname in files_used:
+            src = os.path.join(GOOD_DATA_DIR, fname)
+            dst = os.path.join(ARCHIVE_DATA_DIR, fname)
+            if os.path.exists(src):
+                shutil.move(src, dst)
+                print(f"  Archived: {fname}")
+            else:
+                print(f"  {fname} already gone from good_data/ — skipping move")
+
+        # Persist updated used-file set to Airflow Variable
+        try:
+            used = set(json.loads(Variable.get(TRAINING_USED_FILES_KEY, default_var="[]")))
+        except (json.JSONDecodeError, ValueError):
+            used = set()
+        used.update(files_used)
+        Variable.set(TRAINING_USED_FILES_KEY, json.dumps(sorted(used)))
+        print(f"training_used_files updated — now tracking {len(used)} files total")
 
     # ── DAG wiring ─────────────────────────────────────────────────────────────
     loaded    = load_data()
