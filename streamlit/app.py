@@ -207,6 +207,83 @@ def fetch_past_predictions(
         return []
 
 
+# ── Admin: dataset ingestion helpers ──────────────────────────────────────────
+
+def _admin_error_message(response) -> str:
+    try:
+        return response.json().get("detail", response.text)
+    except Exception:
+        return response.text
+
+
+def admin_upload_csv(token: str, csv_file, trigger_dag: bool) -> Optional[dict]:
+    """POST a CSV file to /admin/upload-csv. Returns the response dict or None."""
+    try:
+        csv_file.seek(0)
+        response = requests.post(
+            f"{API_URL}/admin/upload-csv",
+            params={"trigger_dag": str(trigger_dag).lower()},
+            files={"file": (csv_file.name, csv_file, "text/csv")},
+            headers={"X-Admin-Token": token},
+            timeout=120,
+        )
+        if response.status_code == 200:
+            return response.json()
+        st.error(f"Upload failed ({response.status_code}): {_admin_error_message(response)}")
+        return None
+    except requests.ConnectionError:
+        st.error("Unable to connect to the API. Is the service running?")
+        return None
+    except requests.Timeout:
+        st.error("Upload timed out.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
+
+def admin_fetch_csv(token: str, url: str, trigger_dag: bool) -> Optional[dict]:
+    """POST a URL to /admin/fetch-csv. Returns the response dict or None."""
+    try:
+        response = requests.post(
+            f"{API_URL}/admin/fetch-csv",
+            json={"url": url, "trigger_dag": trigger_dag},
+            headers={"X-Admin-Token": token},
+            timeout=120,
+        )
+        if response.status_code == 200:
+            return response.json()
+        st.error(f"Fetch failed ({response.status_code}): {_admin_error_message(response)}")
+        return None
+    except requests.ConnectionError:
+        st.error("Unable to connect to the API. Is the service running?")
+        return None
+    except requests.Timeout:
+        st.error("Fetch timed out.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
+
+def admin_ingestion_status(token: str, limit: int = 10) -> Optional[list]:
+    """GET /admin/ingestion-status. Returns a list of recent runs or None on auth error."""
+    try:
+        response = requests.get(
+            f"{API_URL}/admin/ingestion-status",
+            params={"limit": limit},
+            headers={"X-Admin-Token": token},
+            timeout=10,
+        )
+        if response.status_code == 200:
+            return response.json()
+        st.error(f"Could not load ingestion status ({response.status_code}): {_admin_error_message(response)}")
+        return None
+    except requests.RequestException:
+        st.error("Unable to connect to the API. Is the service running?")
+        return None
+
+
 def display_prediction_results(result: dict, input_df: pd.DataFrame):
     """Render prediction summary, results table, and charts."""
     st.success("Prediction successful!")
@@ -306,7 +383,10 @@ def call_prediction_api(features: list) -> Optional[dict]:
 with st.sidebar:
     st.markdown('<a href="/admin" class="admin-btn">Admin</a>', unsafe_allow_html=True)
     st.markdown("## Goal Scorer Prediction")
-    page = st.radio("Go to", ["📊 Make Prediction", "📜 Past Predictions"])
+    page = st.radio(
+        "Go to",
+        ["📊 Make Prediction", "📜 Past Predictions", "📤 Data Upload"],
+    )
 
     st.markdown("---")
     st.markdown("## 🔍 System Status")
@@ -489,3 +569,94 @@ elif page == "📜 Past Predictions":
 
             else:
                 st.info("No predictions found for the selected filters.")
+
+
+elif page == "📤 Data Upload":
+
+    st.markdown("## Data Upload & Ingestion")
+    st.markdown(
+        "Add new goalscorers data to the platform. Files are validated, saved to "
+        "the ingestion folder, and processed by the Airflow **ingestion DAG** "
+        "(Great Expectations data-quality checks → good/bad split → statistics)."
+    )
+
+    st.info(
+        "Required columns: `date`, `home_team`, `away_team`, `team`, `scorer`, "
+        "`minute`, `own_goal`, `penalty`. Max size 10 MB."
+    )
+
+    admin_token = st.text_input(
+        "Admin token",
+        type="password",
+        help="Required to authorize ingestion. Set on the server via ADMIN_TOKEN.",
+    )
+
+    trigger_dag = st.checkbox(
+        "Trigger ingestion DAG immediately",
+        value=True,
+        help="If unchecked, the scheduled run (every minute) will pick the file up.",
+    )
+
+    def _render_upload_result(result: dict):
+        st.success(result.get("message", "Done."))
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Rows", f"{result.get('rows', 0):,}")
+        c2.metric("Saved as", result.get("filename", "—"))
+        c3.metric("DAG triggered", "Yes" if result.get("dag_triggered") else "No")
+
+    method = st.radio(
+        "Choose a source:",
+        ["📁 Upload File", "🔗 Fetch from URL"],
+        horizontal=True,
+    )
+
+    if method == "📁 Upload File":
+        uploaded_file = st.file_uploader("Upload goalscorers CSV", type=["csv"])
+
+        if uploaded_file is not None:
+            try:
+                preview_df = pd.read_csv(uploaded_file, nrows=20)
+                st.dataframe(preview_df, use_container_width=True, height=250)
+                uploaded_file.seek(0)
+            except Exception:
+                st.warning("Could not preview the file, but you can still submit it.")
+
+            if st.button("🚀 Upload & Ingest", type="primary"):
+                if not admin_token:
+                    st.warning("Please enter the admin token.")
+                else:
+                    with st.spinner("Uploading and queuing for ingestion..."):
+                        result = admin_upload_csv(admin_token, uploaded_file, trigger_dag)
+                    if result:
+                        _render_upload_result(result)
+
+    elif method == "🔗 Fetch from URL":
+        csv_url = st.text_input(
+            "Public CSV URL",
+            placeholder="https://example.com/goalscorers.csv",
+        )
+
+        if st.button("🚀 Fetch & Ingest", type="primary"):
+            if not admin_token:
+                st.warning("Please enter the admin token.")
+            elif not csv_url:
+                st.warning("Please enter a CSV URL.")
+            else:
+                with st.spinner("Fetching and queuing for ingestion..."):
+                    result = admin_fetch_csv(admin_token, csv_url, trigger_dag)
+                if result:
+                    _render_upload_result(result)
+
+    st.markdown("---")
+    st.markdown("### 📋 Recent Ingestion Runs")
+
+    if st.button("🔄 Refresh status"):
+        if not admin_token:
+            st.warning("Please enter the admin token.")
+        else:
+            with st.spinner("Loading ingestion statistics..."):
+                rows = admin_ingestion_status(admin_token, limit=10)
+            if rows:
+                st.dataframe(pd.DataFrame(rows), use_container_width=True)
+            elif rows == []:
+                st.info("No ingestion runs recorded yet.")
