@@ -227,6 +227,7 @@ api/data/**/.processed_files.json
 
 # Top-level data mirror only (do not use bare data/ — it would match api/data/)
 /data/
+docs/*
 
 # Ephemeral split outputs
 api/data/splits/
