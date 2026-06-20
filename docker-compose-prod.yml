@@ -103,6 +103,9 @@ services:
     environment:
       DATABASE_URL:        postgresql://${DB_USER}:${DB_PASSWORD}@database:5432/${DB_NAME}
       MLFLOW_TRACKING_URI: http://mlflow:5001
+      # Admin CSV upload → ingestion DAG trigger (secrets come from .env via env_file)
+      AIRFLOW_API_URL:     ${AIRFLOW_API_URL:-http://airflow-webserver:8080}
+      AIRFLOW_API_USER:    ${AIRFLOW_API_USER:-admin}
     volumes:
       - ./api/data:/app/data
       - ./api/app/ml:/app/app/ml

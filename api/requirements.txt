@@ -8,6 +8,7 @@ pandas==2.3.3
 numpy==2.3.4
 python-dotenv==1.0.1
 python-multipart==0.0.9
+requests==2.32.3
 
 # Defense 2 — MLflow registry (app.ml.train + /reload-model F4)
 # skinny variant: client-only, no server/UI deps. sklearn flavor works because

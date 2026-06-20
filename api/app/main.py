@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database.session import engine
 from app.database.models  import Base, TrainingStat  # noqa: F401 — ensures table is registered with Base.metadata
 from app.model_loader     import model_manager
-from app.routes           import predict, health
+from app.routes           import predict, health, admin
 
 # ── Sentry error tracking ─────────────────────────────────────────
 if os.environ.get("SENTRY_DSN"):
@@ -82,3 +82,4 @@ app.add_middleware(
 
 app.include_router(predict.router, tags=["Predictions"])
 app.include_router(health.router,  tags=["Health"])
+app.include_router(admin.router,   tags=["Admin"])
