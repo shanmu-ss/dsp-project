@@ -211,7 +211,10 @@ jobs:
             AIRFLOW_ADMIN_PASSWORD=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
 
             # ── Admin data upload (Streamlit → API → ingestion DAG) ──────────
-            ADMIN_TOKEN=${{ secrets.ADMIN_TOKEN }}
+            # ADMIN_TOKEN reuses the existing AIRFLOW_ADMIN_PASSWORD secret —
+            # no separate GitHub secret needed. The value typed into the
+            # Streamlit "Admin token" field is the Airflow admin password.
+            ADMIN_TOKEN=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
             UPLOAD_MAX_BYTES=10485760
             AIRFLOW_API_URL=http://airflow-webserver:8080
             AIRFLOW_API_USER=admin
