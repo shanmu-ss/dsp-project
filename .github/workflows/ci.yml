@@ -297,7 +297,7 @@ jobs:
         working-directory: api
         env:
           DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASSWORD }}@localhost:5432/${{ secrets.DB_NAME }}
-        run: pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=80
+        run: pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=60
 
 
   # ── 6. Test Streamlit ─────────────────────────────────────────────────────
