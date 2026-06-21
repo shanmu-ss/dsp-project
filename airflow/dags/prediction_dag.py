@@ -166,7 +166,7 @@ def make_predictions_impl(file_paths):
                     "text/csv",
                 )
             },
-            timeout=120,
+            timeout=300,
         )
     except requests.RequestException as e:
         raise RuntimeError(f"batch_predict request failed: {e}") from e

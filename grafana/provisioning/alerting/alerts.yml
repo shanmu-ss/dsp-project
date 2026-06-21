@@ -9,10 +9,27 @@ contactPoints:
         settings:
           url: ${TEAMS_WEBHOOK_URL}
           httpMethod: POST
+  - orgId: 1
+    name: ML Alerts
+    receivers:
+      - uid: ml-alerts-cp
+        type: webhook
+        settings:
+          # Defaults to the data-quality webhook when no dedicated ML channel
+          # is configured (see TEAMS_ML_WEBHOOK_URL in .env).
+          url: ${TEAMS_ML_WEBHOOK_URL}
+          httpMethod: POST
 
 policies:
   - orgId: 1
     receiver: Data Quality Alerts
+    group_by: ['grafana_folder', 'alertname']
+    routes:
+      # Drift / prediction-anomaly alerts go to the ML Alerts Teams channel
+      - receiver: ML Alerts
+        object_matchers:
+          - ['channel', '=', 'ml']
+        continue: false
 
 groups:
   - orgId: 1
@@ -189,7 +206,7 @@ groups:
           description: "Serving avg_minute has drifted more than 2 standard deviations from the training baseline"
         labels:
           severity: warning
-          channel: data-quality
+          channel: ml
         isPaused: false
 
       - uid: alert-total-goals-drift
@@ -251,5 +268,5 @@ groups:
           description: "Serving total_goals has drifted more than 2 standard deviations from the training baseline"
         labels:
           severity: warning
-          channel: data-quality
+          channel: ml
         isPaused: false
