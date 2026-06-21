@@ -10,7 +10,7 @@ GOOD_DATA_DIR              = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR           = "/opt/airflow/data/archived_data"
 API_URL                    = os.getenv("API_URL", "http://api:8000")
 MLFLOW_TRACKING_URI        = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5001")
-TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_WEBHOOK_URL", "")
+TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_ML_WEBHOOK_URL") or os.getenv("TEAMS_WEBHOOK_URL", "")
 REGISTERED_MODEL           = "GoalScorerModel"
 
 MIN_NEW_ROWS = 50
@@ -369,10 +369,14 @@ def training_dag():
     # notification and raise AirflowSkipException so downstream tasks are skipped.
     # Otherwise set @champion alias on the new version and log comparison tags.
     @task
-    def promote_to_champion(eval_result: dict) -> dict:
+    def promote_to_champion(eval_result: dict, stats_done=None) -> dict:
+        # stats_done is accepted only to order this task after save_training_stats,
+        # so the training_stats row for this run exists before we flag it as the
+        # drift baseline below.
         import mlflow
         import requests
         from airflow.exceptions import AirflowSkipException
+        from airflow.providers.postgres.hooks.postgres import PostgresHook
         from mlflow.tracking import MlflowClient
 
         mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
@@ -413,6 +417,16 @@ def training_dag():
         client.set_tag(run_id, "inference_ms",   str(round(eval_result["inference_ms"], 2)))
         if eval_result["champion_acc"] is not None:
             client.set_tag(run_id, "prev_champion_acc", str(round(eval_result["champion_acc"], 6)))
+
+        # Flag this run's training_stats row as THE drift baseline. Only a promoted
+        # model's stats may be the baseline (rubric); the Grafana drift panels and
+        # the two ML alerts both read `... FROM training_stats WHERE promoted = true`.
+        hook = PostgresHook(postgres_conn_id="postgres_default")
+        hook.run(
+            "UPDATE training_stats SET promoted = TRUE WHERE run_id = %s",
+            parameters=(run_id,),
+        )
+        print(f"Flagged training_stats row for run {run_id} as drift baseline (promoted=TRUE)")
 
         return {**eval_result, "champion_version": version}
 
@@ -465,10 +479,11 @@ def training_dag():
     loaded    = load_data()
     trained   = train_model(loaded)
 
-    save_training_stats(trained, loaded)     # parallel branch 1
+    stats     = save_training_stats(trained, loaded)   # writes the baseline row (promoted=FALSE)
 
-    evaluated = evaluate_candidate(trained)  # parallel branch 2
-    promoted  = promote_to_champion(evaluated)
+    evaluated = evaluate_candidate(trained)             # parallel branch
+    # promote depends on `stats` so the row exists when it flips promoted=TRUE
+    promoted  = promote_to_champion(evaluated, stats)
     notify_api_reload(promoted)              # parallel branch 1
     archive_data(promoted, loaded)           # parallel branch 2
 

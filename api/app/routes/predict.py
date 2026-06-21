@@ -166,9 +166,8 @@ def predict_batch(
             detail="CSV file contains no data rows.",
         )
 
-    results: list[PredictionResponse] = []
     errors: list[RowError] = []
-    db_records: list[Prediction] = []
+    valid_rows: list[tuple] = []  # (scorer, team, opponent)
 
     for idsx, row in enumerate(rows):
         scorer = (row.get("scorer") or "").strip()
@@ -183,18 +182,25 @@ def predict_batch(
                 )
             )
             continue
-        try:
-            result = model.predict(scorer=scorer, team=team)
-        except Exception as exc:
-            errors.append(
-                RowError(
-                    row=idsx,
-                    detail=f"Prediction failed: {str(exc)}",
-                )
-            )
-            continue
+        valid_rows.append((scorer, team, opponent))
 
-        db_record = Prediction(
+    # ── Vectorized prediction: a SINGLE predict_proba call for the whole batch.
+    # The scheduled prediction job uploads the full ingested dataset in one
+    # request; per-row inference timed out, so we score all rows at once.
+    try:
+        batch_results = model.predict_batch(
+            [r[0] for r in valid_rows],
+            [r[1] for r in valid_rows],
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Batch prediction failed: {str(exc)}",
+        )
+
+    now = datetime.utcnow()
+    db_records: list[Prediction] = [
+        Prediction(
             scorer_name=scorer,
             team_name=team,
             opponent_team=opponent,
@@ -207,33 +213,40 @@ def predict_batch(
             model_version=model.model_version,
             source=source,
             status="success",
-            created_at=datetime.utcnow(),
+            created_at=now,
         )
-        db.add(db_record)
-        db_records.append(db_record)
+        for (scorer, team, opponent), result in zip(valid_rows, batch_results)
+    ]
 
     # Single commit for the entire batch — avoids 1 round-trip per row
+    db.add_all(db_records)
     db.commit()
-    for db_record in db_records:
-        db.refresh(db_record)
-        results.append(
-            PredictionResponse(
-                prediction_id=db_record.id,
-                scorer=db_record.scorer_name,
-                team=db_record.team_name,
-                predicted_label=db_record.predicted_label,
-                predicted_class=db_record.predicted_class,
-                confidence=db_record.confidence,
-                probabilities=db_record.probabilities,
-                model_version=db_record.model_version,
-                status=db_record.status,
-                created_at=db_record.created_at,
+
+    # The scheduled job only reads the summary counts, so skip re-fetching and
+    # serializing tens of thousands of rows for that source.
+    results: list[PredictionResponse] = []
+    if source != "scheduled":
+        for db_record in db_records:
+            db.refresh(db_record)
+            results.append(
+                PredictionResponse(
+                    prediction_id=db_record.id,
+                    scorer=db_record.scorer_name,
+                    team=db_record.team_name,
+                    predicted_label=db_record.predicted_label,
+                    predicted_class=db_record.predicted_class,
+                    confidence=db_record.confidence,
+                    probabilities=db_record.probabilities,
+                    model_version=db_record.model_version,
+                    source=db_record.source,
+                    status=db_record.status,
+                    created_at=db_record.created_at,
+                )
             )
-        )
 
     return BatchPredictionResponse(
         total=len(rows),
-        successful=len(results),
+        successful=len(db_records),
         failed=len(errors),
         predictions=results,
         errors=errors,

@@ -167,6 +167,62 @@ class ModelManager:
         }
 
     # ------------------------------------------------------------------
+    def predict_batch(self, scorers: list, teams: list) -> list:
+        """
+        Vectorized batch prediction: build the full feature matrix once and
+        call predict_proba a SINGLE time for all rows. This lets the scheduled
+        prediction job score large files (tens of thousands of rows) in one API
+        request instead of timing out on per-row inference.
+        """
+        if self.model is None:
+            raise RuntimeError("Model not loaded. Call load_from_file() first.")
+
+        label_map    = self.meta["label_map"]
+        feature_cols = self.meta["feature_cols"]
+
+        # O(1) label lookups instead of list.index() per row
+        scorer_idx = {c: i for i, c in enumerate(self.le_scorer.classes_)}
+        team_idx   = {c: i for i, c in enumerate(self.le_team.classes_)}
+
+        feature_rows = []
+        for scorer, team in zip(scorers, teams):
+            p = self.player_lookup.get(scorer, {})
+            t = self.team_lookup.get(team, {})
+            feature_rows.append([
+                scorer_idx.get(scorer, -1),
+                team_idx.get(team, -1),
+                float(p.get("total_goals",  0)),
+                float(p.get("penalty_rate", 0.0)),
+                float(p.get("avg_minute",   60.0)),
+                float(t.get("team_total_goals", 0)),
+            ])
+
+        if not feature_rows:
+            return []
+
+        X     = pd.DataFrame(feature_rows, columns=feature_cols)
+        proba = self.model.predict_proba(X)          # one call for the whole batch
+        pred_classes = np.argmax(proba, axis=1)
+        n_classes    = proba.shape[1]
+
+        results = []
+        for row_i, fv in enumerate(feature_rows):
+            pc        = int(pred_classes[row_i])
+            row_proba = proba[row_i]
+            results.append({
+                "predicted_class": pc,
+                "predicted_label": label_map[str(pc)],
+                "confidence":      round(float(row_proba[pc]), 4),
+                "probabilities": {
+                    label_map[str(j)]: round(float(row_proba[j]), 4)
+                    for j in range(n_classes)
+                },
+                "feature_vector": fv,
+                "features_json":  self._features_dict(fv),
+            })
+        return results
+
+    # ------------------------------------------------------------------
     def player_exists(self, scorer: str) -> bool:
         return scorer in self.player_lookup
 
