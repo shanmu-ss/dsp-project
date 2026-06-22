@@ -10,10 +10,14 @@ from io import StringIO
 
 from sentry_setup import sentry_on_failure
 
-# GX project lives under airflow/gx/gx/ (great_expectations.yml), mounted at
-# /opt/airflow/gx/gx inside Airflow and nginx containers.
-GX_PROJECT_ROOT = "/opt/airflow/gx/gx"
-DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/uncommitted/data_docs/local_site/index.html"
+# GX project lives at airflow/gx/gx/great_expectations.yml on the host, which
+# the airflow + nginx containers see as /opt/airflow/gx/gx/. GX Core 1.x's
+# get_context(project_root_dir=X) APPENDS "gx/" to X, so we pass the parent
+# (/opt/airflow/gx) and GX resolves to /opt/airflow/gx/gx/. Passing the inner
+# path here makes GX silently create a NEW project at /opt/airflow/gx/gx/gx/
+# and write Data Docs there, where nginx never looks.
+GX_PROJECT_ROOT = "/opt/airflow/gx"
+DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/gx/uncommitted/data_docs/local_site/index.html"
 
 
 # ---------------------------------------------------------------------------
