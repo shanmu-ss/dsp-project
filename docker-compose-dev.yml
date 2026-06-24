@@ -319,7 +319,7 @@ services:
       sh -c "
         rm -rf /app/data/good_data /app/data/bad_data /app/data/raw_data &&
         rm -rf /app/data/data_*.csv &&
-        find /app/gx -mindepth 1 ! -name '.gitignore' -exec rm -rf {} + 2>/dev/null;
+        rm -rf /app/gx/gx/uncommitted /app/gx/gx/gx &&
         echo 'Cleanup complete'
       "
     networks:

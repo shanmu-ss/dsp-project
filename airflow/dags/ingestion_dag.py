@@ -273,11 +273,15 @@ def ingestion_dag():
             return
 
         webhook_url = os.getenv("TEAMS_WEBHOOK_URL")
-
         if not webhook_url:
-            raise ValueError("TEAMS_WEBHOOK_URL environment variable is not set!")
+            print(
+                "WARNING: TEAMS_WEBHOOK_URL is not set — skipping alert (non-fatal)."
+            )
+            return
 
-        data_docs_path = validation_result.get("data_docs_path", "N/A")
+        data_docs_url = os.getenv(
+            "DATA_DOCS_PUBLIC_URL", "http://localhost:8088/index.html"
+        )
 
         message = {
             "text": (
@@ -287,7 +291,7 @@ def ingestion_dag():
                 f"**Rules checked:** {validation_result['total_expectations']}\n"
                 f"**Rules failed:** {validation_result['failed_expectations']}\n"
                 f"**Success rate:** {validation_result['success_percent']}%\n\n"
-                f"**Data Docs report:** http://localhost:8088/index.html"
+                f"**Data Docs report:** {data_docs_url}"
             )
         }
 
@@ -296,7 +300,7 @@ def ingestion_dag():
         # already succeeded. Log loudly, but keep going.
         try:
             response = requests.post(webhook_url, json=message, timeout=10)
-            if response.status_code == 200:
+            if response.status_code in (200, 202):
                 print(
                     f"Teams alert sent successfully for file: {validation_result['file_path']}"
                 )
