@@ -14,6 +14,10 @@ requests==2.32.3
 # skinny variant: client-only, no server/UI deps. sklearn flavor works because
 # scikit-learn is already pinned above.
 mlflow-skinny>=3.0.0,<4.0.0
+# Required to deserialize models logged by MLflow 3.x with the sklearn flavor;
+# without it /reload-model returns 503 "No module named 'skops'" and the API
+# can't serve the @champion that the training DAG just promoted.
+skops>=0.9.0,<1.0.0
 
 # Error tracking — wired in api/app/main.py via SENTRY_DSN env var
 sentry-sdk[fastapi]==2.18.0
