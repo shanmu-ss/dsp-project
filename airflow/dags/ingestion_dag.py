@@ -291,16 +291,22 @@ def ingestion_dag():
             )
         }
 
-        response = requests.post(webhook_url, json=message)
-
-        if response.status_code == 200:
-            print(
-                f"Teams alert sent successfully for file: {validation_result['file_path']}"
-            )
-        else:
-            raise Exception(
-                f"Failed to send Teams alert. Status: {response.status_code}, Response: {response.text}"
-            )
+        # Alerting is observability, not correctness — a dead webhook should
+        # not fail the DAG and lose the ingestion stats / good-bad split that
+        # already succeeded. Log loudly, but keep going.
+        try:
+            response = requests.post(webhook_url, json=message, timeout=10)
+            if response.status_code == 200:
+                print(
+                    f"Teams alert sent successfully for file: {validation_result['file_path']}"
+                )
+            else:
+                print(
+                    f"WARNING: Teams alert returned HTTP {response.status_code} "
+                    f"(non-fatal). Body: {response.text[:300]}"
+                )
+        except requests.RequestException as exc:
+            print(f"WARNING: Teams alert request failed (non-fatal): {exc}")
 
     @task
     def split_and_save_data(validation_result):

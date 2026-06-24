@@ -278,9 +278,9 @@ jobs:
               with urllib.request.urlopen(req, timeout=15) as resp:
                   print(f"Teams [{resp.status}]: {resp.read().decode()[:200]}")
           except urllib.error.HTTPError as e:
-              print(f"HTTP {e.code}: {e.read().decode()}", file=sys.stderr)
-              sys.exit(1)
+              # Don't fail the workflow on Teams webhook outages — legacy O365
+              # Connectors started returning 403 in 2025. Observability ≠ correctness.
+              print(f"WARN: Teams webhook HTTP {e.code} — {e.read().decode()[:200]}", file=sys.stderr)
           except Exception as e:
-              print(f"ERROR: {e}", file=sys.stderr)
-              sys.exit(1)
+              print(f"WARN: Teams webhook error — {e}", file=sys.stderr)
           PYEOF

@@ -60,15 +60,31 @@ def training_dag():
 
         all_csvs = sorted(f for f in os.listdir(GOOD_DATA_DIR) if f.endswith(".csv"))
         new_files = [f for f in all_csvs if f not in used_files]
-        estimated_rows = len(new_files) * 10
+
+        # Count actual rows by reading each file's line count (header excluded).
+        # Previously this estimated `len(new_files) * 10` assuming every file came
+        # from split_data.py (which emits exactly 10 rows). That breaks when files
+        # arrive via the Streamlit admin upload — a single upload can be tens of
+        # thousands of rows. Counting cheaply here avoids skipping when we
+        # actually have plenty of data.
+        def _count_rows(path):
+            try:
+                with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+                    return max(0, sum(1 for _ in fh) - 1)
+            except Exception:
+                return 0
+
+        actual_rows = sum(
+            _count_rows(os.path.join(GOOD_DATA_DIR, f)) for f in new_files
+        )
 
         print(f"Total CSVs in good_data/  : {len(all_csvs)}")
         print(f"Already used in training  : {len(used_files)}")
         print(f"New files available       : {len(new_files)}")
-        print(f"Estimated new rows        : {estimated_rows} (need >= {MIN_NEW_ROWS})")
+        print(f"New rows available        : {actual_rows} (need >= {MIN_NEW_ROWS})")
 
-        if estimated_rows < MIN_NEW_ROWS:
-            print(f"Not enough new data ({estimated_rows} rows < {MIN_NEW_ROWS}). Skipping.")
+        if actual_rows < MIN_NEW_ROWS:
+            print(f"Not enough new data ({actual_rows} rows < {MIN_NEW_ROWS}). Skipping.")
             return False
 
         dfs = []
@@ -386,10 +402,14 @@ def training_dag():
 
         if not eval_result["should_promote"]:
             champ = eval_result["champion_acc"]
+            # Pre-format because f-string format specs (after ':') don't accept
+            # conditional expressions — `{x:.4f if x is not None else 'N/A'}`
+            # is a ValueError at runtime when this branch runs.
+            champ_str = f"{champ:.4f}" if champ is not None else "N/A"
             msg = (
                 f"❌ Model not promoted: "
                 f"candidate_acc={eval_result['candidate_acc']:.4f} "
-                f"vs champion_acc={champ:.4f if champ is not None else 'N/A'}, "
+                f"vs champion_acc={champ_str}, "
                 f"inference={eval_result['inference_ms']:.1f}ms\n"
                 f"Reason: {eval_result['reason']}"
             )
