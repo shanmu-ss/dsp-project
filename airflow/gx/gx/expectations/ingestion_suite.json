@@ -1,7 +1,7 @@
 {
   "expectations": [
     {
-      "id": "31402e7b-85b3-40c5-8422-caee99d31035",
+      "id": "a9514a59-bc18-4aa3-bd72-bad69756025c",
       "kwargs": {
         "column": "date"
       },
@@ -9,7 +9,7 @@
       "type": "expect_column_to_exist"
     },
     {
-      "id": "38b27abf-e040-470c-bbba-35917f313868",
+      "id": "c69a4201-210f-4566-9aec-784c5b92e706",
       "kwargs": {
         "column": "scorer"
       },
@@ -17,7 +17,7 @@
       "type": "expect_column_to_exist"
     },
     {
-      "id": "c09ee6fc-a9c7-45ae-98e1-c812d43e7885",
+      "id": "28969282-dac3-41a1-8f6c-35f0df44517f",
       "kwargs": {
         "column": "date"
       },
@@ -25,7 +25,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "64ea7232-a85f-4a56-b1a2-1f2f2ba2fd0a",
+      "id": "d398f8d5-92f1-40a7-acc8-358e71dcd0b9",
       "kwargs": {
         "column": "home_team"
       },
@@ -33,7 +33,7 @@
       "type": "expect_column_values_to_not_be_null"
     },
     {
-      "id": "bc4ecbcb-18df-4a4a-bc1a-9398ffc01e8a",
+      "id": "de2f6bd7-3366-467c-be2e-955007dddef1",
       "kwargs": {
         "column": "own_goal",
         "value_set": [
@@ -45,7 +45,7 @@
       "type": "expect_column_values_to_be_in_set"
     },
     {
-      "id": "ad70241d-046a-404e-a641-811eb0a40ef4",
+      "id": "5fe441f1-0fea-4a71-bdd0-cdf924587416",
       "kwargs": {
         "column": "penalty",
         "value_set": [
@@ -57,7 +57,7 @@
       "type": "expect_column_values_to_be_in_set"
     },
     {
-      "id": "bddb46b8-a796-4126-8ccb-e627cc59688e",
+      "id": "24c8451a-149e-40cd-b88a-40edee68c93c",
       "kwargs": {
         "column": "minute",
         "max_value": 120.0,
@@ -67,7 +67,7 @@
       "type": "expect_column_values_to_be_between"
     },
     {
-      "id": "c6d5132d-8797-43a2-ad8f-632ad910b9ac",
+      "id": "a3c497c5-71e6-4995-b874-9fc331d86dbd",
       "kwargs": {
         "column": "scorer",
         "regex": "^[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff\u0100-\u017e\u1e00-\u1eff\\s\\.\\-\\'\\,]+$"
@@ -76,7 +76,7 @@
       "type": "expect_column_values_to_match_regex"
     }
   ],
-  "id": "be197040-6fb3-4029-8674-93343eb48d67",
+  "id": "dc0d803c-2110-468f-b92d-97b4ef917a1f",
   "meta": {
     "great_expectations_version": "1.3.0"
   },

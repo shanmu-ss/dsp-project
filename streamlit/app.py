@@ -2,6 +2,7 @@ import os
 import requests
 import pandas as pd
 import streamlit as st
+import altair as alt
 from typing import Optional
 
 # ── Sentry error tracking ─────────────────────────────────────────
@@ -17,6 +18,15 @@ if os.environ.get("SENTRY_DSN"):
 
 # Configuration
 API_URL = os.getenv("API_URL", "http://localhost:8000")
+
+# Chronological order of the four scoring windows — used to keep charts
+# in match-timeline order (Early → Mid → Late → Extra Time).
+WINDOW_ORDER = [
+    "Early (0-30 min)",
+    "Mid (31-60 min)",
+    "Late (61-90 min)",
+    "Extra Time (90+ min)",
+]
 
 st.set_page_config(
     page_title="Smart Prediction Platform", page_icon="🔮", layout="wide"
@@ -291,8 +301,10 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     predictions_df = pd.DataFrame(result["predictions"])
 
     # Expand the nested probabilities dict into separate columns
+    prob_cols: list = []
     if "probabilities" in predictions_df.columns:
         prob_expanded = predictions_df["probabilities"].apply(pd.Series)
+        prob_cols = list(prob_expanded.columns)
         predictions_df = pd.concat(
             [predictions_df.drop(columns=["probabilities"]), prob_expanded], axis=1
         )
@@ -322,6 +334,87 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         label_counts.index[0] if not label_counts.empty else "N/A",
     )
 
+    # VISUALISATION
+    if prob_cols:
+        ordered_windows = [w for w in WINDOW_ORDER if w in prob_cols]
+        # fall back to whatever probability columns exist if labels don't match
+        if not ordered_windows:
+            ordered_windows = prob_cols
+
+        if len(predictions_df) == 1:
+            # Single prediction → probability across the four time windows
+            st.markdown("### 🎯 Confidence across time windows")
+            row = predictions_df.iloc[0]
+            chart_data = pd.DataFrame(
+                {
+                    "Time Window": ordered_windows,
+                    "Probability": [float(row[w]) for w in ordered_windows],
+                }
+            )
+            predicted_label = row.get("predicted_label")
+            single_chart = (
+                alt.Chart(chart_data)
+                .mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
+                .encode(
+                    x=alt.X(
+                        "Probability:Q",
+                        scale=alt.Scale(domain=[0, 1]),
+                        axis=alt.Axis(format="%"),
+                    ),
+                    y=alt.Y("Time Window:N", sort=ordered_windows, title=None),
+                    color=alt.condition(
+                        alt.datum["Time Window"] == predicted_label,
+                        alt.value("#6366f1"),
+                        alt.value("#cbd5e1"),
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Time Window:N", title="Window"),
+                        alt.Tooltip("Probability:Q", format=".1%"),
+                    ],
+                )
+                .properties(height=200)
+            )
+            st.altair_chart(single_chart, use_container_width=True)
+            st.caption(
+                "How likely the player is to score in each window. "
+                "The highlighted bar is the model's prediction."
+            )
+        else:
+            # Batch → distribution of predicted windows across all rows
+            st.markdown("### 📊 Predicted window distribution")
+            counts = (
+                predictions_df["predicted_label"]
+                .value_counts()
+                .reindex(ordered_windows, fill_value=0)
+            )
+            chart_data = pd.DataFrame(
+                {"Time Window": ordered_windows, "Predictions": counts.values}
+            )
+            batch_chart = (
+                alt.Chart(chart_data)
+                .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+                .encode(
+                    x=alt.X("Time Window:N", sort=ordered_windows, title=None),
+                    y=alt.Y("Predictions:Q", title="Number of predictions"),
+                    color=alt.Color(
+                        "Time Window:N",
+                        sort=ordered_windows,
+                        legend=None,
+                        scale=alt.Scale(scheme="blues"),
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Time Window:N", title="Window"),
+                        alt.Tooltip("Predictions:Q"),
+                    ],
+                )
+                .properties(height=300)
+            )
+            st.altair_chart(batch_chart, use_container_width=True)
+            st.caption(
+                "How the model's predictions spread across match windows — "
+                "goals tend to cluster in the Mid/Late phases of a match."
+            )
+
     # RESULTS TABLE
     st.markdown("### 📈 Results")
     MAX_DISPLAY_ROWS = 5000
@@ -335,7 +428,10 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     else:
         display_df = predictions_df
 
-    st.dataframe(display_df, use_container_width=True, height=500)
+    # Size the table to its contents (one tidy row for a single prediction;
+    # capped so large batches stay scrollable instead of pushing the page down).
+    table_height = min(len(display_df) * 35 + 38, 500)
+    st.dataframe(display_df, use_container_width=True, height=table_height)
 
     st.download_button(
         label="⬇ Download Full Results CSV",
@@ -527,20 +623,33 @@ elif page == "📜 Past Predictions":
         label_visibility="collapsed",
     )
 
-    selected_scorer = None
+    # The typed name filters predictions directly. The API matches it partially
+    # and case-insensitively (ilike "%name%"), so "Julen" already returns only
+    # Julen Guerrero's predictions — no extra selection step required.
+    selected_scorer = player_search.strip() or None
 
     if player_search:
         players = fetch_players(search=player_search, limit=50)
 
         if players:
             players_df = pd.DataFrame(players)
+            st.caption(
+                "Matching players (for reference). Your typed name is used as the "
+                "filter; optionally narrow to one exact player below."
+            )
             st.dataframe(players_df, use_container_width=True, height=200)
 
-            scorer_options = ["— Show all —"] + players_df["scorer"].tolist()
-            chosen = st.selectbox("Select a player to filter by", scorer_options)
-            selected_scorer = None if chosen == "— Show all —" else chosen
+            scorer_options = ["— Use typed name —"] + players_df["scorer"].tolist()
+            chosen = st.selectbox(
+                "Narrow to an exact player (optional)", scorer_options
+            )
+            if chosen != "— Use typed name —":
+                selected_scorer = chosen
         else:
-            st.info("No players found matching your search.")
+            st.info(
+                "No matching players in the stats list — the typed name will "
+                "still be used to filter the predictions below."
+            )
 
     st.markdown("---")
 
