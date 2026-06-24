@@ -91,8 +91,12 @@ jobs:
           tags: |
             ${{ env.IMAGE_BASE }}/api:${{ steps.resolve-version.outputs.version }}
             ${{ env.IMAGE_BASE }}/api:latest
-          cache-from: type=gha,scope=api
-          cache-to:   type=gha,scope=api,mode=max
+          # GHCR-backed cache — type=gha (GitHub Actions Cache) periodically
+          # 503s with "upstream connect error" and fails the whole build.
+          # Storing buildcache in GHCR (same registry we already auth against)
+          # is more durable and works without extra credentials.
+          cache-from: type=registry,ref=${{ env.IMAGE_BASE }}/api:buildcache
+          cache-to:   type=registry,ref=${{ env.IMAGE_BASE }}/api:buildcache,mode=max
 
       # ── Streamlit image ───────────────────────────────────────────────────
       - name: Build & Push Streamlit image
@@ -103,8 +107,8 @@ jobs:
           tags: |
             ${{ env.IMAGE_BASE }}/streamlit:${{ steps.resolve-version.outputs.version }}
             ${{ env.IMAGE_BASE }}/streamlit:latest
-          cache-from: type=gha,scope=streamlit
-          cache-to:   type=gha,scope=streamlit,mode=max
+          cache-from: type=registry,ref=${{ env.IMAGE_BASE }}/streamlit:buildcache
+          cache-to:   type=registry,ref=${{ env.IMAGE_BASE }}/streamlit:buildcache,mode=max
 
       # ── Airflow image ─────────────────────────────────────────────────────
       - name: Build & Push Airflow image
@@ -115,8 +119,8 @@ jobs:
           tags: |
             ${{ env.IMAGE_BASE }}/airflow:${{ steps.resolve-version.outputs.version }}
             ${{ env.IMAGE_BASE }}/airflow:latest
-          cache-from: type=gha,scope=airflow
-          cache-to:   type=gha,scope=airflow,mode=max
+          cache-from: type=registry,ref=${{ env.IMAGE_BASE }}/airflow:buildcache
+          cache-to:   type=registry,ref=${{ env.IMAGE_BASE }}/airflow:buildcache,mode=max
 
 
   # ── 2. Deploy to DigitalOcean via SSH ────────────────────────────────────
