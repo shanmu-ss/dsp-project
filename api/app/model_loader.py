@@ -75,26 +75,35 @@ class ModelManager:
             ) from exc
 
         run_id = model_version.run_id
-        self.model_version = str(model_version.version)
-        self.model_name = MLFLOW_REGISTERED_MODEL_NAME
-
+        new_version = str(model_version.version)
         model_uri = f"models:/{MLFLOW_REGISTERED_MODEL_NAME}@champion"
-        self.model = mlflow.sklearn.load_model(model_uri)
+        new_model = mlflow.sklearn.load_model(model_uri)
 
         with tempfile.TemporaryDirectory() as tmp:
             artifacts_dir = Path(tmp)
             client.download_artifacts(run_id, dst_path=str(artifacts_dir))
 
             with open(artifacts_dir / "le_scorer.pkl", "rb") as f:
-                self.le_scorer = pickle.load(f)
+                new_le_scorer = pickle.load(f)
             with open(artifacts_dir / "le_team.pkl", "rb") as f:
-                self.le_team = pickle.load(f)
+                new_le_team = pickle.load(f)
             with open(artifacts_dir / "player_lookup.json") as f:
-                self.player_lookup = json.load(f)
+                new_player_lookup = json.load(f)
             with open(artifacts_dir / "team_lookup.json") as f:
-                self.team_lookup = json.load(f)
+                new_team_lookup = json.load(f)
             with open(artifacts_dir / "meta.json") as f:
-                self.meta = json.load(f)
+                new_meta = json.load(f)
+
+        # Swap atomically so a failed artifact download never leaves a new model
+        # paired with stale encoders / lookups from the previous champion.
+        self.model = new_model
+        self.le_scorer = new_le_scorer
+        self.le_team = new_le_team
+        self.player_lookup = new_player_lookup
+        self.team_lookup = new_team_lookup
+        self.meta = new_meta
+        self.model_version = new_version
+        self.model_name = MLFLOW_REGISTERED_MODEL_NAME
 
         print(
             f"[ModelManager] Loaded {MLFLOW_REGISTERED_MODEL_NAME}@champion "

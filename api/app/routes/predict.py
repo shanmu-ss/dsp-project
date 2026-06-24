@@ -136,7 +136,7 @@ def predict_batch(
     model: ModelManager = Depends(get_model),
     db: Session = Depends(get_db),
 ):
-    if not file.filename.endswith(".csv"):
+    if not file.filename or not file.filename.endswith(".csv"):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, detail="Only .csv files are accepted."
         )
