@@ -623,20 +623,33 @@ elif page == "📜 Past Predictions":
         label_visibility="collapsed",
     )
 
-    selected_scorer = None
+    # The typed name filters predictions directly. The API matches it partially
+    # and case-insensitively (ilike "%name%"), so "Julen" already returns only
+    # Julen Guerrero's predictions — no extra selection step required.
+    selected_scorer = player_search.strip() or None
 
     if player_search:
         players = fetch_players(search=player_search, limit=50)
 
         if players:
             players_df = pd.DataFrame(players)
+            st.caption(
+                "Matching players (for reference). Your typed name is used as the "
+                "filter; optionally narrow to one exact player below."
+            )
             st.dataframe(players_df, use_container_width=True, height=200)
 
-            scorer_options = ["— Show all —"] + players_df["scorer"].tolist()
-            chosen = st.selectbox("Select a player to filter by", scorer_options)
-            selected_scorer = None if chosen == "— Show all —" else chosen
+            scorer_options = ["— Use typed name —"] + players_df["scorer"].tolist()
+            chosen = st.selectbox(
+                "Narrow to an exact player (optional)", scorer_options
+            )
+            if chosen != "— Use typed name —":
+                selected_scorer = chosen
         else:
-            st.info("No players found matching your search.")
+            st.info(
+                "No matching players in the stats list — the typed name will "
+                "still be used to filter the predictions below."
+            )
 
     st.markdown("---")
 
