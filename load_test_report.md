@@ -1,4 +1,4 @@
-# API Load & Resilience Test Report
+# API Load & Resilience Test Report.
 
 **Generated:** 2026-05-19 08:15 UTC  
 **API:** http://localhost:8000  
