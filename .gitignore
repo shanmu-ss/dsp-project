@@ -241,3 +241,6 @@ airflow/gx/gx/checkpoints/checkpoint_*.json
 airflow/gx/gx/validation_definitions/validation_*.json
 .claude/*
 .claude*
+
+# exclude logs 
+logs/*

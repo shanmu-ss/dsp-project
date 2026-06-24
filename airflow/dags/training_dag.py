@@ -13,7 +13,10 @@ MLFLOW_TRACKING_URI        = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:500
 TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_ML_WEBHOOK_URL") or os.getenv("TEAMS_WEBHOOK_URL", "")
 REGISTERED_MODEL           = "GoalScorerModel"
 
-MIN_NEW_ROWS = 50
+# Minimum unconsumed rows before training fires. With 10 rows per ingestion file,
+# 30 means ≥ 3 new batches — enough to avoid retraining on a single-batch wobble,
+# small enough that the defense demo doesn't have to wait for hundreds of rows.
+MIN_NEW_ROWS = 30
 
 # airflow variable key for persisting the list of good_data files already consumed by training runs
 TRAINING_USED_FILES_KEY = "training_used_files"
