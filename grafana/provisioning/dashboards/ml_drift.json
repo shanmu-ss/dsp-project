@@ -235,11 +235,7 @@
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
-<<<<<<< Updated upstream
           "values": true
-=======
-          "values": false
->>>>>>> Stashed changes
         },
         "tooltip": { "mode": "single", "sort": "none" }
       },
@@ -249,26 +245,10 @@
           "editorMode": "code",
           "format": "table",
           "rawQuery": true,
-<<<<<<< Updated upstream
           "rawSql": "SELECT\n  COALESCE(model_version, 'unknown') AS metric,\n  COUNT(*)::double precision AS value\nFROM predictions\nWHERE created_at >= NOW() - INTERVAL '1 hour'\nGROUP BY model_version\nORDER BY value DESC",
           "refId": "A"
         }
       ],
-=======
-          "rawSql": "SELECT\n  'v' || COALESCE(model_version, 'unknown') AS model_version,\n  COUNT(*)::double precision AS value\nFROM predictions\nWHERE created_at >= NOW() - INTERVAL '1 hour'\nGROUP BY model_version\nORDER BY value DESC",
-          "refId": "A"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "rowsToFields",
-          "options": {
-            "nameField": "model_version",
-            "valueField": "value"
-          }
-        }
-      ],
->>>>>>> Stashed changes
       "title": "Predictions by Model Version (last 1h)",
       "type": "piechart"
     }

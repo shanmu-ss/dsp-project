@@ -7,48 +7,26 @@ contactPoints:
       - uid: data-quality-cp
         type: teams
         settings:
-<<<<<<< Updated upstream
           url: ${TEAMS_GE_DATA_QUALITY_ALERT}
           httpMethod: POST
-=======
-          url: ${TEAMS_WEBHOOK_URL}
-
->>>>>>> Stashed changes
   - orgId: 1
     name: ML Alerts
     receivers:
       - uid: ml-alerts-cp
-<<<<<<< Updated upstream
         type: webhook
         settings:
-          # ML Alerts go exclusively to TEAMS_MLFLOW_WEBHOOK_URL — never
-          # cross-posted to the data-quality channel. If this env is empty,
-          # ML alerts simply don't fire (loud-fail by design).
           url: ${TEAMS_MLFLOW_WEBHOOK_URL}
           httpMethod: POST
-=======
-        type: teams
-        settings:
-          url: ${TEAMS_ML_ALERTS_WEBHOOK_URL}
->>>>>>> Stashed changes
 
 policies:
   - orgId: 1
     receiver: Data Quality Alerts
-<<<<<<< Updated upstream
     group_by: ['grafana_folder', 'alertname']
     routes:
-      # Drift / prediction-anomaly alerts go to the ML Alerts Teams channel
       - receiver: ML Alerts
         object_matchers:
           - ['channel', '=', 'ml']
         continue: false
-=======
-    routes:
-      - receiver: ML Alerts
-        matchers:
-          - channel = ml
->>>>>>> Stashed changes
 
 groups:
   - orgId: 1
@@ -289,8 +267,6 @@ groups:
         labels:
           severity: warning
           channel: ml
-<<<<<<< Updated upstream
-=======
         isPaused: false
 
       - uid: alert-prediction-anomaly
@@ -353,5 +329,4 @@ groups:
         labels:
           severity: critical
           channel: ml
->>>>>>> Stashed changes
         isPaused: false
