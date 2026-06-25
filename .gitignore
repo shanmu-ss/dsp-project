@@ -227,7 +227,6 @@ api/data/**/.processed_files.json
 
 # Top-level data mirror only (do not use bare data/ — it would match api/data/)
 /data/
-docs/*
 
 # Ephemeral split outputs
 api/data/splits/
@@ -242,8 +241,19 @@ airflow/gx/gx/validation_definitions/validation_*.json
 .claude/*
 .claude*
 
-# exclude logs 
-logs/*
+# ignore
 
-# slides 
-slides/*
+docs/0 Git & environment management - Data Science in production.pdf
+docs/0_project_overview (1).md
+docs/1 Introduction - Data Science in production.pdf
+docs/12-mlflow-lifecycle.md
+docs/2 Coding best practices - Data Science in production.pdf
+docs/3 Versioning in a Data Science project - Data Science in production.pdf
+docs/3_defense_1 (3).md
+docs/4 Prediction, Serving & Deployment strategies - Data Science in production.pdf
+docs/4_defense_2 (2).md
+docs/5 Retraining and monitoring - Data Science in production.pdf
+docs/5_defense_instructions (1).md
+docs/PROJECT_VALIDATION.md
+logs/
+slides/
