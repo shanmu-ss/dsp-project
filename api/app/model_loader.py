@@ -93,7 +93,10 @@ class ModelManager:
 
         with tempfile.TemporaryDirectory() as tmp:
             artifacts_dir = Path(tmp)
-            client.download_artifacts(run_id, dst_path=str(artifacts_dir))
+            # path="" downloads every artifact logged at the run root (the
+            # encoders + lookup tables). MlflowClient.download_artifacts requires
+            # the positional `path`; omitting it raises a TypeError -> 503.
+            client.download_artifacts(run_id, "", dst_path=str(artifacts_dir))
 
             with open(artifacts_dir / "le_scorer.pkl", "rb") as f:
                 new_le_scorer = pickle.load(f)
@@ -229,12 +232,35 @@ class ModelManager:
         if opponents is None:
             opponents = [None] * len(scorers)
 
-        # Build each row by name, then select the columns the model declares —
-        # keeps batch scoring in sync with single predict() and both model shapes.
-        feature_rows = [
-            [self._feature_values(scorer, team, opponent)[c] for c in feature_cols]
-            for scorer, team, opponent in zip(scorers, teams, opponents)
-        ]
+        # Build O(1) label-index maps ONCE. Do NOT call _feature_values()/
+        # _encode_label() per row — those rebuild the class list and do an O(n)
+        # .index() lookup every call, which turns a 200k-row batch into minutes
+        # and blows past the API timeout. Look up by name, then select the
+        # columns the active model declares (keeps 6- and 9-feature models in sync).
+        scorer_idx = {c: i for i, c in enumerate(self.le_scorer.classes_)}
+        team_idx   = {c: i for i, c in enumerate(self.le_team.classes_)}
+        opp_idx    = (
+            {c: i for i, c in enumerate(self.le_opponent.classes_)}
+            if self.le_opponent is not None else {}
+        )
+
+        feature_rows = []
+        for scorer, team, opponent in zip(scorers, teams, opponents):
+            p = self.player_lookup.get(scorer, {})
+            t = self.team_lookup.get(team, {})
+            o = (self.opponent_lookup or {}).get(opponent or "", {})
+            vals = {
+                "scorer_enc":             scorer_idx.get(scorer, -1),
+                "team_enc":               team_idx.get(team, -1),
+                "total_goals":            float(p.get("total_goals", 0)),
+                "penalty_rate":           float(p.get("penalty_rate", 0.0)),
+                "avg_minute":             float(p.get("avg_minute", 60.0)),
+                "team_total_goals":       float(t.get("team_total_goals", 0)),
+                "opponent_enc":           opp_idx.get(opponent, -1) if opponent else -1,
+                "opp_total_conceded":     float(o.get("opp_total_conceded", 0)),
+                "opp_avg_concede_minute": float(o.get("opp_avg_concede_minute", 60.0)),
+            }
+            feature_rows.append([vals[c] for c in feature_cols])
 
         if not feature_rows:
             return []

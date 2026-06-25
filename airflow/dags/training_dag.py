@@ -5,6 +5,12 @@ import json
 import os
 import pandas as pd
 
+# GitPython spams stderr (which Airflow captures and shows at ERROR level) when
+# `git` isn't on PATH — and it isn't in the slim Airflow image. MLflow only uses
+# git for optional source-tracking metadata, so silence it. This keeps a green
+# run's logs honestly clean instead of littered with scary-looking non-errors.
+os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
+
 
 GOOD_DATA_DIR              = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR           = "/opt/airflow/data/archived_data"
@@ -278,7 +284,7 @@ def training_dag():
 
             # log model and register in MLflow registry
             mlflow.sklearn.log_model(
-                model, "model",
+                model, name="model",
                 registered_model_name=REGISTERED_MODEL,
             )
 

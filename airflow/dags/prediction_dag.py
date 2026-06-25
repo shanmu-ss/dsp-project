@@ -118,10 +118,22 @@ def make_predictions_impl(file_paths):
         print(f"\n{'='*50}")
         print(f"Preparing: {fname}")
 
+        # The training DAG's archive_data moves consumed files out of good_data/
+        # (and data-cleanup can wipe them). If a file we listed has since been
+        # archived/removed, that's a benign race — not a data error. Skip it with
+        # a warning and mark it processed so it isn't retried forever, instead of
+        # failing the whole prediction run.
         if not os.path.exists(fpath):
-            raise FileNotFoundError(f"Expected file not found: {fpath}")
+            print(f"  ⚠ {fname} no longer in good_data/ (likely archived by training) — skipping.")
+            processed.add(fname)
+            continue
 
-        batch_df, original_rows = _prepare_csv_for_batch(fpath)
+        try:
+            batch_df, original_rows = _prepare_csv_for_batch(fpath)
+        except FileNotFoundError:
+            print(f"  ⚠ {fname} vanished while reading (archived/cleaned) — skipping.")
+            processed.add(fname)
+            continue
         valid_rows = len(batch_df)
         skipped_rows = original_rows - valid_rows
         print(
