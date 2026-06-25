@@ -47,8 +47,8 @@ The dev compose has sensible defaults for ports; the values you must set are:
 | `AIRFLOW_ADMIN_PASSWORD` | Airflow web UI login (`admin` / this value) |
 | `AIRFLOW__API__SECRET_KEY` | Airflow API/JWT secret |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana admin login (prod compose) |
-| `TEAMS_AIRFLOW_DATA_QUALITY_ALERT` | **Data Quality Alerts** Teams channel (ingestion + DAG failures) |
-| `TEAMS_ML_WEBHOOK_URL` | **ML Alerts** Teams channel (drift + promotion). Falls back to `TEAMS_AIRFLOW_DATA_QUALITY_ALERT` if blank |
+| `TEAMS_GE_DATA_QUALITY_ALERT` | **Data Quality Alerts** Teams channel (ingestion + DAG failures) |
+| `TEAMS_MLFLOW_WEBHOOK_URL` | **ML Alerts** Teams channel (drift + promotion). Falls back to `TEAMS_GE_DATA_QUALITY_ALERT` if blank |
 | `ADMIN_TOKEN` | Enables the Streamlit admin CSV-upload page (set it = `AIRFLOW_ADMIN_PASSWORD`) |
 
 `.env` is git-ignored — never commit it. Use `.env.staging.example` as the template.
@@ -134,8 +134,8 @@ Alerts route to two Teams channels via separate contact points:
 
 | Channel | Env var | Alerts |
 |---|---|---|
-| Data Quality Alerts | `TEAMS_AIRFLOW_DATA_QUALITY_ALERT` | High error rate (>50% invalid), schema error |
-| ML Alerts | `TEAMS_ML_WEBHOOK_URL` | `avg_minute` drift, `total_goals` drift |
+| Data Quality Alerts | `TEAMS_GE_DATA_QUALITY_ALERT` | High error rate (>50% invalid), schema error |
+| ML Alerts | `TEAMS_MLFLOW_WEBHOOK_URL` | `avg_minute` drift, `total_goals` drift |
 
 ---
 

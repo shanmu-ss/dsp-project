@@ -272,34 +272,56 @@ def ingestion_dag():
             print(f"Criticality is '{criticality}' — no alert sent.")
             return
 
-        webhook_url = os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT")
+        webhook_url = os.getenv("TEAMS_GE_DATA_QUALITY_ALERT")
 
         # A missing webhook is a configuration gap, not a data error. Consistent
         # with the dead-webhook handling below ("alerting is observability, not
         # correctness"), skip gracefully instead of failing the DAG run — the
         # good/bad split and statistics have already been persisted.
         if not webhook_url:
-            print(
-                "TEAMS_AIRFLOW_DATA_QUALITY_ALERT not set — skipping data-quality "
-                "alert (non-fatal)."
-            )
-            return
 
+            raise ValueError("TEAMS_GE_DATA_QUALITY_ALERT environment variable is not set!")
 
-        data_docs_url = os.getenv(
-            "DATA_DOCS_PUBLIC_URL", "http://localhost:8088/index.html"
-        )
+        data_docs_path = validation_result.get("data_docs_path", "N/A")
+        # Public URL for the Data Docs HTML — set DATA_DOCS_URL on the droplet
+        # (e.g. https://datadocs.shanmu.me/index.html). Local dev falls back to nginx on 8088.
+        data_docs_url = os.getenv("DATA_DOCS_URL", "http://localhost:8088/index.html")
 
+        # Power Automate Workflows expect a valid Adaptive Card as the request
+        # body; the legacy {"text": ...} shape is rejected with InvalidBotAdaptiveCard
+        # (400, "Property 'type' must be 'AdaptiveCard'").
         message = {
-            "text": (
-                f"⚠️ **Data Quality Alert**\n\n"
-                f"**File:** {validation_result['file_path']}\n"
-                f"**Criticality:** {criticality.upper()}\n"
-                f"**Rules checked:** {validation_result['total_expectations']}\n"
-                f"**Rules failed:** {validation_result['failed_expectations']}\n"
-                f"**Success rate:** {validation_result['success_percent']}%\n\n"
-                f"**Data Docs report:** {data_docs_url}"
-            )
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+                {
+                    "type": "TextBlock",
+                    "text": "⚠️ Data Quality Alert",
+                    "weight": "Bolder",
+                    "size": "Medium",
+                    "color": "Warning",
+                    "wrap": True,
+                },
+                {
+                    "type": "FactSet",
+                    "spacing": "Small",
+                    "facts": [
+                        {"title": "File:",         "value": validation_result["file_path"]},
+                        {"title": "Criticality:",  "value": criticality.upper()},
+                        {"title": "Rules checked:", "value": str(validation_result["total_expectations"])},
+                        {"title": "Rules failed:",  "value": str(validation_result["failed_expectations"])},
+                        {"title": "Success rate:",  "value": f"{validation_result['success_percent']}%"},
+                    ],
+                },
+            ],
+            "actions": [
+                {
+                    "type": "Action.OpenUrl",
+                    "title": "Open Data Docs report",
+                    "url": data_docs_url,
+                }
+            ],
         }
 
         # Alerting is observability, not correctness — a dead webhook should

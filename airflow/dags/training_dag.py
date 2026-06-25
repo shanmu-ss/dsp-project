@@ -16,7 +16,7 @@ GOOD_DATA_DIR              = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR           = "/opt/airflow/data/archived_data"
 API_URL                    = os.getenv("API_URL", "http://api:8000")
 MLFLOW_TRACKING_URI        = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5001")
-TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_ML_WEBHOOK_URL") or os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT", "")
+TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_MLFLOW_WEBHOOK_URL", "")
 REGISTERED_MODEL           = "GoalScorerModel"
 
 # Minimum unconsumed rows before training fires. Needs enough rows so all four
@@ -491,8 +491,43 @@ def training_dag():
                 f"Reason: {eval_result['reason']}"
             )
             if TEAMS_ML_ALERTS_WEBHOOK:
+                # Power Automate Workflows expect a valid Adaptive Card as the
+                # request body; the legacy {"text": ...} shape is rejected with
+                # InvalidBotAdaptiveCard (400, "Property 'type' must be 'AdaptiveCard'").
+                card = {
+                    "type": "AdaptiveCard",
+                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                    "version": "1.5",
+                    "body": [
+                        {
+                            "type": "TextBlock",
+                            "text": "❌ Model not promoted",
+                            "weight": "Bolder",
+                            "size": "Medium",
+                            "color": "Attention",
+                            "wrap": True,
+                        },
+                        {
+                            "type": "TextBlock",
+                            "text": (
+                                f"candidate_acc = {eval_result['candidate_acc']:.4f}   "
+                                f"vs   champion_acc = {champ_str}\n"
+                                f"inference = {eval_result['inference_ms']:.1f} ms"
+                            ),
+                            "wrap": True,
+                            "spacing": "Small",
+                        },
+                        {
+                            "type": "TextBlock",
+                            "text": f"Reason: {eval_result['reason']}",
+                            "wrap": True,
+                            "isSubtle": True,
+                            "spacing": "Small",
+                        },
+                    ],
+                }
                 try:
-                    requests.post(TEAMS_ML_ALERTS_WEBHOOK, json={"text": msg}, timeout=10)
+                    requests.post(TEAMS_ML_ALERTS_WEBHOOK, json=card, timeout=10)
                     print("Teams ML Alerts notified.")
                 except Exception as exc:
                     print(f"Teams alert failed (non-fatal): {exc}")

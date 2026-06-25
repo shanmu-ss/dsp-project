@@ -244,3 +244,6 @@ airflow/gx/gx/validation_definitions/validation_*.json
 
 # exclude logs 
 logs/*
+
+# slides 
+slides/*
