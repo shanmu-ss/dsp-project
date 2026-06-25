@@ -7,7 +7,7 @@ contactPoints:
       - uid: data-quality-cp
         type: webhook
         settings:
-          url: ${TEAMS_AIRFLOW_DATA_QUALITY_ALERT}
+          url: ${TEAMS_GE_DATA_QUALITY_ALERT}
           httpMethod: POST
   - orgId: 1
     name: ML Alerts
@@ -15,8 +15,9 @@ contactPoints:
       - uid: ml-alerts-cp
         type: webhook
         settings:
-          # Defaults to the data-quality webhook when no dedicated MLflow
-          # channel is configured (see TEAMS_MLFLOW_WEBHOOK_URL in .env).
+          # ML Alerts go exclusively to TEAMS_MLFLOW_WEBHOOK_URL — never
+          # cross-posted to the data-quality channel. If this env is empty,
+          # ML alerts simply don't fire (loud-fail by design).
           url: ${TEAMS_MLFLOW_WEBHOOK_URL}
           httpMethod: POST
 

@@ -230,7 +230,7 @@ jobs:
             GRAFANA_SECRET_KEY=${{ secrets.GRAFANA_SECRET_KEY }}
 
             # ── Teams webhooks ───────────────────────────────────────────────
-            TEAMS_AIRFLOW_DATA_QUALITY_ALERT=${{ secrets.TEAMS_AIRFLOW_DATA_QUALITY_ALERT }}
+            TEAMS_GE_DATA_QUALITY_ALERT=${{ secrets.TEAMS_GE_DATA_QUALITY_ALERT }}
             TEAMS_MLFLOW_WEBHOOK_URL=${{ secrets.TEAMS_MLFLOW_WEBHOOK_URL }}
             TEAMS_CICD_WEBHOOK_URL=${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
 

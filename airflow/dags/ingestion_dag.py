@@ -272,10 +272,10 @@ def ingestion_dag():
             print(f"Criticality is '{criticality}' — no alert sent.")
             return
 
-        webhook_url = os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT")
+        webhook_url = os.getenv("TEAMS_GE_DATA_QUALITY_ALERT")
 
         if not webhook_url:
-            raise ValueError("TEAMS_AIRFLOW_DATA_QUALITY_ALERT environment variable is not set!")
+            raise ValueError("TEAMS_GE_DATA_QUALITY_ALERT environment variable is not set!")
 
         data_docs_path = validation_result.get("data_docs_path", "N/A")
         # Public URL for the Data Docs HTML — set DATA_DOCS_URL on the droplet
