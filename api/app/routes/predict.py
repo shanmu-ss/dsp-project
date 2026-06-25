@@ -71,7 +71,11 @@ def predict(
 
     # ── Prediction ──────────────────────────────────────────
     try:
-        result = model.predict(scorer=input_data.scorer, team=input_data.team)
+        result = model.predict(
+            scorer=input_data.scorer,
+            team=input_data.team,
+            opponent=input_data.opponent,
+        )
     except Exception as exc:
         raise HTTPException(
             status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -191,6 +195,7 @@ def predict_batch(
         batch_results = model.predict_batch(
             [r[0] for r in valid_rows],
             [r[1] for r in valid_rows],
+            [r[2] for r in valid_rows],
         )
     except Exception as exc:
         raise HTTPException(

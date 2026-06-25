@@ -274,8 +274,16 @@ def ingestion_dag():
 
         webhook_url = os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT")
 
+        # A missing webhook is a configuration gap, not a data error. Consistent
+        # with the dead-webhook handling below ("alerting is observability, not
+        # correctness"), skip gracefully instead of failing the DAG run — the
+        # good/bad split and statistics have already been persisted.
         if not webhook_url:
-            raise ValueError("TEAMS_AIRFLOW_DATA_QUALITY_ALERT environment variable is not set!")
+            print(
+                "TEAMS_AIRFLOW_DATA_QUALITY_ALERT not set — skipping data-quality "
+                "alert (non-fatal)."
+            )
+            return
 
 
         data_docs_url = os.getenv(
