@@ -15,7 +15,7 @@
 #   review commented  → 💬 Review Comment Submitted
 #
 # Channel: GitHub Events (TEAMS_GITHUB_WEBHOOK_URL)
-# The existing Data Quality channel (TEAMS_AIRFLOW_DATA_QUALITY_ALERT)
+# The existing Data Quality channel (TEAMS_GE_DATA_QUALITY_ALERT)
 # used by Airflow + Grafana is not touched here.
 # =============================================================================
 

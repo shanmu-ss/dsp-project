@@ -1,5 +1,20 @@
 apiVersion: 1
 
+# Shared Adaptive Card payload template — anchored once, reused by every
+# contact point below. Power Automate's "When a Teams webhook request is
+# received" trigger validates the body as a real Adaptive Card; the default
+# Grafana webhook payload (Alertmanager-style with top-level "receiver" /
+# "alerts" keys) is rejected with 400 InvalidBotAdaptiveCard.
+#
+# Templating syntax is Go templates over Grafana's alert template data:
+#   .CommonLabels.alertname        e.g. "avg_minute Feature Drift Detected"
+#   .Status                        "firing" | "resolved"
+#   .Alerts                        []Alert (use `len .Alerts`)
+#   .CommonAnnotations.summary
+#   .CommonAnnotations.description
+#   .CommonLabels.severity, .channel, .grafana_folder
+#   .ExternalURL                   Grafana base URL
+
 contactPoints:
   - orgId: 1
     name: Data Quality Alerts
@@ -7,18 +22,115 @@ contactPoints:
       - uid: data-quality-cp
         type: webhook
         settings:
-          url: ${TEAMS_AIRFLOW_DATA_QUALITY_ALERT}
+          url: ${TEAMS_GE_DATA_QUALITY_ALERT}
           httpMethod: POST
+          payload: |
+            {
+              "type": "AdaptiveCard",
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+              "version": "1.5",
+              "body": [
+                {
+                  "type": "TextBlock",
+                  "text": "⚠️ {{ .CommonLabels.alertname }}",
+                  "weight": "Bolder",
+                  "size": "Medium",
+                  "color": "Attention",
+                  "wrap": true
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "Status: **{{ .Status }}** — {{ len .Alerts }} alert(s)",
+                  "wrap": true,
+                  "spacing": "Small"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "{{ .CommonAnnotations.summary }}",
+                  "wrap": true
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "{{ .CommonAnnotations.description }}",
+                  "wrap": true,
+                  "isSubtle": true
+                },
+                {
+                  "type": "FactSet",
+                  "facts": [
+                    {"title": "Severity:", "value": "{{ .CommonLabels.severity }}"},
+                    {"title": "Channel:",  "value": "{{ .CommonLabels.channel }}"},
+                    {"title": "Folder:",   "value": "{{ .CommonLabels.grafana_folder }}"}
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "type": "Action.OpenUrl",
+                  "title": "Open in Grafana",
+                  "url": "{{ .ExternalURL }}"
+                }
+              ]
+            }
   - orgId: 1
     name: ML Alerts
     receivers:
       - uid: ml-alerts-cp
         type: webhook
         settings:
-          # Defaults to the data-quality webhook when no dedicated ML channel
-          # is configured (see TEAMS_ML_WEBHOOK_URL in .env).
-          url: ${TEAMS_ML_WEBHOOK_URL}
+          # ML Alerts go exclusively to TEAMS_MLFLOW_WEBHOOK_URL — never
+          # cross-posted to the data-quality channel. If this env is empty,
+          # ML alerts simply don't fire (loud-fail by design).
+          url: ${TEAMS_MLFLOW_WEBHOOK_URL}
           httpMethod: POST
+          payload: |
+            {
+              "type": "AdaptiveCard",
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+              "version": "1.5",
+              "body": [
+                {
+                  "type": "TextBlock",
+                  "text": "📉 {{ .CommonLabels.alertname }}",
+                  "weight": "Bolder",
+                  "size": "Medium",
+                  "color": "Warning",
+                  "wrap": true
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "Status: **{{ .Status }}** — {{ len .Alerts }} alert(s)",
+                  "wrap": true,
+                  "spacing": "Small"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "{{ .CommonAnnotations.summary }}",
+                  "wrap": true
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "{{ .CommonAnnotations.description }}",
+                  "wrap": true,
+                  "isSubtle": true
+                },
+                {
+                  "type": "FactSet",
+                  "facts": [
+                    {"title": "Severity:", "value": "{{ .CommonLabels.severity }}"},
+                    {"title": "Channel:",  "value": "{{ .CommonLabels.channel }}"},
+                    {"title": "Folder:",   "value": "{{ .CommonLabels.grafana_folder }}"}
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "type": "Action.OpenUrl",
+                  "title": "Open in Grafana",
+                  "url": "{{ .ExternalURL }}"
+                }
+              ]
+            }
 
 policies:
   - orgId: 1
