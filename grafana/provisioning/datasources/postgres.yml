@@ -2,6 +2,7 @@ apiVersion: 1
 
 datasources:
   - name: PostgreSQL
+    uid: PCC52D03280B7034C
     type: postgres
     url: database:5432
     user: postgres

@@ -308,6 +308,7 @@ services:
         done &&
         airflow dags unpause ingestion_dag &&
         airflow dags unpause prediction_dag &&
+        airflow dags unpause training_dag &&
         echo 'DAGs unpaused.'
       "
     networks:

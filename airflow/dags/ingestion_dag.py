@@ -327,6 +327,7 @@ def ingestion_dag():
             # Power Automate (Workflows) returns 202 Accepted; legacy O365
             # Connectors returned 200. Treat any 2xx as a successful handoff.
             if 200 <= response.status_code < 300:
+
                 print(
                     f"Teams alert sent (HTTP {response.status_code}) for file: "
                     f"{validation_result['file_path']}"
