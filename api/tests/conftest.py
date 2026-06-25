@@ -36,7 +36,7 @@ def mock_model():
         },
     }
     # predict_batch returns one result dict per input row (mirrors predict())
-    manager.predict_batch.side_effect = lambda scorers, teams: [
+    manager.predict_batch.side_effect = lambda scorers, teams, opponents=None: [
         manager.predict.return_value for _ in scorers
     ]
     manager.known_scorers.return_value = ["Cristiano Ronaldo", "Pelé"]

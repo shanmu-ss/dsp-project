@@ -5,6 +5,12 @@ import json
 import os
 import pandas as pd
 
+# GitPython spams stderr (which Airflow captures and shows at ERROR level) when
+# `git` isn't on PATH — and it isn't in the slim Airflow image. MLflow only uses
+# git for optional source-tracking metadata, so silence it. This keeps a green
+# run's logs honestly clean instead of littered with scary-looking non-errors.
+os.environ.setdefault("GIT_PYTHON_REFRESH", "quiet")
+
 
 GOOD_DATA_DIR              = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR           = "/opt/airflow/data/archived_data"
@@ -20,7 +26,12 @@ MIN_NEW_ROWS = 150
 # airflow variable key for persisting the list of good_data files already consumed by training runs
 TRAINING_USED_FILES_KEY = "training_used_files"
 
-FEATURE_COLS = ["scorer_enc", "team_enc", "total_goals", "penalty_rate", "avg_minute", "team_total_goals"]
+FEATURE_COLS = [
+    "scorer_enc", "team_enc", "total_goals", "penalty_rate", "avg_minute",
+    "team_total_goals",
+    # opponent signal: who the player is up against and how/when that team concedes
+    "opponent_enc", "opp_total_conceded", "opp_avg_concede_minute",
+]
 LABEL_MAP    = {
     "0": "Early (1-30 min)",
     "1": "Mid (31-60 min)",
@@ -86,15 +97,26 @@ def training_dag():
             print(f"Not enough new data ({actual_rows} rows < {MIN_NEW_ROWS}). Skipping.")
             return False
 
+        # ── Train on the FULL accumulated history, not just the new files ──────
+        # The trigger above fires on NEW rows, but the model is fit on every
+        # good_data + archived_data file we have. Training on only the small
+        # incremental slice produced models that could never beat a champion
+        # trained on more data; using the full history fixes that.
+        # files_used stays = new_files so only those get archived / marked
+        # consumed downstream.
+        training_paths = {}
+        for fname in os.listdir(GOOD_DATA_DIR):
+            if fname.endswith(".csv"):
+                training_paths[fname] = os.path.join(GOOD_DATA_DIR, fname)
+        if os.path.isdir(ARCHIVE_DATA_DIR):
+            for fname in os.listdir(ARCHIVE_DATA_DIR):
+                if fname.endswith(".csv") and fname not in training_paths:
+                    training_paths[fname] = os.path.join(ARCHIVE_DATA_DIR, fname)
+
         dfs = []
-        files_loaded = []
-        for fname in new_files:
-            fpath = os.path.join(GOOD_DATA_DIR, fname)
+        for fname in sorted(training_paths):
             try:
-                df = pd.read_csv(fpath)
-                dfs.append(df)
-                files_loaded.append(fname)
-                print(f"  Loaded {fname}  ({len(df)} rows)")
+                dfs.append(pd.read_csv(training_paths[fname]))
             except Exception as exc:
                 print(f"  Could not read {fname}: {exc} — skipping file")
 
@@ -103,11 +125,15 @@ def training_dag():
             return False
 
         combined = pd.concat(dfs, ignore_index=True)
-        print(f"\nCombined dataset: {len(combined)} rows from {len(files_loaded)} files")
+        print(
+            f"\nTraining on {len(combined)} rows from {len(dfs)} files "
+            f"(full good_data + archived_data history). "
+            f"{len(new_files)} new file(s) will be archived after this run."
+        )
 
         return {
             "data": combined.to_json(orient="records"),
-            "files_used": files_loaded,
+            "files_used": new_files,
             "total_rows": len(combined),
         }
 
@@ -146,6 +172,19 @@ def training_dag():
         ).fillna(0).astype(int)
         df = df.dropna(subset=["minute"])
 
+        # derive the opponent (the team that conceded) from the home/away columns:
+        # if the scoring team is the home team, the opponent is the away team, else
+        # it is the home team. Falls back to "UNKNOWN" if those columns are absent.
+        if "home_team" in df.columns and "away_team" in df.columns:
+            df["opponent"] = np.where(
+                df["team"].astype(str) == df["home_team"].astype(str),
+                df["away_team"],
+                df["home_team"],
+            )
+        else:
+            df["opponent"] = "UNKNOWN"
+        df["opponent"] = df["opponent"].fillna("UNKNOWN").astype(str)
+
         # feature engineering
         player_agg = (
             df.groupby("scorer")
@@ -160,17 +199,31 @@ def training_dag():
             .reset_index()
         )
 
+        # opponent aggregates: how many goals this team concedes (volume) and the
+        # average minute at which it concedes (the timing signal we care about).
+        opponent_agg = (
+            df.groupby("opponent")
+            .agg(
+                opp_total_conceded=("scorer", "count"),
+                opp_avg_concede_minute=("minute", "mean"),
+            )
+            .reset_index()
+        )
+
         df = df.merge(player_agg[["scorer", "total_goals", "penalty_rate", "avg_minute"]], on="scorer", how="left")
         df = df.merge(team_agg, on="team", how="left")
+        df = df.merge(opponent_agg, on="opponent", how="left")
 
         df["minute_bucket"] = pd.cut(df["minute"], bins=[0, 30, 60, 90, 200], labels=[0, 1, 2, 3])
         df = df.dropna(subset=["minute_bucket", "avg_minute"])
         df["minute_bucket"] = df["minute_bucket"].astype(int)
 
-        le_scorer = LabelEncoder()
-        le_team   = LabelEncoder()
-        df["scorer_enc"] = le_scorer.fit_transform(df["scorer"])
-        df["team_enc"]   = le_team.fit_transform(df["team"])
+        le_scorer   = LabelEncoder()
+        le_team     = LabelEncoder()
+        le_opponent = LabelEncoder()
+        df["scorer_enc"]   = le_scorer.fit_transform(df["scorer"])
+        df["team_enc"]     = le_team.fit_transform(df["team"])
+        df["opponent_enc"] = le_opponent.fit_transform(df["opponent"])
 
         X = df[FEATURE_COLS]
         y = df["minute_bucket"].values
@@ -200,6 +253,13 @@ def training_dag():
             row["team"]: {"team_total_goals": int(row["team_total_goals"])}
             for _, row in team_agg.iterrows()
         }
+        opponent_lookup = {
+            row["opponent"]: {
+                "opp_total_conceded":     int(row["opp_total_conceded"]),
+                "opp_avg_concede_minute": round(float(row["opp_avg_concede_minute"]), 2),
+            }
+            for _, row in opponent_agg.iterrows()
+        }
 
         params = {"n_estimators": 200, "max_depth": 20, "min_samples_split": 5, "random_state": 42}
 
@@ -224,7 +284,7 @@ def training_dag():
 
             # log model and register in MLflow registry
             mlflow.sklearn.log_model(
-                model, "model",
+                model, name="model",
                 registered_model_name=REGISTERED_MODEL,
             )
 
@@ -234,10 +294,14 @@ def training_dag():
                     pickle.dump(le_scorer, f)
                 with open(os.path.join(tmp, "le_team.pkl"), "wb") as f:
                     pickle.dump(le_team, f)
+                with open(os.path.join(tmp, "le_opponent.pkl"), "wb") as f:
+                    pickle.dump(le_opponent, f)
                 with open(os.path.join(tmp, "player_lookup.json"), "w") as f:
                     json.dump(player_lookup, f, ensure_ascii=False)
                 with open(os.path.join(tmp, "team_lookup.json"), "w") as f:
                     json.dump(team_lookup, f, ensure_ascii=False)
+                with open(os.path.join(tmp, "opponent_lookup.json"), "w") as f:
+                    json.dump(opponent_lookup, f, ensure_ascii=False)
                 with open(os.path.join(tmp, "meta.json"), "w") as f:
                     json.dump({"feature_cols": FEATURE_COLS, "label_map": LABEL_MAP}, f)
                 mlflow.log_artifacts(tmp)
