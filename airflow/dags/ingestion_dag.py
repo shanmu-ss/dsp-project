@@ -277,7 +277,10 @@ def ingestion_dag():
         if not webhook_url:
             raise ValueError("TEAMS_AIRFLOW_DATA_QUALITY_ALERT environment variable is not set!")
 
-        data_docs_path = validation_result.get("data_docs_path", "N/A")
+
+        data_docs_url = os.getenv(
+            "DATA_DOCS_PUBLIC_URL", "http://localhost:8088/index.html"
+        )
 
         message = {
             "text": (
@@ -287,7 +290,7 @@ def ingestion_dag():
                 f"**Rules checked:** {validation_result['total_expectations']}\n"
                 f"**Rules failed:** {validation_result['failed_expectations']}\n"
                 f"**Success rate:** {validation_result['success_percent']}%\n\n"
-                f"**Data Docs report:** http://localhost:8088/index.html"
+                f"**Data Docs report:** {data_docs_url}"
             )
         }
 
@@ -299,6 +302,7 @@ def ingestion_dag():
             # Power Automate (Workflows) returns 202 Accepted; legacy O365
             # Connectors returned 200. Treat any 2xx as a successful handoff.
             if 200 <= response.status_code < 300:
+
                 print(
                     f"Teams alert sent (HTTP {response.status_code}) for file: "
                     f"{validation_result['file_path']}"

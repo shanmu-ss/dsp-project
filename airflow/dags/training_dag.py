@@ -13,10 +13,9 @@ MLFLOW_TRACKING_URI        = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:500
 TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_ML_WEBHOOK_URL") or os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT", "")
 REGISTERED_MODEL           = "GoalScorerModel"
 
-# Minimum unconsumed rows before training fires. With 10 rows per ingestion file,
-# 30 means ≥ 3 new batches — enough to avoid retraining on a single-batch wobble,
-# small enough that the defense demo doesn't have to wait for hundreds of rows.
-MIN_NEW_ROWS = 30
+# Minimum unconsumed rows before training fires. Needs enough rows so all four
+# minute buckets (especially rare Extra Time >90) have samples for stratified split.
+MIN_NEW_ROWS = 150
 
 # airflow variable key for persisting the list of good_data files already consumed by training runs
 TRAINING_USED_FILES_KEY = "training_used_files"
@@ -121,6 +120,8 @@ def training_dag():
     def train_model(loaded_data: dict) -> dict:
         import pickle
         import tempfile
+        from io import StringIO
+
         import mlflow
         import mlflow.sklearn
         import numpy as np
@@ -129,7 +130,7 @@ def training_dag():
         from sklearn.model_selection import train_test_split
         from sklearn.preprocessing import LabelEncoder
 
-        df = pd.read_json(loaded_data["data"], orient="records")
+        df = pd.read_json(StringIO(loaded_data["data"]), orient="records")
 
         # normalise team column — ingestion files may use home_team instead of team
         if "team" not in df.columns and "home_team" in df.columns:
@@ -174,8 +175,17 @@ def training_dag():
         X = df[FEATURE_COLS]
         y = df["minute_bucket"].values
 
+        class_counts = pd.Series(y).value_counts().sort_index()
+        print(f"Label distribution: {class_counts.to_dict()}")
+        # stratify requires ≥2 samples per class; Extra Time (>90 min) is often rare
+        stratify = y if class_counts.min() >= 2 else None
+        if stratify is None:
+            print(
+                "WARNING: rare class has <2 samples — train/test split without stratify"
+            )
+
         X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=0.2, random_state=42, stratify=y
+            X, y, test_size=0.2, random_state=42, stratify=stratify
         )
 
         player_lookup = {
@@ -267,6 +277,7 @@ def training_dag():
 
         run_id = train_result["run_id"]
 
+        mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
         try:
             client = mlflow.tracking.MlflowClient()
             versions = client.search_model_versions(f"name='{REGISTERED_MODEL}'")
@@ -326,6 +337,8 @@ def training_dag():
     @task
     def evaluate_candidate(train_result: dict) -> dict:
         import time
+        from io import StringIO
+
         import mlflow
         import mlflow.sklearn
         import numpy as np
@@ -334,7 +347,7 @@ def training_dag():
         mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
 
         run_id = train_result["run_id"]
-        X_test = pd.read_json(train_result["X_test"], orient="records")
+        X_test = pd.read_json(StringIO(train_result["X_test"]), orient="records")
         y_test = np.array(train_result["y_test"])
 
         # Load candidate from this run
@@ -476,11 +489,27 @@ def training_dag():
     @task
     def archive_data(promo_result: dict, loaded_data: dict) -> None:
         import shutil
+        from airflow.models import Variable as AirflowVariable
 
         os.makedirs(ARCHIVE_DATA_DIR, exist_ok=True)
 
+        try:
+            prediction_processed = set(
+                json.loads(
+                    AirflowVariable.get("prediction_processed_files", default_var="[]")
+                )
+            )
+        except (json.JSONDecodeError, ValueError):
+            prediction_processed = set()
+
         files_used = loaded_data["files_used"]
         for fname in files_used:
+            if fname not in prediction_processed:
+                print(
+                    f"  Defer archive of {fname} — prediction_dag has not "
+                    f"processed it yet (file stays in good_data/)"
+                )
+                continue
             src = os.path.join(GOOD_DATA_DIR, fname)
             dst = os.path.join(ARCHIVE_DATA_DIR, fname)
             if os.path.exists(src):
@@ -489,7 +518,7 @@ def training_dag():
             else:
                 print(f"  {fname} already gone from good_data/ — skipping move")
 
-        # Persist updated used-file set to Airflow Variable
+        # Mark every training file as consumed even if archive was deferred.
         try:
             used = set(json.loads(Variable.get(TRAINING_USED_FILES_KEY, default_var="[]")))
         except (json.JSONDecodeError, ValueError):
@@ -507,8 +536,8 @@ def training_dag():
     evaluated = evaluate_candidate(trained)             # parallel branch
     # promote depends on `stats` so the row exists when it flips promoted=TRUE
     promoted  = promote_to_champion(evaluated, stats)
-    notify_api_reload(promoted)              # parallel branch 1
-    archive_data(promoted, loaded)           # parallel branch 2
+    reloaded  = notify_api_reload(promoted)
+    archive_data(reloaded, loaded)
 
 
 training_dag()
