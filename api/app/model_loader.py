@@ -5,12 +5,19 @@ and exposes a predict() method that accepts structured GoalScorerInput.
 import os
 import json
 import pickle
+import tempfile
 import numpy as np
 import pandas as pd
 from pathlib import Path
 
+import mlflow
+import mlflow.sklearn
+from mlflow import MlflowClient
+
 BASE_DIR = Path(__file__).resolve().parent
 ML_DIR   = BASE_DIR / "ml"
+MLFLOW_REGISTERED_MODEL_NAME = "GoalScorerModel"
+FILE_MODEL_VERSION = "file-local"
 
 
 class ModelManager:
@@ -42,8 +49,63 @@ class ModelManager:
         with open(ml_dir / "meta.json") as f:
             self.meta = json.load(f)
 
-        self.model_version = "1.0.0"
+        self.model_version = str(self.meta.get("model_version", FILE_MODEL_VERSION))
         print(f"[ModelManager] Model '{self.model_name}' v{self.model_version} loaded.")
+
+    # ------------------------------------------------------------------
+    def load_from_mlflow(self) -> None:
+        """Load models:/GoalScorerModel@champion and run-level encoder/lookup artifacts."""
+        uri = os.getenv("MLFLOW_TRACKING_URI")
+        if not uri:
+            raise RuntimeError(
+                "MLflow champion not available: MLFLOW_TRACKING_URI is not set."
+            )
+
+        mlflow.set_tracking_uri(uri)
+        client = MlflowClient(tracking_uri=uri)
+
+        try:
+            model_version = client.get_model_version_by_alias(
+                MLFLOW_REGISTERED_MODEL_NAME, "champion"
+            )
+        except Exception as exc:
+            raise RuntimeError(
+                f"MLflow champion not available: no @champion alias on "
+                f"{MLFLOW_REGISTERED_MODEL_NAME}."
+            ) from exc
+
+        run_id = model_version.run_id
+        self.model_version = str(model_version.version)
+        self.model_name = MLFLOW_REGISTERED_MODEL_NAME
+
+        model_uri = f"models:/{MLFLOW_REGISTERED_MODEL_NAME}@champion"
+        self.model = mlflow.sklearn.load_model(model_uri)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts_dir = Path(tmp)
+            client.download_artifacts(run_id, dst_path=str(artifacts_dir))
+
+            with open(artifacts_dir / "le_scorer.pkl", "rb") as f:
+                self.le_scorer = pickle.load(f)
+            with open(artifacts_dir / "le_team.pkl", "rb") as f:
+                self.le_team = pickle.load(f)
+            with open(artifacts_dir / "player_lookup.json") as f:
+                self.player_lookup = json.load(f)
+            with open(artifacts_dir / "team_lookup.json") as f:
+                self.team_lookup = json.load(f)
+            with open(artifacts_dir / "meta.json") as f:
+                self.meta = json.load(f)
+
+        print(
+            f"[ModelManager] Loaded {MLFLOW_REGISTERED_MODEL_NAME}@champion "
+            f"v{self.model_version} from MLflow."
+        )
+
+    # ------------------------------------------------------------------
+    def _features_dict(self, feature_vector: list) -> dict:
+        """Map engineered feature values to column names for DB / Grafana drift panels."""
+        cols = self.meta.get("feature_cols", [])
+        return {col: feature_vector[i] for i, col in enumerate(cols)}
 
     # ------------------------------------------------------------------
     def _encode_label(self, encoder, value: str) -> int:
@@ -101,6 +163,7 @@ class ModelManager:
             "confidence":       confidence,
             "probabilities":    probabilities,
             "feature_vector":   feature_vector,
+            "features_json":    self._features_dict(feature_vector),
         }
 
     # ------------------------------------------------------------------

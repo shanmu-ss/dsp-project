@@ -1,10 +1,18 @@
 fastapi==0.117.0
-uvicorn[standard]==0.30.6
+uvicorn[standard]==0.34.0
 sqlalchemy==2.0.35
-psycopg2-binary==2.9.9
-pydantic==2.9.2
+psycopg2-binary==2.9.10
+pydantic==2.10.6
 scikit-learn==1.7.2
 pandas==2.3.3
 numpy==2.3.4
 python-dotenv==1.0.1
 python-multipart==0.0.9
+
+# Defense 2 — MLflow registry (app.ml.train + /reload-model F4)
+# skinny variant: client-only, no server/UI deps. sklearn flavor works because
+# scikit-learn is already pinned above.
+mlflow-skinny>=3.0.0,<4.0.0
+
+# Error tracking — wired in api/app/main.py via SENTRY_DSN env var
+sentry-sdk[fastapi]==2.18.0

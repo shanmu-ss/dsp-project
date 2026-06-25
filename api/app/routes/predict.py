@@ -2,6 +2,7 @@
 Prediction endpoints.
 
 POST /predict              – predict goal minute bucket for a scorer
+POST /reload-model         – reload champion model from MLflow registry
 GET  /predict/history      – retrieve past predictions
 GET  /model/info           – model metadata
 GET  /players              – list known player names
@@ -22,9 +23,10 @@ from app.schemas import (
     TeamStatsResponse,
     BatchPredictionResponse,
     ErrorResponse,
+    ReloadModelResponse,
     RowError,
 )
-from app.model_loader import model_manager, ModelManager
+from app.model_loader import MLFLOW_REGISTERED_MODEL_NAME, model_manager, ModelManager
 from app.database.models import Prediction, PlayerStat, TeamStat
 from app.dependencies import get_db, get_model
 import csv
@@ -69,7 +71,11 @@ def predict(
 
     # ── Prediction ──────────────────────────────────────────
     try:
-        result = model.predict(scorer=input_data.scorer, team=input_data.team)
+        result = model.predict(
+            scorer=input_data.scorer,
+            team=input_data.team,
+            opponent=input_data.opponent,
+        )
     except Exception as exc:
         raise HTTPException(
             status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -82,7 +88,7 @@ def predict(
         team_name=input_data.team,
         opponent_team=input_data.opponent,
         is_penalty=False,
-        features_json=result["feature_vector"],
+        features_json=result["features_json"],
         predicted_label=result["predicted_label"],
         predicted_class=result["predicted_class"],
         confidence=result["confidence"],
@@ -134,7 +140,7 @@ def predict_batch(
     model: ModelManager = Depends(get_model),
     db: Session = Depends(get_db),
 ):
-    if not file.filename.endswith(".csv"):
+    if not file.filename or not file.filename.endswith(".csv"):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST, detail="Only .csv files are accepted."
         )
@@ -164,9 +170,8 @@ def predict_batch(
             detail="CSV file contains no data rows.",
         )
 
-    results: list[PredictionResponse] = []
     errors: list[RowError] = []
-    db_records: list[Prediction] = []
+    valid_rows: list[tuple] = []  # (scorer, team, opponent)
 
     for idsx, row in enumerate(rows):
         scorer = (row.get("scorer") or "").strip()
@@ -181,23 +186,31 @@ def predict_batch(
                 )
             )
             continue
-        try:
-            result = model.predict(scorer=scorer, team=team)
-        except Exception as exc:
-            errors.append(
-                RowError(
-                    row=idsx,
-                    detail=f"Prediction failed: {str(exc)}",
-                )
-            )
-            continue
+        valid_rows.append((scorer, team, opponent))
 
-        db_record = Prediction(
+    # ── Vectorized prediction: a SINGLE predict_proba call for the whole batch.
+    # The scheduled prediction job uploads the full ingested dataset in one
+    # request; per-row inference timed out, so we score all rows at once.
+    try:
+        batch_results = model.predict_batch(
+            [r[0] for r in valid_rows],
+            [r[1] for r in valid_rows],
+            [r[2] for r in valid_rows],
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Batch prediction failed: {str(exc)}",
+        )
+
+    now = datetime.utcnow()
+    db_records: list[Prediction] = [
+        Prediction(
             scorer_name=scorer,
             team_name=team,
             opponent_team=opponent,
             is_penalty=False,
-            features_json=result["feature_vector"],
+            features_json=result["features_json"],
             predicted_label=result["predicted_label"],
             predicted_class=result["predicted_class"],
             confidence=result["confidence"],
@@ -205,33 +218,40 @@ def predict_batch(
             model_version=model.model_version,
             source=source,
             status="success",
-            created_at=datetime.utcnow(),
+            created_at=now,
         )
-        db.add(db_record)
-        db_records.append(db_record)
+        for (scorer, team, opponent), result in zip(valid_rows, batch_results)
+    ]
 
     # Single commit for the entire batch — avoids 1 round-trip per row
+    db.add_all(db_records)
     db.commit()
-    for db_record in db_records:
-        db.refresh(db_record)
-        results.append(
-            PredictionResponse(
-                prediction_id=db_record.id,
-                scorer=db_record.scorer_name,
-                team=db_record.team_name,
-                predicted_label=db_record.predicted_label,
-                predicted_class=db_record.predicted_class,
-                confidence=db_record.confidence,
-                probabilities=db_record.probabilities,
-                model_version=db_record.model_version,
-                status=db_record.status,
-                created_at=db_record.created_at,
+
+    # The scheduled job only reads the summary counts, so skip re-fetching and
+    # serializing tens of thousands of rows for that source.
+    results: list[PredictionResponse] = []
+    if source != "scheduled":
+        for db_record in db_records:
+            db.refresh(db_record)
+            results.append(
+                PredictionResponse(
+                    prediction_id=db_record.id,
+                    scorer=db_record.scorer_name,
+                    team=db_record.team_name,
+                    predicted_label=db_record.predicted_label,
+                    predicted_class=db_record.predicted_class,
+                    confidence=db_record.confidence,
+                    probabilities=db_record.probabilities,
+                    model_version=db_record.model_version,
+                    source=db_record.source,
+                    status=db_record.status,
+                    created_at=db_record.created_at,
+                )
             )
-        )
 
     return BatchPredictionResponse(
         total=len(rows),
-        successful=len(results),
+        successful=len(db_records),
         failed=len(errors),
         predictions=results,
         errors=errors,
@@ -295,6 +315,42 @@ def get_history(
         )
         for r in records
     ]
+
+
+# ─────────────────────────────────────────────────────────────
+# POST /reload-model
+# ─────────────────────────────────────────────────────────────
+@router.post(
+    "/reload-model",
+    response_model=ReloadModelResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        503: {
+            "model": ErrorResponse,
+            "description": "MLflow champion unavailable or reload failed",
+        },
+    },
+    summary="Reload production model from MLflow @champion alias",
+    description=(
+        "Loads models:/GoalScorerModel@champion from the MLflow registry and "
+        "refreshes in-memory artifacts. Returns 503 if MLflow is unavailable or "
+        "no @champion model is registered."
+    ),
+)
+def reload_model():
+    try:
+        model_manager.load_from_mlflow()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        )
+
+    return ReloadModelResponse(
+        status="reloaded",
+        model_version=model_manager.model_version,
+        model_name=MLFLOW_REGISTERED_MODEL_NAME,
+    )
 
 
 # ─────────────────────────────────────────────────────────────

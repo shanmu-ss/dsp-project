@@ -31,7 +31,7 @@ MANIFEST
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
-
+.claude/
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
@@ -202,33 +202,58 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
+
+guide/
+
 # Marimo
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+# macOS
+.DS_Store
+
+# Project data and ML artifacts (not for GitHub)
 *.pkl
+*.parquet
+
+# Main dataset and pipeline CSVs (api/data is mounted into Airflow)
 api/data/*.csv
-api/app/ml/*.json
-api/app/ml/*.pkl
-api/data/splits/*.csv
-api/app/ml/meta.json
-api/data/splits/pipeline_manifest.json
+api/data/**/*.csv
+!api/data/*.py
 
+# Pipeline state / tracking files
+api/data/**/.last_processed
+api/data/**/.processed_files.json
 
-# ML artifacts and data splits
-api/app/ml/*.pkl
-api/app/ml/meta.json
-api/app/ml/player_lookup.json
-api/app/ml/team_lookup.json
+# Top-level data mirror only (do not use bare data/ — it would match api/data/)
+/data/
+
+# Ephemeral split outputs
 api/data/splits/
+api/app/ml/
 
+# Staging dir used by data-init before mv into raw_data
+api/raw_data/
 
-data/raw_data/
-data/good_data/
-data/bad_data/
+# GX runtime outputs (generated per ingestion run)
+airflow/gx/gx/checkpoints/checkpoint_*.json
+airflow/gx/gx/validation_definitions/validation_*.json
+.claude/*
+.claude*
 
-api/data/raw_data/*.csv
-api/data/good_data/*.csv
-api/data/bad_data/*.csv
-api/data/good_data/.last_processed
-api/data/good_data/.processed_files.json
+# ignore
+
+docs/0 Git & environment management - Data Science in production.pdf
+docs/0_project_overview (1).md
+docs/1 Introduction - Data Science in production.pdf
+docs/12-mlflow-lifecycle.md
+docs/2 Coding best practices - Data Science in production.pdf
+docs/3 Versioning in a Data Science project - Data Science in production.pdf
+docs/3_defense_1 (3).md
+docs/4 Prediction, Serving & Deployment strategies - Data Science in production.pdf
+docs/4_defense_2 (2).md
+docs/5 Retraining and monitoring - Data Science in production.pdf
+docs/5_defense_instructions (1).md
+docs/PROJECT_VALIDATION.md
+logs/
+slides/

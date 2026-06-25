@@ -1,0 +1,12 @@
+{
+  "actions": [],
+  "id": "26a0e2ce-cd02-474e-abac-2f8620e28ddc",
+  "name": "checkpoint_data_15",
+  "result_format": "SUMMARY",
+  "validation_definitions": [
+    {
+      "id": "5e047dcc-18fd-4a86-badc-080a6ac57674",
+      "name": "validation_data_15"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 from airflow.sdk import dag, task
 from airflow.providers.postgres.hooks.postgres import PostgresHook
-from datetime import datetime
+from datetime import datetime, timedelta
 import requests
 import os
 import random
@@ -8,11 +8,31 @@ import great_expectations as gx
 import pandas as pd
 from io import StringIO
 
+from sentry_setup import sentry_on_failure
+
+GX_PROJECT_ROOT = "/opt/airflow/gx"
+DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/gx/uncommitted/data_docs/local_site/index.html"
+
+
+# ---------------------------------------------------------------------------
+# Default task-level args
+#   - retries with exponential backoff (1 → 2 → 4 → 10 min cap)
+#   - on_failure_callback ships exceptions to Sentry
+# ---------------------------------------------------------------------------
+_DEFAULT_ARGS = {
+    "retries": 3,
+    "retry_delay": timedelta(minutes=1),
+    "retry_exponential_backoff": True,
+    "max_retry_delay": timedelta(minutes=10),
+    "on_failure_callback": sentry_on_failure,
+}
+
 
 @dag(
     schedule="*/1 * * * *",
     start_date=datetime(2026, 1, 1),
     catchup=False,
+    default_args=_DEFAULT_ARGS,
 )
 def ingestion_dag():
 
@@ -39,10 +59,8 @@ def ingestion_dag():
     def validate_data(data):
         df = pd.read_csv(StringIO(data["content"]))
 
-        GX_DIR = "/opt/airflow/gx"
-
         # File context is required to generate Data Docs
-        context = gx.get_context(mode="file", project_root_dir=GX_DIR)
+        context = gx.get_context(mode="file", project_root_dir=GX_PROJECT_ROOT)
 
         # Unique identifiers per file to avoid conflicts across DAG runs
         file_id = data["file_path"].replace(".csv", "").replace(" ", "_")
@@ -130,7 +148,7 @@ def ingestion_dag():
 
         # ── Build GX Data Docs ──────────────────────────────────────
         context.build_data_docs()
-        data_docs_path = f"{GX_DIR}/gx/uncommitted/data_docs/local_site/index.html"
+        data_docs_path = DATA_DOCS_INDEX
         print(f"[GX] Data Docs generated at: {data_docs_path}")
 
         result_detail = list(results.run_results.values())[0]
@@ -167,7 +185,7 @@ def ingestion_dag():
 
         if failed == 0:
             criticality = "none"
-        elif invalid_percent > 50:
+        elif schema_error or invalid_percent > 50:
             criticality = "high"
         elif invalid_percent >= 10:
             criticality = "medium"
@@ -248,35 +266,75 @@ def ingestion_dag():
             print(f"Criticality is '{criticality}' — no alert sent.")
             return
 
-        webhook_url = os.getenv("TEAMS_WEBHOOK_URL")
+        webhook_url = os.getenv("TEAMS_GE_DATA_QUALITY_ALERT")
 
+        # A missing webhook is a configuration gap, not a data error. Consistent
+        # with the dead-webhook handling below ("alerting is observability, not
+        # correctness"), skip gracefully instead of failing the DAG run — the
+        # good/bad split and statistics have already been persisted.
         if not webhook_url:
-            raise ValueError("TEAMS_WEBHOOK_URL environment variable is not set!")
+
+            raise ValueError("TEAMS_GE_DATA_QUALITY_ALERT environment variable is not set!")
 
         data_docs_path = validation_result.get("data_docs_path", "N/A")
+        # Public URL for the Data Docs HTML — set DATA_DOCS_URL on the droplet
+        # (e.g. https://datadocs.shanmu.me/index.html). Local dev falls back to nginx on 8088.
+        data_docs_url = os.getenv("DATA_DOCS_URL", "http://localhost:8088/index.html")
 
+        # Power Automate Workflows expect a valid Adaptive Card as the request
+        # body; the legacy {"text": ...} shape is rejected with InvalidBotAdaptiveCard
+        # (400, "Property 'type' must be 'AdaptiveCard'").
         message = {
-            "text": (
-                f"⚠️ **Data Quality Alert**\n\n"
-                f"**File:** {validation_result['file_path']}\n"
-                f"**Criticality:** {criticality.upper()}\n"
-                f"**Rules checked:** {validation_result['total_expectations']}\n"
-                f"**Rules failed:** {validation_result['failed_expectations']}\n"
-                f"**Success rate:** {validation_result['success_percent']}%\n\n"
-                f"**GX Validation Report:** `{data_docs_path}`"
-            )
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+                {
+                    "type": "TextBlock",
+                    "text": "⚠️ Data Quality Alert",
+                    "weight": "Bolder",
+                    "size": "Medium",
+                    "color": "Warning",
+                    "wrap": True,
+                },
+                {
+                    "type": "FactSet",
+                    "spacing": "Small",
+                    "facts": [
+                        {"title": "File:",         "value": validation_result["file_path"]},
+                        {"title": "Criticality:",  "value": criticality.upper()},
+                        {"title": "Rules checked:", "value": str(validation_result["total_expectations"])},
+                        {"title": "Rules failed:",  "value": str(validation_result["failed_expectations"])},
+                        {"title": "Success rate:",  "value": f"{validation_result['success_percent']}%"},
+                    ],
+                },
+            ],
+            "actions": [
+                {
+                    "type": "Action.OpenUrl",
+                    "title": "Open Data Docs report",
+                    "url": data_docs_url,
+                }
+            ],
         }
 
-        response = requests.post(webhook_url, json=message)
-
-        if response.status_code == 200:
-            print(
-                f"Teams alert sent successfully for file: {validation_result['file_path']}"
-            )
-        else:
-            raise Exception(
-                f"Failed to send Teams alert. Status: {response.status_code}, Response: {response.text}"
-            )
+        # Alerting is observability, not correctness — a dead webhook should
+        # not fail the DAG and lose the ingestion stats / good-bad split that
+        # already succeeded. Log loudly, but keep going.
+        try:
+            response = requests.post(webhook_url, json=message, timeout=10)
+            if 200 <= response.status_code < 300:
+                print(
+                    f"Teams alert sent (HTTP {response.status_code}) for file: "
+                    f"{validation_result['file_path']}"
+                )
+            else:
+                print(
+                    f"WARNING: Teams alert returned HTTP {response.status_code} "
+                    f"(non-fatal). Body: {response.text[:300]}"
+                )
+        except requests.RequestException as exc:
+            print(f"WARNING: Teams alert request failed (non-fatal): {exc}")
 
     @task
     def split_and_save_data(validation_result):

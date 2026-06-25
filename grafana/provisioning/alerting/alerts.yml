@@ -1,0 +1,358 @@
+apiVersion: 1
+
+# =============================================================================
+# Grafana provisioning — alert rules + contact points + routing
+#
+# Contact points use the `webhook` type and send a templated Adaptive Card
+# body so Power Automate's "When a Teams webhook request is received" trigger
+# accepts the payload. The legacy `type: teams` connector is deprecated and
+# rejects with 400 InvalidBotAdaptiveCard.
+#
+# Templating context (Grafana standard alert template data):
+#   .CommonLabels.alertname, .Status, .Alerts (use `len .Alerts`)
+#   .CommonAnnotations.summary, .CommonAnnotations.description
+#   .CommonLabels.severity, .channel, .grafana_folder
+#   .ExternalURL                  Grafana base URL
+# =============================================================================
+
+contactPoints:
+  - orgId: 1
+    name: Data Quality Alerts
+    receivers:
+      - uid: data-quality-cp
+        type: webhook
+        settings:
+          url: ${TEAMS_GE_DATA_QUALITY_ALERT}
+          httpMethod: POST
+          payload:
+            template: |
+              {
+                "type": "AdaptiveCard",
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "version": "1.5",
+                "body": [
+                  {
+                    "type": "TextBlock",
+                    "text": "⚠️ {{ .CommonLabels.alertname }}",
+                    "weight": "Bolder",
+                    "size": "Medium",
+                    "color": "Attention",
+                    "wrap": true
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "Status: **{{ .Status }}** — {{ len .Alerts }} alert(s)",
+                    "wrap": true,
+                    "spacing": "Small"
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "{{ .CommonAnnotations.summary }}",
+                    "wrap": true
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "{{ .CommonAnnotations.description }}",
+                    "wrap": true,
+                    "isSubtle": true
+                  },
+                  {
+                    "type": "FactSet",
+                    "facts": [
+                      {"title": "Severity:", "value": "{{ .CommonLabels.severity }}"},
+                      {"title": "Channel:",  "value": "{{ .CommonLabels.channel }}"},
+                      {"title": "Folder:",   "value": "{{ .CommonLabels.grafana_folder }}"}
+                    ]
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "Action.OpenUrl",
+                    "title": "Open in Grafana",
+                    "url": "{{ .ExternalURL }}"
+                  }
+                ]
+              }
+
+  - orgId: 1
+    name: ML Alerts
+    receivers:
+      - uid: ml-alerts-cp
+        type: webhook
+        settings:
+          # Posts exclusively to TEAMS_MLFLOW_WEBHOOK_URL — never cross-posted
+          # to the data-quality channel. If this env is empty, ML alerts simply
+          # don't deliver (loud-fail by design).
+          url: ${TEAMS_MLFLOW_WEBHOOK_URL}
+          httpMethod: POST
+          payload:
+            template: |
+              {
+                "type": "AdaptiveCard",
+                "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                "version": "1.5",
+                "body": [
+                  {
+                    "type": "TextBlock",
+                    "text": "📉 {{ .CommonLabels.alertname }}",
+                    "weight": "Bolder",
+                    "size": "Medium",
+                    "color": "Warning",
+                    "wrap": true
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "Status: **{{ .Status }}** — {{ len .Alerts }} alert(s)",
+                    "wrap": true,
+                    "spacing": "Small"
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "{{ .CommonAnnotations.summary }}",
+                    "wrap": true
+                  },
+                  {
+                    "type": "TextBlock",
+                    "text": "{{ .CommonAnnotations.description }}",
+                    "wrap": true,
+                    "isSubtle": true
+                  },
+                  {
+                    "type": "FactSet",
+                    "facts": [
+                      {"title": "Severity:", "value": "{{ .CommonLabels.severity }}"},
+                      {"title": "Channel:",  "value": "{{ .CommonLabels.channel }}"},
+                      {"title": "Folder:",   "value": "{{ .CommonLabels.grafana_folder }}"}
+                    ]
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "Action.OpenUrl",
+                    "title": "Open in Grafana",
+                    "url": "{{ .ExternalURL }}"
+                  }
+                ]
+              }
+
+policies:
+  - orgId: 1
+    receiver: Data Quality Alerts
+    group_by: ['grafana_folder', 'alertname']
+    routes:
+      # Anything labelled channel=ml routes to ML Alerts; everything else
+      # falls through to the default Data Quality Alerts receiver.
+      - receiver: ML Alerts
+        object_matchers:
+          - ['channel', '=', 'ml']
+        continue: false
+
+groups:
+  # ──────────────────────────────────────────────────────────────────────────
+  # Data Quality alerts — feed the GE channel via Airflow ingestion stats
+  # ──────────────────────────────────────────────────────────────────────────
+  - orgId: 1
+    name: Data Quality Alert Rules
+    folder: Data Quality Alerts
+    interval: 1m
+    rules:
+      - uid: alert-high-error-rate
+        title: "High Error Rate (>50% invalid rows)"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT COALESCE((100 - success_percent), 0) AS pct_invalid
+                FROM ingestion_statistics
+                ORDER BY ingested_at DESC
+                LIMIT 1
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator: { params: [50], type: gt }
+                  operator: { type: and }
+                  query: { params: [A] }
+                  reducer: { type: last }
+                  type: query
+              datasource: { type: __expr__, uid: "-100" }
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "High error rate in ingestion"
+          description: "Last ingestion run was {{ printf \"%.1f\" $values.A.Value }}% invalid (threshold: 50%)."
+        labels:
+          severity: critical
+          channel: data-quality
+        isPaused: false
+
+      - uid: alert-schema-error
+        title: "Schema Error Detected"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT CASE WHEN schema_error THEN 1 ELSE 0 END AS schema_err
+                FROM ingestion_statistics
+                ORDER BY ingested_at DESC
+                LIMIT 1
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator: { params: [1], type: gte }
+                  operator: { type: and }
+                  query: { params: [A] }
+                  reducer: { type: last }
+                  type: query
+              datasource: { type: __expr__, uid: "-100" }
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "Schema error detected in ingestion"
+          description: "A required column was missing in the latest ingestion run."
+        labels:
+          severity: critical
+          channel: data-quality
+        isPaused: false
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # ML drift alerts — z-score against promoted training baseline
+  # Both alerts use the SAME formula shape: |serving_mean - baseline_mean| / baseline_std
+  # Threshold = 2σ (slide rule: "> 2 standard deviations from training baseline")
+  # `for: 5m` requires sustained breach so a single weird minute doesn't page
+  # ──────────────────────────────────────────────────────────────────────────
+  - orgId: 1
+    name: ML Alert Rules
+    folder: ML Alerts
+    interval: 1m
+    rules:
+      - uid: alert-avg-minute-drift
+        title: "avg_minute Feature Drift Detected"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT
+                  ABS(
+                    AVG((features_json->>'avg_minute')::double precision)
+                    - (SELECT avg_minute_mean FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1)
+                  ) /
+                  NULLIF(
+                    (SELECT avg_minute_std FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1),
+                    0
+                  ) AS drift_zscore
+                FROM predictions
+                WHERE created_at >= NOW() - INTERVAL '5 minutes'
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator: { params: [2], type: gt }
+                  operator: { type: and }
+                  query: { params: [A] }
+                  reducer: { type: last }
+                  type: query
+              datasource: { type: __expr__, uid: "-100" }
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: "avg_minute drifted >2σ from training baseline"
+          description: "Serving avg_minute is {{ printf \"%.2f\" $values.A.Value }}σ from the promoted training baseline (threshold: 2σ)."
+        labels:
+          severity: warning
+          channel: ml
+        isPaused: false
+
+      - uid: alert-total-goals-drift
+        title: "total_goals Feature Drift Detected"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT
+                  ABS(
+                    AVG((features_json->>'total_goals')::double precision)
+                    - (SELECT total_goals_mean FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1)
+                  ) /
+                  NULLIF(
+                    (SELECT total_goals_std FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1),
+                    0
+                  ) AS drift_zscore
+                FROM predictions
+                WHERE created_at >= NOW() - INTERVAL '5 minutes'
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator: { params: [2], type: gt }
+                  operator: { type: and }
+                  query: { params: [A] }
+                  reducer: { type: last }
+                  type: query
+              datasource: { type: __expr__, uid: "-100" }
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          summary: "total_goals drifted >2σ from training baseline"
+          description: "Serving total_goals is {{ printf \"%.2f\" $values.A.Value }}σ from the promoted training baseline (threshold: 2σ)."
+        labels:
+          severity: warning
+          channel: ml
+        isPaused: false

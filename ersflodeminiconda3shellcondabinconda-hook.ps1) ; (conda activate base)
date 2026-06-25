@@ -1,0 +1,10 @@
+[33m41dcc20[m[33m ([m[1;31morigin/develop[m[33m, [m[1;32mdevelop[m[33m)[m Merge pull request #54 from shanmu-ss/feature/save-statistics-and-alerts
+[33mfb470ea[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/save-statistics-and-alerts[m[33m, [m[1;31morigin/feature/save-statistics-and-alerts[m[33m)[m Add Airflow services to docker compose and implement all ingestion DAG tasks
+[33mb8ce1a9[m Merge pull request #53 from shanmu-ss/feature/validationPRprotection
+[33md4d26ef[m Merge pull request #52 from shanmu-ss/feature/save-statistics-and-alerts
+[33mdc69718[m Merge develop: add validate_data with Great Expectations
+[33m7d36538[m Merge pull request #49 from shanmu-ss/dag-prediction
+[33me19ff84[m[33m ([m[1;31morigin/feature/validationPRprotection[m[33m)[m Fix typo in project title in README
+[33ma4e63c2[m implemented save_statistics and send_alerts tasks
+[33m9d882b1[m Merge pull request #48 from shanmu-ss/feature/githubActionEnabling
+[33md2d21bd[m[33m ([m[1;31morigin/feature/githubActionEnabling[m[33m)[m validate docker build in github action

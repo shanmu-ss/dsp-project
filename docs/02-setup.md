@@ -52,6 +52,10 @@ AIRFLOW_CONN_POSTGRES_DEFAULT=postgresql://postgres:<DB_PASSWORD>@database:5432/
 
 > **Security:** Never commit `.env` to git. It is already listed in `.gitignore`.
 
+### Dataset
+
+Place `goalscorers.csv` in `api/data/` before your first `docker compose up` (the file is gitignored and is not stored on GitHub).
+
 ### Variable Reference
 
 | Variable | Description | Default |

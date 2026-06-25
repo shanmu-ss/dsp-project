@@ -2,10 +2,31 @@ import os
 import requests
 import pandas as pd
 import streamlit as st
+import altair as alt
 from typing import Optional
+
+# ── Sentry error tracking ─────────────────────────────────────────
+if os.environ.get("SENTRY_DSN"):
+    import sentry_sdk
+    sentry_sdk.init(
+        dsn=os.environ["SENTRY_DSN"],
+        environment=os.environ.get("APP_ENV", "staging"),
+        release=os.environ.get("APP_VERSION", "unknown"),
+        traces_sample_rate=float(os.environ.get("SENTRY_TRACES_SAMPLE_RATE", "0.1")),
+        send_default_pii=False,
+    )
 
 # Configuration
 API_URL = os.getenv("API_URL", "http://localhost:8000")
+
+# Chronological order of the four scoring windows — used to keep charts
+# in match-timeline order (Early → Mid → Late → Extra Time).
+WINDOW_ORDER = [
+    "Early (0-30 min)",
+    "Mid (31-60 min)",
+    "Late (61-90 min)",
+    "Extra Time (90+ min)",
+]
 
 st.set_page_config(
     page_title="Smart Prediction Platform", page_icon="🔮", layout="wide"
@@ -20,6 +41,36 @@ st.markdown(
 .stButton>button {
     border-radius: 8px;
     height: 3em;
+}
+
+/* ── Admin button inside sidebar ─────────────────────────────────────── */
+.admin-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white !important;
+    text-decoration: none !important;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.admin-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    color: white !important;
+    text-decoration: none !important;
+}
+.admin-btn::before {
+    content: "⚙️";
+    font-size: 1rem;
 }
 </style>
 """,
@@ -166,6 +217,83 @@ def fetch_past_predictions(
         return []
 
 
+# ── Admin: dataset ingestion helpers ──────────────────────────────────────────
+
+def _admin_error_message(response) -> str:
+    try:
+        return response.json().get("detail", response.text)
+    except Exception:
+        return response.text
+
+
+def admin_upload_csv(token: str, csv_file, trigger_dag: bool) -> Optional[dict]:
+    """POST a CSV file to /admin/upload-csv. Returns the response dict or None."""
+    try:
+        csv_file.seek(0)
+        response = requests.post(
+            f"{API_URL}/admin/upload-csv",
+            params={"trigger_dag": str(trigger_dag).lower()},
+            files={"file": (csv_file.name, csv_file, "text/csv")},
+            headers={"X-Admin-Token": token},
+            timeout=120,
+        )
+        if response.status_code == 200:
+            return response.json()
+        st.error(f"Upload failed ({response.status_code}): {_admin_error_message(response)}")
+        return None
+    except requests.ConnectionError:
+        st.error("Unable to connect to the API. Is the service running?")
+        return None
+    except requests.Timeout:
+        st.error("Upload timed out.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
+
+def admin_fetch_csv(token: str, url: str, trigger_dag: bool) -> Optional[dict]:
+    """POST a URL to /admin/fetch-csv. Returns the response dict or None."""
+    try:
+        response = requests.post(
+            f"{API_URL}/admin/fetch-csv",
+            json={"url": url, "trigger_dag": trigger_dag},
+            headers={"X-Admin-Token": token},
+            timeout=120,
+        )
+        if response.status_code == 200:
+            return response.json()
+        st.error(f"Fetch failed ({response.status_code}): {_admin_error_message(response)}")
+        return None
+    except requests.ConnectionError:
+        st.error("Unable to connect to the API. Is the service running?")
+        return None
+    except requests.Timeout:
+        st.error("Fetch timed out.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
+
+def admin_ingestion_status(token: str, limit: int = 10) -> Optional[list]:
+    """GET /admin/ingestion-status. Returns a list of recent runs or None on auth error."""
+    try:
+        response = requests.get(
+            f"{API_URL}/admin/ingestion-status",
+            params={"limit": limit},
+            headers={"X-Admin-Token": token},
+            timeout=10,
+        )
+        if response.status_code == 200:
+            return response.json()
+        st.error(f"Could not load ingestion status ({response.status_code}): {_admin_error_message(response)}")
+        return None
+    except requests.RequestException:
+        st.error("Unable to connect to the API. Is the service running?")
+        return None
+
+
 def display_prediction_results(result: dict, input_df: pd.DataFrame):
     """Render prediction summary, results table, and charts."""
     st.success("Prediction successful!")
@@ -173,8 +301,10 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     predictions_df = pd.DataFrame(result["predictions"])
 
     # Expand the nested probabilities dict into separate columns
+    prob_cols: list = []
     if "probabilities" in predictions_df.columns:
         prob_expanded = predictions_df["probabilities"].apply(pd.Series)
+        prob_cols = list(prob_expanded.columns)
         predictions_df = pd.concat(
             [predictions_df.drop(columns=["probabilities"]), prob_expanded], axis=1
         )
@@ -204,6 +334,87 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
         label_counts.index[0] if not label_counts.empty else "N/A",
     )
 
+    # VISUALISATION
+    if prob_cols:
+        ordered_windows = [w for w in WINDOW_ORDER if w in prob_cols]
+        # fall back to whatever probability columns exist if labels don't match
+        if not ordered_windows:
+            ordered_windows = prob_cols
+
+        if len(predictions_df) == 1:
+            # Single prediction → probability across the four time windows
+            st.markdown("### 🎯 Confidence across time windows")
+            row = predictions_df.iloc[0]
+            chart_data = pd.DataFrame(
+                {
+                    "Time Window": ordered_windows,
+                    "Probability": [float(row[w]) for w in ordered_windows],
+                }
+            )
+            predicted_label = row.get("predicted_label")
+            single_chart = (
+                alt.Chart(chart_data)
+                .mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
+                .encode(
+                    x=alt.X(
+                        "Probability:Q",
+                        scale=alt.Scale(domain=[0, 1]),
+                        axis=alt.Axis(format="%"),
+                    ),
+                    y=alt.Y("Time Window:N", sort=ordered_windows, title=None),
+                    color=alt.condition(
+                        alt.datum["Time Window"] == predicted_label,
+                        alt.value("#6366f1"),
+                        alt.value("#cbd5e1"),
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Time Window:N", title="Window"),
+                        alt.Tooltip("Probability:Q", format=".1%"),
+                    ],
+                )
+                .properties(height=200)
+            )
+            st.altair_chart(single_chart, use_container_width=True)
+            st.caption(
+                "How likely the player is to score in each window. "
+                "The highlighted bar is the model's prediction."
+            )
+        else:
+            # Batch → distribution of predicted windows across all rows
+            st.markdown("### 📊 Predicted window distribution")
+            counts = (
+                predictions_df["predicted_label"]
+                .value_counts()
+                .reindex(ordered_windows, fill_value=0)
+            )
+            chart_data = pd.DataFrame(
+                {"Time Window": ordered_windows, "Predictions": counts.values}
+            )
+            batch_chart = (
+                alt.Chart(chart_data)
+                .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+                .encode(
+                    x=alt.X("Time Window:N", sort=ordered_windows, title=None),
+                    y=alt.Y("Predictions:Q", title="Number of predictions"),
+                    color=alt.Color(
+                        "Time Window:N",
+                        sort=ordered_windows,
+                        legend=None,
+                        scale=alt.Scale(scheme="blues"),
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Time Window:N", title="Window"),
+                        alt.Tooltip("Predictions:Q"),
+                    ],
+                )
+                .properties(height=300)
+            )
+            st.altair_chart(batch_chart, use_container_width=True)
+            st.caption(
+                "How the model's predictions spread across match windows — "
+                "goals tend to cluster in the Mid/Late phases of a match."
+            )
+
     # RESULTS TABLE
     st.markdown("### 📈 Results")
     MAX_DISPLAY_ROWS = 5000
@@ -217,7 +428,10 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     else:
         display_df = predictions_df
 
-    st.dataframe(display_df, use_container_width=True, height=500)
+    # Size the table to its contents (one tidy row for a single prediction;
+    # capped so large batches stay scrollable instead of pushing the page down).
+    table_height = min(len(display_df) * 35 + 38, 500)
+    st.dataframe(display_df, use_container_width=True, height=table_height)
 
     st.download_button(
         label="⬇ Download Full Results CSV",
@@ -227,10 +441,48 @@ def display_prediction_results(result: dict, input_df: pd.DataFrame):
     )
 
 
+def call_prediction_api(features: list) -> Optional[dict]:
+    """
+    Calls POST /predict for each feature dict in the list.
+    Returns {"predictions": [...]} or None on failure.
+    """
+    try:
+        predictions = []
+        for feature in features:
+            response = requests.post(f"{API_URL}/predict", json=feature, timeout=10)
+            if response.status_code == 200:
+                predictions.append(response.json())
+            else:
+                try:
+                    error_detail = response.json()
+                    message = error_detail.get("detail", response.text)
+                except Exception:
+                    message = response.text
+                st.error(
+                    f"Prediction failed for scorer "
+                    f"'{feature.get('scorer', '?')}' "
+                    f"({response.status_code}): {message}"
+                )
+                return None
+        return {"predictions": predictions}
+    except requests.ConnectionError:
+        st.error("Unable to connect to prediction service. Is the API running?")
+        return None
+    except requests.Timeout:
+        st.error("Request timed out. The prediction service took too long to respond.")
+        return None
+    except requests.RequestException as e:
+        st.error(f"An unexpected error occurred: {str(e)}")
+        return None
+
 
 with st.sidebar:
+    st.markdown('<a href="/admin" class="admin-btn">Admin</a>', unsafe_allow_html=True)
     st.markdown("## Goal Scorer Prediction")
-    page = st.radio("Go to", ["📊 Make Prediction", "📜 Past Predictions"])
+    page = st.radio(
+        "Go to",
+        ["📊 Make Prediction", "📜 Past Predictions", "📤 Data Upload"],
+    )
 
     st.markdown("---")
     st.markdown("## 🔍 System Status")
@@ -371,20 +623,33 @@ elif page == "📜 Past Predictions":
         label_visibility="collapsed",
     )
 
-    selected_scorer = None
+    # The typed name filters predictions directly. The API matches it partially
+    # and case-insensitively (ilike "%name%"), so "Julen" already returns only
+    # Julen Guerrero's predictions — no extra selection step required.
+    selected_scorer = player_search.strip() or None
 
     if player_search:
         players = fetch_players(search=player_search, limit=50)
 
         if players:
             players_df = pd.DataFrame(players)
+            st.caption(
+                "Matching players (for reference). Your typed name is used as the "
+                "filter; optionally narrow to one exact player below."
+            )
             st.dataframe(players_df, use_container_width=True, height=200)
 
-            scorer_options = ["— Show all —"] + players_df["scorer"].tolist()
-            chosen = st.selectbox("Select a player to filter by", scorer_options)
-            selected_scorer = None if chosen == "— Show all —" else chosen
+            scorer_options = ["— Use typed name —"] + players_df["scorer"].tolist()
+            chosen = st.selectbox(
+                "Narrow to an exact player (optional)", scorer_options
+            )
+            if chosen != "— Use typed name —":
+                selected_scorer = chosen
         else:
-            st.info("No players found matching your search.")
+            st.info(
+                "No matching players in the stats list — the typed name will "
+                "still be used to filter the predictions below."
+            )
 
     st.markdown("---")
 
@@ -413,3 +678,94 @@ elif page == "📜 Past Predictions":
 
             else:
                 st.info("No predictions found for the selected filters.")
+
+
+elif page == "📤 Data Upload":
+
+    st.markdown("## Data Upload & Ingestion")
+    st.markdown(
+        "Add new goalscorers data to the platform. Files are validated, saved to "
+        "the ingestion folder, and processed by the Airflow **ingestion DAG** "
+        "(Great Expectations data-quality checks → good/bad split → statistics)."
+    )
+
+    st.info(
+        "Required columns: `date`, `home_team`, `away_team`, `team`, `scorer`, "
+        "`minute`, `own_goal`, `penalty`. Max size 10 MB."
+    )
+
+    admin_token = st.text_input(
+        "Admin token",
+        type="password",
+        help="Required to authorize ingestion. Set on the server via ADMIN_TOKEN.",
+    )
+
+    trigger_dag = st.checkbox(
+        "Trigger ingestion DAG immediately",
+        value=True,
+        help="If unchecked, the scheduled run (every minute) will pick the file up.",
+    )
+
+    def _render_upload_result(result: dict):
+        st.success(result.get("message", "Done."))
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Rows", f"{result.get('rows', 0):,}")
+        c2.metric("Saved as", result.get("filename", "—"))
+        c3.metric("DAG triggered", "Yes" if result.get("dag_triggered") else "No")
+
+    method = st.radio(
+        "Choose a source:",
+        ["📁 Upload File", "🔗 Fetch from URL"],
+        horizontal=True,
+    )
+
+    if method == "📁 Upload File":
+        uploaded_file = st.file_uploader("Upload goalscorers CSV", type=["csv"])
+
+        if uploaded_file is not None:
+            try:
+                preview_df = pd.read_csv(uploaded_file, nrows=20)
+                st.dataframe(preview_df, use_container_width=True, height=250)
+                uploaded_file.seek(0)
+            except Exception:
+                st.warning("Could not preview the file, but you can still submit it.")
+
+            if st.button("🚀 Upload & Ingest", type="primary"):
+                if not admin_token:
+                    st.warning("Please enter the admin token.")
+                else:
+                    with st.spinner("Uploading and queuing for ingestion..."):
+                        result = admin_upload_csv(admin_token, uploaded_file, trigger_dag)
+                    if result:
+                        _render_upload_result(result)
+
+    elif method == "🔗 Fetch from URL":
+        csv_url = st.text_input(
+            "Public CSV URL",
+            placeholder="https://example.com/goalscorers.csv",
+        )
+
+        if st.button("🚀 Fetch & Ingest", type="primary"):
+            if not admin_token:
+                st.warning("Please enter the admin token.")
+            elif not csv_url:
+                st.warning("Please enter a CSV URL.")
+            else:
+                with st.spinner("Fetching and queuing for ingestion..."):
+                    result = admin_fetch_csv(admin_token, csv_url, trigger_dag)
+                if result:
+                    _render_upload_result(result)
+
+    st.markdown("---")
+    st.markdown("### 📋 Recent Ingestion Runs")
+
+    if st.button("🔄 Refresh status"):
+        if not admin_token:
+            st.warning("Please enter the admin token.")
+        else:
+            with st.spinner("Loading ingestion statistics..."):
+                rows = admin_ingestion_status(admin_token, limit=10)
+            if rows:
+                st.dataframe(pd.DataFrame(rows), use_container_width=True)
+            elif rows == []:
+                st.info("No ingestion runs recorded yet.")
