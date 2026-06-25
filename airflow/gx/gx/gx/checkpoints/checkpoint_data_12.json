@@ -1,0 +1,12 @@
+{
+  "actions": [],
+  "id": "7990719d-9c70-49c2-be51-5d7ce89f039e",
+  "name": "checkpoint_data_12",
+  "result_format": "SUMMARY",
+  "validation_definitions": [
+    {
+      "id": "1c7048ad-0a64-4270-b4b1-87cc042f4c15",
+      "name": "validation_data_12"
+    }
+  ]
+}

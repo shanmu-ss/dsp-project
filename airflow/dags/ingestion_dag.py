@@ -10,6 +10,7 @@ from io import StringIO
 
 from sentry_setup import sentry_on_failure
 
+<<<<<<< Updated upstream
 # GX project lives at airflow/gx/gx/great_expectations.yml on the host, which
 # the airflow + nginx containers see as /opt/airflow/gx/gx/. GX Core 1.x's
 # get_context(project_root_dir=X) APPENDS "gx/" to X, so we pass the parent
@@ -18,6 +19,12 @@ from sentry_setup import sentry_on_failure
 # and write Data Docs there, where nginx never looks.
 GX_PROJECT_ROOT = "/opt/airflow/gx"
 DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/gx/uncommitted/data_docs/local_site/index.html"
+=======
+# GX project lives under airflow/gx/gx/ (great_expectations.yml), mounted at
+# /opt/airflow/gx/gx inside Airflow and nginx containers.
+GX_PROJECT_ROOT = "/opt/airflow/gx/gx"
+DATA_DOCS_INDEX = f"{GX_PROJECT_ROOT}/uncommitted/data_docs/local_site/index.html"
+>>>>>>> Stashed changes
 
 
 # ---------------------------------------------------------------------------
@@ -333,6 +340,7 @@ def ingestion_dag():
             # Connectors returned 200. Treat any 2xx as a successful handoff.
             if 200 <= response.status_code < 300:
 
+<<<<<<< Updated upstream
                 print(
                     f"Teams alert sent (HTTP {response.status_code}) for file: "
                     f"{validation_result['file_path']}"
@@ -344,6 +352,16 @@ def ingestion_dag():
                 )
         except requests.RequestException as exc:
             print(f"WARNING: Teams alert request failed (non-fatal): {exc}")
+=======
+        if response.status_code in (200, 202):
+            print(
+                f"Teams alert sent successfully for file: {validation_result['file_path']}"
+            )
+        else:
+            raise Exception(
+                f"Failed to send Teams alert. Status: {response.status_code}, Response: {response.text}"
+            )
+>>>>>>> Stashed changes
 
     @task
     def split_and_save_data(validation_result):

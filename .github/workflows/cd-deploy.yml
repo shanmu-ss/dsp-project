@@ -91,12 +91,8 @@ jobs:
           tags: |
             ${{ env.IMAGE_BASE }}/api:${{ steps.resolve-version.outputs.version }}
             ${{ env.IMAGE_BASE }}/api:latest
-          # GHCR-backed cache — type=gha (GitHub Actions Cache) periodically
-          # 503s with "upstream connect error" and fails the whole build.
-          # Storing buildcache in GHCR (same registry we already auth against)
-          # is more durable and works without extra credentials.
-          cache-from: type=registry,ref=${{ env.IMAGE_BASE }}/api:buildcache
-          cache-to:   type=registry,ref=${{ env.IMAGE_BASE }}/api:buildcache,mode=max
+          cache-from: type=gha,scope=api
+          cache-to:   type=gha,scope=api,mode=max
 
       # ── Streamlit image ───────────────────────────────────────────────────
       - name: Build & Push Streamlit image
@@ -107,8 +103,8 @@ jobs:
           tags: |
             ${{ env.IMAGE_BASE }}/streamlit:${{ steps.resolve-version.outputs.version }}
             ${{ env.IMAGE_BASE }}/streamlit:latest
-          cache-from: type=registry,ref=${{ env.IMAGE_BASE }}/streamlit:buildcache
-          cache-to:   type=registry,ref=${{ env.IMAGE_BASE }}/streamlit:buildcache,mode=max
+          cache-from: type=gha,scope=streamlit
+          cache-to:   type=gha,scope=streamlit,mode=max
 
       # ── Airflow image ─────────────────────────────────────────────────────
       - name: Build & Push Airflow image
@@ -119,8 +115,8 @@ jobs:
           tags: |
             ${{ env.IMAGE_BASE }}/airflow:${{ steps.resolve-version.outputs.version }}
             ${{ env.IMAGE_BASE }}/airflow:latest
-          cache-from: type=registry,ref=${{ env.IMAGE_BASE }}/airflow:buildcache
-          cache-to:   type=registry,ref=${{ env.IMAGE_BASE }}/airflow:buildcache,mode=max
+          cache-from: type=gha,scope=airflow
+          cache-to:   type=gha,scope=airflow,mode=max
 
 
   # ── 2. Deploy to DigitalOcean via SSH ────────────────────────────────────
@@ -214,24 +210,13 @@ jobs:
             AIRFLOW__API__SECRET_KEY=${{ secrets.AIRFLOW_API_SECRET_KEY }}
             AIRFLOW_ADMIN_PASSWORD=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
 
-            # ── Admin data upload (Streamlit → API → ingestion DAG) ──────────
-            # ADMIN_TOKEN reuses the existing AIRFLOW_ADMIN_PASSWORD secret —
-            # no separate GitHub secret needed. The value typed into the
-            # Streamlit "Admin token" field is the Airflow admin password.
-            ADMIN_TOKEN=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
-            UPLOAD_MAX_BYTES=10485760
-            AIRFLOW_API_URL=http://airflow-webserver:8080
-            AIRFLOW_API_USER=admin
-            AIRFLOW_API_PASSWORD=${{ secrets.AIRFLOW_ADMIN_PASSWORD }}
-
             # ── Grafana ──────────────────────────────────────────────────────
             GRAFANA_ADMIN_USER=admin
             GRAFANA_ADMIN_PASSWORD=${{ secrets.GRAFANA_ADMIN_PASSWORD }}
             GRAFANA_SECRET_KEY=${{ secrets.GRAFANA_SECRET_KEY }}
 
             # ── Teams webhooks ───────────────────────────────────────────────
-            TEAMS_GE_DATA_QUALITY_ALERT=${{ secrets.TEAMS_GE_DATA_QUALITY_ALERT }}
-            TEAMS_MLFLOW_WEBHOOK_URL=${{ secrets.TEAMS_MLFLOW_WEBHOOK_URL }}
+            TEAMS_WEBHOOK_URL=${{ secrets.TEAMS_WEBHOOK_URL }}
             TEAMS_CICD_WEBHOOK_URL=${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
 
             # ── GHCR ─────────────────────────────────────────────────────────

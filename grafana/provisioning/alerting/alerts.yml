@@ -5,14 +5,20 @@ contactPoints:
     name: Data Quality Alerts
     receivers:
       - uid: data-quality-cp
-        type: webhook
+        type: teams
         settings:
+<<<<<<< Updated upstream
           url: ${TEAMS_GE_DATA_QUALITY_ALERT}
           httpMethod: POST
+=======
+          url: ${TEAMS_WEBHOOK_URL}
+
+>>>>>>> Stashed changes
   - orgId: 1
     name: ML Alerts
     receivers:
       - uid: ml-alerts-cp
+<<<<<<< Updated upstream
         type: webhook
         settings:
           # ML Alerts go exclusively to TEAMS_MLFLOW_WEBHOOK_URL — never
@@ -20,10 +26,16 @@ contactPoints:
           # ML alerts simply don't fire (loud-fail by design).
           url: ${TEAMS_MLFLOW_WEBHOOK_URL}
           httpMethod: POST
+=======
+        type: teams
+        settings:
+          url: ${TEAMS_ML_ALERTS_WEBHOOK_URL}
+>>>>>>> Stashed changes
 
 policies:
   - orgId: 1
     receiver: Data Quality Alerts
+<<<<<<< Updated upstream
     group_by: ['grafana_folder', 'alertname']
     routes:
       # Drift / prediction-anomaly alerts go to the ML Alerts Teams channel
@@ -31,6 +43,12 @@ policies:
         object_matchers:
           - ['channel', '=', 'ml']
         continue: false
+=======
+    routes:
+      - receiver: ML Alerts
+        matchers:
+          - channel = ml
+>>>>>>> Stashed changes
 
 groups:
   - orgId: 1
@@ -148,6 +166,11 @@ groups:
           channel: data-quality
         isPaused: false
 
+  - orgId: 1
+    name: ML Alert Rules
+    folder: ML Alerts
+    interval: 1m
+    rules:
       - uid: alert-avg-minute-drift
         title: "avg_minute Feature Drift Detected"
         condition: C
@@ -166,11 +189,7 @@ groups:
                   ABS(
                     AVG((features_json->>'avg_minute')::double precision)
                     - (SELECT avg_minute_mean FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1)
-                  ) /
-                  NULLIF(
-                    (SELECT avg_minute_std FROM training_stats WHERE promoted = true ORDER BY trained_at DESC LIMIT 1),
-                    0
-                  ) AS drift_zscore
+                  ) AS drift_abs
                 FROM predictions
                 WHERE created_at >= NOW() - INTERVAL '5 minutes'
               refId: A
@@ -184,7 +203,7 @@ groups:
             model:
               conditions:
                 - evaluator:
-                    params: [2]
+                    params: [15]
                     type: gt
                   operator:
                     type: and
@@ -203,8 +222,8 @@ groups:
         execErrState: Alerting
         for: 0s
         annotations:
-          summary: "avg_minute feature drift detected"
-          description: "Serving avg_minute has drifted more than 2 standard deviations from the training baseline"
+          summary: "avg_minute drifted significantly from training baseline"
+          description: "⚠️ avg_minute drifted significantly from training baseline"
         labels:
           severity: warning
           channel: ml
@@ -270,4 +289,69 @@ groups:
         labels:
           severity: warning
           channel: ml
+<<<<<<< Updated upstream
+=======
+        isPaused: false
+
+      - uid: alert-prediction-anomaly
+        title: "Prediction Distribution Anomaly"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: "PCC52D03280B7034C"
+            model:
+              editorMode: code
+              format: table
+              rawQuery: true
+              rawSql: >
+                SELECT
+                  MAX(label_count::double precision / NULLIF(total_count, 0) * 100) AS max_label_pct
+                FROM (
+                  SELECT
+                    predicted_label,
+                    COUNT(*) AS label_count,
+                    SUM(COUNT(*)) OVER () AS total_count
+                  FROM predictions
+                  WHERE created_at >= NOW() - INTERVAL '30 minutes'
+                  GROUP BY predicted_label
+                ) sub
+              refId: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: "-100"
+            model:
+              conditions:
+                - evaluator:
+                    params: [80]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: "-100"
+              expression: A
+              refId: C
+              type: threshold
+        noDataState: NoData
+        execErrState: Alerting
+        for: 0s
+        annotations:
+          summary: "Prediction distribution anomaly detected"
+          description: "⚠️ Model predicting single class for > 80% of recent predictions"
+        labels:
+          severity: critical
+          channel: ml
+>>>>>>> Stashed changes
         isPaused: false

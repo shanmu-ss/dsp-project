@@ -227,7 +227,6 @@ api/data/**/.processed_files.json
 
 # Top-level data mirror only (do not use bare data/ — it would match api/data/)
 /data/
-docs/*
 
 # Ephemeral split outputs
 api/data/splits/
@@ -241,9 +240,3 @@ airflow/gx/gx/checkpoints/checkpoint_*.json
 airflow/gx/gx/validation_definitions/validation_*.json
 .claude/*
 .claude*
-
-# exclude logs 
-logs/*
-
-# slides 
-slides/*

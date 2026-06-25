@@ -86,7 +86,7 @@ def test_make_predictions_posts_once_for_multiple_files(
     assert mock_post.call_count == 1
     call_kwargs = mock_post.call_args.kwargs
     assert call_kwargs["params"] == {"source": "scheduled"}
-    assert call_kwargs["timeout"] == 300
+    assert call_kwargs["timeout"] == 120
     assert mock_post.call_args.args[0] == f"{mod.API_URL}/batch_predict"
 
     upload = call_kwargs["files"]["file"]

@@ -1,0 +1,22 @@
+{
+  "data": {
+    "asset": {
+      "id": "38834daa-8094-48a5-a616-e59f2f8f0549",
+      "name": "asset_data_13"
+    },
+    "batch_definition": {
+      "id": "169f7a49-3b43-4275-81bb-46fa17d25a85",
+      "name": "batch"
+    },
+    "datasource": {
+      "id": "ce2f131c-71db-4123-b3f7-3a88a75c02af",
+      "name": "ingestion_source"
+    }
+  },
+  "id": "3c0ad72f-8003-43b8-8cab-1b2ff1366e33",
+  "name": "validation_data_13",
+  "suite": {
+    "id": "41cfa570-911f-488a-88d4-2db1780b1880",
+    "name": "ingestion_suite"
+  }
+}
