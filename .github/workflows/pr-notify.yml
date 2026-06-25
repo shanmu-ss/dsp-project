@@ -15,8 +15,8 @@
 #   review commented  → 💬 Review Comment Submitted
 #
 # Channel: GitHub Events (TEAMS_GITHUB_WEBHOOK_URL)
-# The existing App Alerts channel (TEAMS_WEBHOOK_URL) used by Airflow is
-# not touched here.
+# The existing Data Quality channel (TEAMS_AIRFLOW_DATA_QUALITY_ALERT)
+# used by Airflow + Grafana is not touched here.
 # =============================================================================
 
 name: PR Lifecycle — Teams Notifications
