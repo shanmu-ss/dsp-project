@@ -63,7 +63,7 @@ AIRFLOW__API__SECRET_KEY=mysecretkey123456789012345678901
 AIRFLOW__CORE__FERNET_KEY=ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg=
 AIRFLOW__API_AUTH__JWT_SECRET=mysecretkey123456789012345678901
 AIRFLOW_CONN_POSTGRES_DEFAULT=postgresql://postgres:postgres@database:5432/predictions_db
-TEAMS_WEBHOOK_URL=<your_teams_webhook_url>
+TEAMS_AIRFLOW_DATA_QUALITY_ALERT=<your_teams_webhook_url>
 ```
 
 ### Start all services

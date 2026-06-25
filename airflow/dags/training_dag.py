@@ -10,7 +10,7 @@ GOOD_DATA_DIR              = "/opt/airflow/data/good_data"
 ARCHIVE_DATA_DIR           = "/opt/airflow/data/archived_data"
 API_URL                    = os.getenv("API_URL", "http://api:8000")
 MLFLOW_TRACKING_URI        = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5001")
-TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_ML_WEBHOOK_URL") or os.getenv("TEAMS_WEBHOOK_URL", "")
+TEAMS_ML_ALERTS_WEBHOOK    = os.getenv("TEAMS_ML_WEBHOOK_URL") or os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT", "")
 REGISTERED_MODEL           = "GoalScorerModel"
 
 # Minimum unconsumed rows before training fires. With 10 rows per ingestion file,

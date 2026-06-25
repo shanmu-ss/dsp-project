@@ -361,8 +361,8 @@ services:
       # Paths
       GF_SERVER_ROOT_URL:              http://${DO_HOST:-localhost}:${GRAFANA_PORT:-3000}
       # Teams webhooks (for alerting): data-quality + ML channels
-      TEAMS_WEBHOOK_URL:               ${TEAMS_WEBHOOK_URL}
-      TEAMS_ML_WEBHOOK_URL:            ${TEAMS_ML_WEBHOOK_URL:-${TEAMS_WEBHOOK_URL}}
+      TEAMS_AIRFLOW_DATA_QUALITY_ALERT: ${TEAMS_AIRFLOW_DATA_QUALITY_ALERT}
+      TEAMS_ML_WEBHOOK_URL:            ${TEAMS_ML_WEBHOOK_URL:-${TEAMS_AIRFLOW_DATA_QUALITY_ALERT}}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
       - grafana_data:/var/lib/grafana

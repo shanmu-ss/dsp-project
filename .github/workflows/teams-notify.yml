@@ -6,7 +6,7 @@
 # Channel routing:
 #   CI/CD builds & pushes  → TEAMS_CICD_WEBHOOK_URL   (callers pass this)
 #   GitHub / PR events     → TEAMS_GITHUB_WEBHOOK_URL  (pr-notify.yml)
-#   App / data alerts      → TEAMS_WEBHOOK_URL          (Airflow DAG, unchanged)
+#   Data quality alerts    → TEAMS_AIRFLOW_DATA_QUALITY_ALERT  (Airflow DAG + Grafana DQ rules)
 # =============================================================================
 
 name: Teams Notify (Reusable)

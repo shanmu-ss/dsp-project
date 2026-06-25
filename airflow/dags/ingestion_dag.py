@@ -272,10 +272,10 @@ def ingestion_dag():
             print(f"Criticality is '{criticality}' — no alert sent.")
             return
 
-        webhook_url = os.getenv("TEAMS_WEBHOOK_URL")
+        webhook_url = os.getenv("TEAMS_AIRFLOW_DATA_QUALITY_ALERT")
 
         if not webhook_url:
-            raise ValueError("TEAMS_WEBHOOK_URL environment variable is not set!")
+            raise ValueError("TEAMS_AIRFLOW_DATA_QUALITY_ALERT environment variable is not set!")
 
         data_docs_path = validation_result.get("data_docs_path", "N/A")
 
@@ -296,9 +296,12 @@ def ingestion_dag():
         # already succeeded. Log loudly, but keep going.
         try:
             response = requests.post(webhook_url, json=message, timeout=10)
-            if response.status_code == 200:
+            # Power Automate (Workflows) returns 202 Accepted; legacy O365
+            # Connectors returned 200. Treat any 2xx as a successful handoff.
+            if 200 <= response.status_code < 300:
                 print(
-                    f"Teams alert sent successfully for file: {validation_result['file_path']}"
+                    f"Teams alert sent (HTTP {response.status_code}) for file: "
+                    f"{validation_result['file_path']}"
                 )
             else:
                 print(

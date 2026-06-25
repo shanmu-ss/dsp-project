@@ -7,7 +7,7 @@ contactPoints:
       - uid: data-quality-cp
         type: webhook
         settings:
-          url: ${TEAMS_WEBHOOK_URL}
+          url: ${TEAMS_AIRFLOW_DATA_QUALITY_ALERT}
           httpMethod: POST
   - orgId: 1
     name: ML Alerts
