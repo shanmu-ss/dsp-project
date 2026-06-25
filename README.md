@@ -1,4 +1,4 @@
-# DSP Project — Goal Scorer Prediction Platform
+# DSP Project — Goal Scorer Prediction Platform.
 
 An end-to-end **MLOps** application that predicts **which time window a player is most likely to score in** —
 Early (0-30), Mid (31-60), Late (61-90), or Extra Time (90+) — from a player + team.
