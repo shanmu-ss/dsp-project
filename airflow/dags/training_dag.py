@@ -20,6 +20,15 @@ MIN_NEW_ROWS = 150
 # airflow variable key for persisting the list of good_data files already consumed by training runs
 TRAINING_USED_FILES_KEY = "training_used_files"
 
+# Hard ceiling on rows used for a single training run. This bounds the XCom
+# payload (load_data -> train_model goes through the Airflow metadata DB) AND
+# training memory/artifact size, preventing the unbounded growth that was
+# crashing Airflow/Docker. Override at runtime via the Airflow Variable
+# `max_train_rows` (Admin → Variables, or `airflow variables set max_train_rows N`)
+# — no code change or redeploy needed.
+MAX_TRAIN_ROWS_KEY     = "max_train_rows"
+DEFAULT_MAX_TRAIN_ROWS = 50000
+
 FEATURE_COLS = ["scorer_enc", "team_enc", "total_goals", "penalty_rate", "avg_minute", "team_total_goals"]
 LABEL_MAP    = {
     "0": "Early (1-30 min)",
@@ -104,6 +113,39 @@ def training_dag():
 
         combined = pd.concat(dfs, ignore_index=True)
         print(f"\nCombined dataset: {len(combined)} rows from {len(files_loaded)} files")
+
+        # ── Cap the training set so a few huge uploads can't blow up memory /
+        # the XCom payload. Stratified down-sample by minute-bucket so the rare
+        # Extra-Time class survives the cut; fall back to a plain random sample
+        # if the minute column is unusable. Configurable via the `max_train_rows`
+        # Airflow Variable. NOTE: files_used still lists ALL consumed files, so
+        # everything still gets archived/marked — we just don't *train* on every
+        # row in one run.
+        try:
+            max_train_rows = int(
+                Variable.get(MAX_TRAIN_ROWS_KEY, default_var=str(DEFAULT_MAX_TRAIN_ROWS))
+            )
+        except (TypeError, ValueError):
+            max_train_rows = DEFAULT_MAX_TRAIN_ROWS
+
+        if max_train_rows > 0 and len(combined) > max_train_rows:
+            original_n = len(combined)
+            frac = max_train_rows / original_n
+            try:
+                minute_num = pd.to_numeric(combined["minute"], errors="coerce")
+                bucket = pd.cut(minute_num, bins=[0, 30, 60, 90, 200], labels=[0, 1, 2, 3])
+                combined = (
+                    combined.groupby(bucket, group_keys=False, observed=True)
+                    .apply(lambda g: g.sample(frac=frac, random_state=42))
+                    .reset_index(drop=True)
+                )
+            except Exception as exc:
+                print(f"  Stratified sample failed ({exc}) — using random sample.")
+                combined = combined.sample(n=max_train_rows, random_state=42).reset_index(drop=True)
+            print(
+                f"Capped training rows: {original_n} -> {len(combined)} "
+                f"(max_train_rows={max_train_rows})"
+            )
 
         return {
             "data": combined.to_json(orient="records"),
