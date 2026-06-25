@@ -231,6 +231,7 @@ jobs:
 
             # ── Teams webhooks ───────────────────────────────────────────────
             TEAMS_AIRFLOW_DATA_QUALITY_ALERT=${{ secrets.TEAMS_AIRFLOW_DATA_QUALITY_ALERT }}
+            TEAMS_MLFLOW_WEBHOOK_URL=${{ secrets.TEAMS_MLFLOW_WEBHOOK_URL }}
             TEAMS_CICD_WEBHOOK_URL=${{ secrets.TEAMS_CICD_WEBHOOK_URL }}
 
             # ── GHCR ─────────────────────────────────────────────────────────

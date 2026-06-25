@@ -15,9 +15,9 @@ contactPoints:
       - uid: ml-alerts-cp
         type: webhook
         settings:
-          # Defaults to the data-quality webhook when no dedicated ML channel
-          # is configured (see TEAMS_ML_WEBHOOK_URL in .env).
-          url: ${TEAMS_ML_WEBHOOK_URL}
+          # Defaults to the data-quality webhook when no dedicated MLflow
+          # channel is configured (see TEAMS_MLFLOW_WEBHOOK_URL in .env).
+          url: ${TEAMS_MLFLOW_WEBHOOK_URL}
           httpMethod: POST
 
 policies:
