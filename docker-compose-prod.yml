@@ -330,8 +330,11 @@ services:
       GF_SECURITY_DISABLE_GRAVATAR:    "true"
       GF_ANALYTICS_REPORTING_ENABLED:  "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES:  "false"
-      # Paths
-      GF_SERVER_ROOT_URL:              http://${DO_HOST:-localhost}:${GRAFANA_PORT:-3000}
+      # Paths — GRAFANA_PUBLIC_URL is the user-facing hostname behind the reverse
+      # proxy (e.g. https://grafana.shanmu.me). Falls back to the droplet IP:port
+      # if not set so links still work pre-domain.
+      GF_SERVER_ROOT_URL:              ${GRAFANA_PUBLIC_URL:-http://${DO_HOST:-localhost}:${GRAFANA_PORT:-3000}}
+      GF_SERVER_SERVE_FROM_SUB_PATH:   "false"
       # Teams webhook (for alerting)
       TEAMS_WEBHOOK_URL:               ${TEAMS_WEBHOOK_URL}
     volumes:
